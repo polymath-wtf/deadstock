@@ -1,6 +1,8 @@
 # Сборка
 
-Релизных сборок пока нет. Модуль WebGL не установлен: решили отложить.
+[Deadstock v0.2.0 для Windows x64](https://github.com/polymath-wtf/deadstock/releases/tag/v0.2.0) доступна в GitHub Releases. Распакуй ZIP целиком и запусти `Deadstock.exe`. У сборки нет цифровой подписи, поэтому Windows может показать предупреждение.
+
+Локальные сборки лежат в `TD-opus/Builds/Windows/` и исключены из Git. WebGL отложен.
 
 ## Проверка перед сборкой
 
