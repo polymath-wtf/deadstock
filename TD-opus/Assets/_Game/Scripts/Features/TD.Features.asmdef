@@ -1,0 +1,17 @@
+{
+    "name": "TD.Features",
+    "rootNamespace": "TD.Features",
+    "references": [
+        "TD.Shared",
+        "TD.Entities"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

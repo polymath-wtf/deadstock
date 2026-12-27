@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdbd513641a8f8144a6eaf1f4efb42c6, type: 3}
+  m_Name: guitar_axe
+  m_EditorClassIdentifier: TD.Features::TD.Features.RecipeDef
+  id: guitar_axe
+  side: 0
+  items:
+  - item: {fileID: 11400000, guid: ef9bef8e1351bd646bd8eca80708d91c, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: ae294f890669b314b9af969bccc39b7d, type: 2}
+    count: 1
+  currency: 120
+  accountLevel: 2
+  weapon: {fileID: 11400000, guid: 5559a195d7151614db3b7ddf6efc58f1, type: 2}
+  gear: {fileID: 0}
+  mutation: {fileID: 0}

@@ -1,0 +1,84 @@
+# Unity project lives in TD-opus/. Keep Assets (including .meta),
+# Packages (including packages-lock.json), ProjectSettings and Tools.
+/TD-opus/[Ll]ibrary/
+/TD-opus/[Tt]emp/
+/TD-opus/[Oo]bj/
+/TD-opus/[Ll]ogs/
+/TD-opus/[Uu]ser[Ss]ettings/
+/TD-opus/[Mm]emoryCaptures/
+/TD-opus/[Rr]ecordings/
+/TD-opus/[Cc]odeCoverage/
+/TD-opus/TestResults*.xml
+/TD-opus/ExportedObj/
+/TD-opus/Assets/**/Editor/JetBrains*
+/TD-opus/Assets/**/Editor/JetBrains*.meta
+/TD-opus/Assets/StreamingAssets/aa/
+/TD-opus/Assets/StreamingAssets/aa.meta
+/TD-opus/Assets/AddressableAssetsData/*/*.bin*
+
+# Builds and crash reports
+/[Bb]uild/
+/[Bb]uilds/
+/TD-opus/[Bb]uild/
+/TD-opus/[Bb]uilds/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BurstDebugInformation_DoNotShip/
+*.apk
+*.aab
+*.unitypackage
+sysinfo.txt
+crash.dmp
+
+# Local profiles, scratch scripts and generated balance runs
+/TD-opus/AgentBackup/
+/TD-opus/AgentScripts/
+/TD-opus/BalanceReports/
+/pravki.md
+
+# Unity Version Control and IDE files
+.plastic/
+/TD-opus/ignore.conf
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.opendb
+*.VC.db
+*.DotSettings.user
+/TD-opus/.vsconfig
+
+# Local tools and OS files
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak
+*~
+
+# Local credentials and signing keys
+.env
+.env.*
+!.env.example
+.npmrc
+.upmconfig.toml
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.pem
+*.key
+*.token
+*.ulf
+*.mobileprovision

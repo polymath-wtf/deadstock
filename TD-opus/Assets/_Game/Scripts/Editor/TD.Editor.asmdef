@@ -1,0 +1,25 @@
+{
+    "name": "TD.Editor",
+    "rootNamespace": "TD.Editor",
+    "references": [
+        "TD.Shared",
+        "TD.Entities",
+        "TD.Features",
+        "TD.Infrastructure",
+        "TD.Presentation",
+        "TD.App",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

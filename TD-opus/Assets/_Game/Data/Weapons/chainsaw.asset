@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ad108ffe2a4ea4e96eccab7c605d6d, type: 3}
+  m_Name: chainsaw
+  m_EditorClassIdentifier: TD.Entities::TD.Entities.WeaponDef
+  id: chainsaw
+  displayName: "\u0411\u0435\u043D\u0437\u043E\u043F\u0438\u043B\u0430"
+  description: "\u041F\u0438\u043B\u0438\u0442 \u0431\u0435\u0437 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0438, \u043D\u043E \u0435\u0451 \u0441\u043B\u044B\u0448\u0438\u0442 \u0432\u0435\u0441\u044C \u043C\u0430\u0433\u0430\u0437\u0438\u043D."
+  ranged: 0
+  ownedFromStart: 0
+  powerCost: 34
+  damage: 16
+  cooldown: 0.11
+  range: 1.9
+  knockback: 0.4
+  noise: 12
+  arcDegrees: 80
+  projectileSpeed: 18
+  pierce: 0
+  bounces: 0
+  returns: 0
+  blastRadius: 0
+  stunSeconds: 0
+  chain: 0

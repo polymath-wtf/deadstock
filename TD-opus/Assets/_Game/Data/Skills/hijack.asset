@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68d1ecf6a19ae4d419b31f9b8b2c7f02, type: 3}
+  m_Name: hijack
+  m_EditorClassIdentifier: TD.Entities::TD.Entities.SkillDef
+  id: hijack
+  displayName: "\u041F\u0435\u0440\u0435\u0445\u0432\u0430\u0442"
+  description: "\u0412\u0442\u044B\u043A\u0430\u0435\u0442 \u043A\u0430\u0431\u0435\u043B\u044C \u0432 \u0431\u0430\u0448\u043D\u044E, \u0438 \u043E\u043D\u0430 \u0441\u0442\u0440\u0435\u043B\u044F\u0435\u0442 \u043F\u043E \u0433\u0435\u0440\u043E\u044E."
+  kind: 12
+  stars:
+  - power: 0.5
+    radius: 7
+    duration: 8
+    cooldown: 14
+    slow: 0
+  - power: 0.6
+    radius: 7.5
+    duration: 9
+    cooldown: 14
+    slow: 0
+  - power: 0.7
+    radius: 8
+    duration: 10
+    cooldown: 14
+    slow: 0
+  starTexts: []
+  learnText: 
+  tunes:
+  - stat: 2
+    displayName: "\u041F\u0440\u043E\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0435\u043B\u044C"
+    perLevel: 0.25
+    flat: 0
+  - stat: 1
+    displayName: "\u0414\u043B\u0438\u043D\u043D\u044B\u0439 \u043A\u0430\u0431\u0435\u043B\u044C"
+    perLevel: 0.2
+    flat: 0
+  track:
+    powerCost: 00000000080000000c000000i
+    unlockCost: 000000003c000000a0000000i
+    unlockLevel: 010000000200000004000000i

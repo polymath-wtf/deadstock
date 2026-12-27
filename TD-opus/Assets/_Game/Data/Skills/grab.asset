@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68d1ecf6a19ae4d419b31f9b8b2c7f02, type: 3}
+  m_Name: grab
+  m_EditorClassIdentifier: TD.Entities::TD.Entities.SkillDef
+  id: grab
+  displayName: "\u0417\u0430\u0445\u0432\u0430\u0442"
+  description: "\u0425\u0432\u0430\u0442\u0430\u0435\u0442 \u0433\u0435\u0440\u043E\u044F \u0437\u0430 \u043D\u043E\u0433\u0438. \u0420\u044B\u0432\u043E\u043A \u043E\u0441\u0432\u043E\u0431\u043E\u0436\u0434\u0430\u0435\u0442."
+  kind: 4
+  stars:
+  - power: 5
+    radius: 1.6
+    duration: 1.5
+    cooldown: 8
+    slow: 0
+  - power: 7
+    radius: 1.7
+    duration: 1.7
+    cooldown: 8
+    slow: 0
+  - power: 9
+    radius: 1.8
+    duration: 2
+    cooldown: 8
+    slow: 0
+  starTexts: []
+  learnText: "\u0412\u0441\u0435 \u0445\u043E\u0434\u043E\u043A\u0438 \u043D\u0430\u0447\u0438\u043D\u0430\u044E\u0442 \u0445\u0432\u0430\u0442\u0430\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430 \u043D\u043E\u0433\u0438, \u0435\u0441\u043B\u0438 \u043E\u043D \u0440\u044F\u0434\u043E\u043C. \u0420\u044B\u0432\u043E\u043A \u043E\u0441\u0432\u043E\u0431\u043E\u0436\u0434\u0430\u0435\u0442."
+  tunes:
+  - stat: 2
+    displayName: "\u041C\u0451\u0440\u0442\u0432\u0430\u044F \u0445\u0432\u0430\u0442\u043A\u0430"
+    perLevel: 0.25
+    flat: 0
+  - stat: 1
+    displayName: "\u0414\u043B\u0438\u043D\u043D\u044B\u0435 \u0440\u0443\u043A\u0438"
+    perLevel: 0.15
+    flat: 0
+  track:
+    powerCost: 00000000080000000c000000i
+    unlockCost: 000000003c000000a0000000i
+    unlockLevel: 010000000200000004000000i

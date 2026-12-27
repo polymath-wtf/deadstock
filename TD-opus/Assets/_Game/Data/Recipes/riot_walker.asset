@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdbd513641a8f8144a6eaf1f4efb42c6, type: 3}
+  m_Name: riot_walker
+  m_EditorClassIdentifier: TD.Features::TD.Features.RecipeDef
+  id: riot_walker
+  side: 1
+  items:
+  - item: {fileID: 11400000, guid: 1fa8e5e042393e64889f615a1c24c40e, type: 2}
+    count: 1
+  currency: 50
+  accountLevel: 1
+  weapon: {fileID: 0}
+  gear: {fileID: 0}
+  mutation: {fileID: 11400000, guid: 0caa8385457527e4fb11d38a518a672a, type: 2}

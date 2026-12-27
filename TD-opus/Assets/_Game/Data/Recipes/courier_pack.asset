@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdbd513641a8f8144a6eaf1f4efb42c6, type: 3}
+  m_Name: courier_pack
+  m_EditorClassIdentifier: TD.Features::TD.Features.RecipeDef
+  id: courier_pack
+  side: 0
+  items:
+  - item: {fileID: 11400000, guid: 22885af90010ded41a366950114b1d24, type: 2}
+    count: 1
+  currency: 50
+  accountLevel: 1
+  weapon: {fileID: 0}
+  gear: {fileID: 11400000, guid: 81564e934e2461645a9e12bc21597aa1, type: 2}
+  mutation: {fileID: 0}

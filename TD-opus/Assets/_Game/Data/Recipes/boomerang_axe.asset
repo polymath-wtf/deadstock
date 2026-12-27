@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdbd513641a8f8144a6eaf1f4efb42c6, type: 3}
+  m_Name: boomerang_axe
+  m_EditorClassIdentifier: TD.Features::TD.Features.RecipeDef
+  id: boomerang_axe
+  side: 0
+  items:
+  - item: {fileID: 11400000, guid: ae294f890669b314b9af969bccc39b7d, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 9fbff7fbd61cc694aaad132a6258aff4, type: 2}
+    count: 1
+  currency: 70
+  accountLevel: 1
+  weapon: {fileID: 11400000, guid: 153a12477a227da419ca106679144a3f, type: 2}
+  gear: {fileID: 0}
+  mutation: {fileID: 0}

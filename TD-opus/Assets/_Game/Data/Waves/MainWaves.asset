@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a962112482b23c49881ecf9442c416a, type: 3}
+  m_Name: MainWaves
+  m_EditorClassIdentifier: TD.Features::TD.Features.WaveSetDef
+  prepSeconds: 25
+  breakSeconds: 30
+  bossDelay: 3
+  lineShare: 0.6
+  minPartyInterval: 3
+  maxPartyInterval: 8
+  waves:
+  - seconds: 45
+    packs: 8
+    openEntrances: 2
+    packSizeMult: 0.55
+    hpMult: 0.95
+  - seconds: 55
+    packs: 9
+    openEntrances: 3
+    packSizeMult: 0.62
+    hpMult: 1.08
+  - seconds: 70
+    packs: 12
+    openEntrances: 5
+    packSizeMult: 0.7
+    hpMult: 1.18
+  - seconds: 85
+    packs: 14
+    openEntrances: 7
+    packSizeMult: 0.65
+    hpMult: 1.34
+  - seconds: 110
+    packs: 17
+    openEntrances: 9
+    packSizeMult: 0.5
+    hpMult: 1.23

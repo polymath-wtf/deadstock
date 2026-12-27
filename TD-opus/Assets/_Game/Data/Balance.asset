@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03cbb103287cdff47bd43be0b64bb43e, type: 3}
+  m_Name: Balance
+  m_EditorClassIdentifier: TD.Features::TD.Features.BalanceDef
+  powerBudget: 100
+  generatorHp: 1000
+  generatorRepairShare: 0.25
+  startParts: 70
+  breakHealShare: 0.35
+  buildRange: 4.5
+  interactRange: 1.4
+  maxTowers: 14
+  boardsRepairSeconds: 3
+  overclockSpeed: 1.35
+  freezerXpShare: 0.5
+  cardsPerLevel: 2
+  scentInterval: 0.4
+  scentLife: 25
+  scentSense: 4.5
+  reserveSeconds: 15
+  rageSpeed: 1.45
+  possessionCooldown: 3
+  possessedDamage: 1.3
+  possessedSpeed: 1.12
+  clutchChance: 0.3
+  clutchCapBase: 3
+  clutchCapPerWave: 1
+  clutchHpShare: 0.6
+  clutchBurnSeconds: 0.9
+  clutchBurnParts: 3
+  blackoutBossHpShare: 0.6
+  blackoutLatestSecond: 45
+  corePowerRadius: 7
+  coreDrainPerSecond: 0.011
+  overtimeDrainPerSecond: 0.025
+  coreInsertSeconds: 1.8
+  coreGrabDelay: 2
+  coreHeroSpeed: 0.88
+  coreZombieSpeed: 0.55
+  pulseRadius: 8
+  pulseStun: 3
+  coreRipCooldown: 25
+  shelfFallDamage: 45
+  shelfFallHeroDamage: 18
+  shelfFallStun: 1.2
+  rubbleHp: 90
+  dominoDelay: 0.16
+  rareChance: 0.012
+  rareDropsPerMatch: 2
+  trophyChance: 0.25
+  trophyDropsPerMatch: 3
+  scrapShare: 0.25
+  brainsWin: 60
+  currencyShareLose: 0.25
+  accountXpWin: 100
+  accountXpPerWave: 5
+  accountXpPerLevel: 90

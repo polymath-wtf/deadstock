@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 836d79cdb4a3d3d46b88c0326ccc8184, type: 3}
+  m_Name: walking
+  m_EditorClassIdentifier: TD.Entities::TD.Entities.ZombieDef
+  id: walking
+  displayName: "\u0425\u043E\u0434\u043E\u043A"
+  description: "\u041C\u0435\u0434\u043B\u0435\u043D\u043D\u044B\u0439, \u043D\u043E \u0438\u0445 \u043C\u043D\u043E\u0433\u043E. \u0411\u0435\u0440\u0443\u0442 \u0447\u0438\u0441\u043B\u043E\u043C."
+  type: 0
+  maxHp: 48
+  speed: 2.3
+  damage: 8
+  attackCooldown: 1.1
+  attackWindup: 0.3
+  attackRange: 0.9
+  structureDamage: 0.65
+  radius: 0.34
+  vision: 10
+  knockbackTaken: 1
+  packSize: 7
+  xp: 4
+  cardPower: 5
+  stars:
+  - hp: 1
+    speed: 1
+    damage: 1
+  - hp: 1.15
+    speed: 1.03
+    damage: 1.1
+  - hp: 1.35
+    speed: 1.06
+    damage: 1.25
+  starTexts:
+  - "\u0423\u043F\u0430\u0432, \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u0432\u0441\u0442\u0430\u0451\u0442 \u043D\u0430 \u0440\u0443\u043A\u0438 \u0438 \u043F\u043E\u043B\u0437\u0451\u0442 \u0434\u0430\u043B\u044C\u0448\u0435."
+  - "\u0412 \u0442\u043E\u043B\u043F\u0435 \u043F\u0440\u0438\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430: \u043C\u0435\u043D\u044C\u0448\u0435 \u0443\u0440\u043E\u043D\u0430, \u043F\u043E\u043A\u0430 \u0440\u044F\u0434\u043E\u043C \u0442\u0440\u043E\u0435 \u0441\u0432\u043E\u0438\u0445."
+  track:
+    powerCost: 00000000080000000c000000i
+    unlockCost: 000000003c000000a0000000i
+    unlockLevel: 010000000200000004000000i
+  abilities:
+  - {fileID: 11400000, guid: 9d51cb28d709a914183ad457e4373608, type: 2}
+  - {fileID: 11400000, guid: 9e8c3650d405bad4ebd08c2a3a6ca299, type: 2}
+  - {fileID: 11400000, guid: d9920c71aa9d1d64f999ab3be15864e4, type: 2}

@@ -1,0 +1,20 @@
+{
+    "name": "TD.App",
+    "rootNamespace": "TD.App",
+    "references": [
+        "TD.Shared",
+        "TD.Entities",
+        "TD.Features",
+        "TD.Infrastructure",
+        "TD.Presentation", "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
