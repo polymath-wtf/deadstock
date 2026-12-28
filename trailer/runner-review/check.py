@@ -18,7 +18,14 @@ def read(i):
     result = list(struct.iter_unpack(fmt,buf[v["byteOffset"]:][:v["byteLength"]]))
     assert len(result) == a["count"]
     return result
-assert len(read(g["skins"][0]["inverseBindMatrices"])) == 15
+matrices=read(g["skins"][0]["inverseBindMatrices"])
+assert len(matrices) == 15
+def check_bind(i,origin):
+    node=g["nodes"][i]
+    xyz=[a+b for a,b in zip(origin,node["translation"])]
+    assert all(abs(a+b)<1e-6 for a,b in zip(xyz,matrices[i][12:15]))
+    for child in node.get("children",[]): check_bind(child,xyz)
+check_bind(0,(0,0,0))
 a = g["meshes"][0]["primitives"][0]["attributes"]
 p,n,c,j,w = (read(a[k]) for k in ("POSITION","NORMAL","COLOR_0","JOINTS_0","WEIGHTS_0"))
 assert len(p)==len(n)==len(c)==len(j)==len(w) and len(p)%3==0
