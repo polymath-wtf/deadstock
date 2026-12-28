@@ -41,9 +41,9 @@ namespace TD.Features
             thinkAt = s.Time + ThinkInterval;
             if (s.InBreak)
             {
-                SpendBrains();
+                PickUpgrade();
                 // Cards first: one of them brings more parties to plan with.
-                if (s.Progress.offer.Count > 0) return;
+                if (s.Progress.Pending > 0) return;
                 if (plannedWave != s.WaveIndex) PlanWave();
                 else if (s.Time > readyAt) port.Send(Command.Ready());
                 return;
@@ -53,7 +53,7 @@ namespace TD.Features
             TryPossess();
         }
 
-        void SpendBrains()
+        void PickUpgrade()
         {
             // One card a tick is enough: a break is longer than any row of levels.
             List<RunCard> offer = s.Progress.offer;

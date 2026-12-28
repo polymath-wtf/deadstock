@@ -27,7 +27,7 @@ namespace TD.Presentation
 
         /// <summary>Keys 1-3 take cards while the panel is open.</summary>
         public bool Open { get; private set; }
-        public bool Waiting => m.waves.InBreak && run.offer.Count > 0;
+        public bool Waiting => !m.Ended && m.waves.InBreak && run.offer.Count > 0;
 
         public UpgradePanel(VisualElement parent, MatchSim match, Side viewer, HumanController controller)
         {
@@ -64,7 +64,7 @@ namespace TD.Presentation
                 wasBreak = !wasBreak;
                 folded = false;
             }
-            if (swapAt >= 0 && Time.unscaledTime < swapAt) return;
+            if (Waiting && swapAt >= 0 && Time.unscaledTime < swapAt) return;
             bool swapped = swapAt >= 0;
             swapAt = -1;
             Open = Waiting && !folded;
@@ -74,9 +74,9 @@ namespace TD.Presentation
                 shown.Clear();
                 return;
             }
-            sub.Set((run.Pending > 1 ? $"Потом ещё карт: {run.Pending - 1}.   " : "") + $"До волны {Ui.Clock(m.waves.TimeLeft)}. Не успеешь, выберет случай");
+            sub.Set($"До волны {Ui.Clock(m.waves.TimeLeft)}. Оставшиеся карты выберет случай");
+            title.Set($"УРОВЕНЬ {run.Level}. ВЫБЕРИ КАРТУ {run.PicksThisBreak - run.Pending + 1}/{run.PicksThisBreak}");
             if (!swapped && Same()) return;
-            title.Set($"УРОВЕНЬ {run.Level}. ВЫБЕРИ КАРТУ");
             Deal();
         }
 
@@ -113,13 +113,13 @@ namespace TD.Presentation
             Ui.Text(card, CardTexts.Name(c), "run-name");
             string owner = CardTexts.Owner(c);
             if (owner != null) Ui.Text(card, owner, "run-owner");
-            Ui.Text(card, CardTexts.About(c), "run-text");
+            Ui.Text(card, CardTexts.About(run, c), "run-text");
             if (CardTexts.Numbers(run, c, out List<StatNumber> now, out List<StatNumber> next))
             {
                 VisualElement gains = Ui.Area(card, "run-gains");
                 foreach ((StatNumber delta, StatNumber total) in StatSigns.Changes(now, next)) Ui.Text(StatSigns.Gain(gains, delta, true), "= " + total.Amount, "gain-total");
             }
-            else Ui.Text(card, CardTexts.Change(c), "run-change");
+            else Ui.Text(card, CardTexts.Change(run, c), "run-change");
             VisualElement pips = Ui.Area(card, "run-pips");
             if (c.kind == CardKind.Star) Ui.Stars(pips, c.level + 1, c.max);
             else if (c.max > 1)
@@ -137,7 +137,7 @@ namespace TD.Presentation
             switch (c.kind)
             {
                 case CardKind.Star: return "НОВАЯ ЗВЕЗДА";
-                case CardKind.Learn: return "НОВЫЙ ПРИЁМ";
+                case CardKind.Learn: return "НОВЫЙ НАВЫК";
                 case CardKind.Tune: return "ДОРАБОТКА";
                 default: return "ПАССИВКА";
             }
@@ -149,10 +149,22 @@ namespace TD.Presentation
 
         public static string Owner(RunCard c) => c.kind == CardKind.Tune ? c.tune.displayName : c.skill != null && c.zombie != null ? c.zombie.displayName : null;
 
-        public static string About(RunCard c)
+        public static string About(RunProgress run, RunCard c)
         {
             if (c.kind == CardKind.Tune) return c.zombie != null ? $"{c.zombie.displayName}. {c.skill.description}" : c.skill.description;
-            if (c.kind == CardKind.Star) return c.skill != null ? c.skill.StarText(c.level + 1) : c.zombie.StarText(c.level + 1);
+            if (c.kind == CardKind.Star)
+            {
+                if (c.skill != null) return c.skill.StarText(c.level + 1);
+                string text = c.zombie.StarText(c.level + 1);
+                foreach (var skill in c.zombie.abilities)
+                {
+                    if (!run.Learned(skill)) continue;
+                    string before = Strength(skill, run.Skill(skill, c.level));
+                    string after = Strength(skill, run.Skill(skill, c.level + 1));
+                    if (before != after) text += $"\n{skill.displayName}: {before} → {after}";
+                }
+                return text;
+            }
             if (c.kind == CardKind.Learn) return c.skill.learnText;
             // The last level is about the new rule, the number is written below.
             return c.level + 1 == c.max && c.passive.perk != "" ? c.passive.perk : c.passive.description;
@@ -182,13 +194,24 @@ namespace TD.Presentation
             return now != null;
         }
 
-        public static string Change(RunCard c) => c.kind == CardKind.Learn ? Often(c.skill) :
+        public static string Change(RunProgress run, RunCard c) => c.kind == CardKind.Learn ? Often(run, c) :
             (c.level > 0 ? Passive(c.passive, c.level) + " → " : "") + Passive(c.passive, c.level + 1);
 
-        static string Often(SkillDef s)
+        static string Strength(SkillDef skill, SkillStar s) => skill.kind switch
         {
-            float wait = s.At(1).cooldown;
-            return wait > 0 ? $"Раз в {wait:0.#} секунд" : "Срабатывает само";
+            SkillKind.ShieldWall => $"{s.power:0%}",
+            SkillKind.Hijack => $"{TowerSystem.HijackedDamage(100, s.power):0.#}%",
+            SkillKind.ToxicDeath => $"{s.power:0.#}/с",
+            SkillKind.Throw or SkillKind.Zap or SkillKind.Ram or SkillKind.Pounce => $"{s.power:0.#}",
+            _ => ""
+        };
+
+        static string Often(RunProgress run, RunCard c)
+        {
+            SkillStar s = run.Skill(c.skill, run.Stars(c.zombie.id));
+            string power = Strength(c.skill, s);
+            string rate = s.cooldown > 0 ? $"Раз в {s.cooldown:0.#} с" : "При гибели";
+            return power == "" ? rate : $"Урон {power} · {rate}";
         }
 
         // The tuning adds up, so the next value is counted from the clean number, the others stay as they are.

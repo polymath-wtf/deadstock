@@ -95,16 +95,24 @@ namespace TD.Presentation
         public static T Tip<T>(this T e, Func<(string title, string text)> read) where T : VisualElement
         {
             VisualElement tip = null;
+            VisualElement bottom = null;
+            EventCallback<GeometryChangedEvent> reposition = null;
             void Close(EventBase _)
             {
+                if (bottom != null) bottom.UnregisterCallback(reposition);
                 tip?.RemoveFromHierarchy();
                 tip = null;
+                bottom = null;
             }
             e.RegisterCallback<PointerEnterEvent>(_ =>
             {
                 Close(null);
                 VisualElement root = e;
-                while (root.parent != null && !root.ClassListContains("root")) root = root.parent;
+                while (root.parent != null && !root.ClassListContains("root"))
+                {
+                    if (root.ClassListContains("bottom")) bottom = root;
+                    root = root.parent;
+                }
                 (string title, string text) = read();
                 tip = Plate(root, "tip");
                 tip.pickingMode = PickingMode.Ignore;
@@ -112,14 +120,17 @@ namespace TD.Presentation
                 Text(tip, title, "tip-title");
                 if (!string.IsNullOrEmpty(text)) Text(tip, text, "tip-text");
                 VisualElement window = tip;
-                tip.RegisterCallback<GeometryChangedEvent>(g =>
+                reposition = g =>
                 {
                     Rect at = root.WorldToLocal(e.worldBound), area = root.layout;
                     float w = window.layout.width, h = window.layout.height;
+                    float above = bottom != null ? bottom.layout.yMin : at.yMin;
                     window.style.left = Mathf.Clamp(at.center.x - w / 2, 8, area.width - w - 8);
-                    window.style.top = at.yMin - h - 10 > 8 ? at.yMin - h - 10 : Mathf.Min(at.yMax + 10, area.height - h - 8);
+                    window.style.top = above - h - 10 > 8 ? above - h - 10 : Mathf.Min(at.yMax + 10, area.height - h - 8);
                     window.style.visibility = Visibility.Visible;
-                });
+                };
+                tip.RegisterCallback(reposition);
+                bottom?.RegisterCallback(reposition);
             });
             e.RegisterCallback<PointerLeaveEvent>(Close);
             e.RegisterCallback<DetachFromPanelEvent>(Close);
@@ -190,6 +201,8 @@ namespace TD.Presentation
             root.EnableInClassList("off", !usable);
             return this;
         }
+
+        public void Hotkey(string text) => key.Set(text);
 
         public UiSlot Locked(bool on)
         {

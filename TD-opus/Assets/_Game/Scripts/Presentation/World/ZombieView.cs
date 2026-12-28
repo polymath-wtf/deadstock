@@ -81,20 +81,21 @@ namespace TD.Presentation
         {
             Pos = Vector2.Lerp(z.prevPos, z.pos, alpha);
             if (bornAt < 0) bornAt = time;
-            float y = 0;
+            // In single-file aisles the cart piles its passengers up against the front.
+            float y = z.onCart ? 0.32f + (z.cartSlot % 3) * 0.51f : 0;
             if (z.action == ZombieAction.Leap) y = Mathf.Sin(Progress * Mathf.PI) * 1.7f;
             if (ground == CellType.Shelf || ground == CellType.Counter) y = Mathf.Max(y, StoreView.ShelfHeight);
             Vector3 at = BlockFactory.At(Pos, y);
             // Climbing on and off a shelf is quick, but not a teleport.
             float old = root.localPosition.y;
-            if (z.action != ZombieAction.Leap && Mathf.Abs(old - y) > 0.01f && time - bornAt > 0.1f) at.y = Mathf.MoveTowards(old, y, dt * 9);
+            if (!z.onCart && z.action != ZombieAction.Leap && Mathf.Abs(old - y) > 0.01f && time - bornAt > 0.1f) at.y = Mathf.MoveTowards(old, y, dt * 9);
             root.localPosition = at;
 
             if (z.windupLeft > 0) wound = true;
             else if (wound) { wound = false; strikeAt = time; }
 
             Vector2 v = (z.pos - z.prevPos) / MatchSim.TickSeconds, right = new Vector2(z.facing.y, -z.facing.x);
-            if (z.action == ZombieAction.Leap || v.sqrMagnitude > 200) v = Vector2.zero;
+            if (z.onCart || z.action == ZombieAction.Leap || v.sqrMagnitude > 200) v = Vector2.zero;
             puppet.Walk(new Vector2(Vector2.Dot(v, right), Vector2.Dot(v, z.facing)) / scale, dt, time);
             Pose(time, at.y);
             body.localRotation = Quaternion.Slerp(body.localRotation, BlockFactory.Look(z.facing), 1 - Mathf.Exp(-14 * dt));

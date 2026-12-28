@@ -57,6 +57,7 @@ namespace TD.Features
         {
             ZombieState z = Body;
             if (z == null) return CommandResult.Invalid;
+            if (z.onCart) return CommandResult.NotAllowed;
             switch (c.type)
             {
                 case CommandType.BodyMove: z.moveInput = Vector2.ClampMagnitude(c.Point, 1); return CommandResult.Ok;

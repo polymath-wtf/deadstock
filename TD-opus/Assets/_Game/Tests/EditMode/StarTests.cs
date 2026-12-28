@@ -61,6 +61,35 @@ namespace TD.Tests.EditMode
             return null;
         }
 
+        [TestCase(ZombieType.Walking, 0, 0.4f, 0.55f, 0.65f)]
+        [TestCase(ZombieType.Runner, 0, 12, 17, 22)]
+        [TestCase(ZombieType.Tank, 0, 22, 32, 42)]
+        [TestCase(ZombieType.Special, 0, 0.5f, 0.75f, 1f)]
+        [TestCase(ZombieType.Walking, 2, 6, 9, 12)]
+        [TestCase(ZombieType.Tank, 1, 17, 24, 31)]
+        [TestCase(ZombieType.Special, 1, 10, 14, 18)]
+        public void HordeSkill_GrowsWithCardChoices(ZombieType type, int slot, float first, float second, float third)
+        {
+            var config = new MatchConfig();
+            config.hordeLoadout.typeCaps[(int)type] = 3;
+            m = new MatchSim(db, config);
+            m.Tick();
+            var def = db.Zombie(type);
+            if (slot != 0)
+            {
+                Assert.IsFalse(Put(type, m.hero.pos).learned[slot]);
+                Level(Side.Zombie, def.abilities[slot].id, 1);
+            }
+            int star = 1;
+            foreach (float power in new[] { first, second, third })
+            {
+                Level(Side.Zombie, def.id, star++);
+                var z = Put(type, m.hero.pos);
+                Assert.IsTrue(z.learned[slot]);
+                Assert.AreEqual(power, z.ability[slot].power);
+            }
+        }
+
         void Act(ZombieState z, float seconds)
         {
             for (float t = 0; t < seconds; t += MatchSim.TickSeconds)
@@ -146,6 +175,94 @@ namespace TD.Tests.EditMode
             Assert.IsTrue(seen.Contains(MatchEventType.WhirlFinish));
             Assert.Greater(z.knock.x, 0, "from the hero");
             Assert.IsTrue(z.Stunned);
+        }
+
+        Vector2 CartLane()
+        {
+            for (int x = 4; x <= 18; x++)
+                for (int y = 9; y <= 11; y++)
+                    m.Grid.Set(new Vector2Int(x, y), y == 10 && x < 16 ? CellType.Floor : CellType.Wall);
+            return m.hero.pos = new Vector2(5.5f, 10.5f);
+        }
+
+        [Test]
+        public void Cart_CollectsUntilWallAndExplodesOnce()
+        {
+            Vector2 p = CartLane();
+            var a = Put(ZombieType.Walking, p + Vector2.right);
+            var b = Put(ZombieType.Tank, p + Vector2.right * 5);
+            var boss = Put(ZombieType.Boss, p + Vector2.right * 2);
+            Assert.AreEqual(CommandResult.Ok, m.heroSkills.Use(1, p + Vector2.right));
+            Skills(0.55f);
+            Assert.Greater(a.pos.x, m.hero.pos.x);
+            Assert.Greater(b.pos.x, m.hero.pos.x);
+            Assert.Less(boss.pos.x, m.hero.pos.x);
+            Assert.AreEqual(965, a.hp);
+            Skills(1);
+            m.heroSkills.Crash();
+            Assert.AreEqual(1, seen.FindAll(e => e == MatchEventType.CartCrashed).Count);
+            Assert.AreEqual(944, a.hp);
+            Assert.AreEqual(944, b.hp);
+            Assert.GreaterOrEqual(Vector2.Distance(a.pos,b.pos), a.def.radius + b.def.radius);
+            Assert.AreEqual(CellType.Floor, m.Grid.At(StoreGrid.CellOf(a.pos)));
+        }
+
+        [Test]
+        public void Cart_DashReleasesPossessedRunnerAndDeathClearsPassenger()
+        {
+            Vector2 p = CartLane();
+            var a = Put(ZombieType.Runner, p + Vector2.right);
+            var b = Put(ZombieType.Special, p + Vector2.right * 2);
+            Assert.AreEqual(CommandResult.Ok, m.possession.Possess(a.id));
+            a.action = ZombieAction.Leap;
+            m.heroSkills.Use(1, p + Vector2.right);
+            Skills(0.2f);
+            Assert.IsTrue(a.onCart && b.onCart);
+            Assert.AreEqual(ZombieAction.None, a.action);
+            Assert.AreEqual(CommandResult.NotAllowed, m.possession.Drive(Command.BodyMove(Vector2.left)));
+            m.combat.HurtZombie(b, 5000, DamageSource.Skill, p);
+            Assert.IsFalse(b.onCart);
+            Assert.AreEqual(CommandResult.Ok, m.heroes.Dash(Vector2.left));
+            Assert.IsFalse(a.onCart);
+            Assert.AreSame(a, m.possession.Body);
+            Assert.IsTrue(a.climbing);
+            Assert.AreEqual(1, seen.FindAll(e => e == MatchEventType.CartCrashed).Count);
+        }
+
+        [Test]
+        public void Cart_Cleanup([Values(true,false)] bool finish)
+        {
+            m.waves.SkipPhase();
+            m.waves.Tick(MatchSim.TickSeconds);
+            Vector2 p = CartLane();
+            var z = Put(ZombieType.Special, p + Vector2.right);
+            m.heroSkills.Use(1, p + Vector2.right);
+            Skills(0.1f);
+            Assert.IsTrue(z.onCart);
+            if (finish) m.Finish(Side.Zombie, EndReason.HeroDied);
+            else { m.waves.SkipPhase(); m.waves.Tick(MatchSim.TickSeconds); }
+            Assert.IsFalse(z.onCart || m.hero.Riding);
+            Assert.IsFalse(seen.Contains(MatchEventType.CartCrashed));
+        }
+
+        [Test]
+        public void Cart_SecondRideStartsEmpty()
+        {
+            Level(Side.Hero, "rocket_cart", 3);
+            Vector2 p = CartLane();
+            var a = Put(ZombieType.Walking, p + Vector2.right);
+            m.heroSkills.Use(1, p + Vector2.right);
+            Skills(0.2f);
+            Assert.IsTrue(a.onCart);
+            m.heroSkills.Crash();
+            a.pos = p;
+            var b = Put(ZombieType.Special, m.hero.pos + Vector2.right);
+            m.heroSkills.Use(1, m.hero.pos + Vector2.right);
+            Skills(0.2f);
+            Assert.IsTrue(b.onCart && !a.onCart);
+            Skills(1);
+            Assert.IsFalse(b.onCart);
+            Assert.AreEqual(2, seen.FindAll(e => e == MatchEventType.CartCrashed).Count);
         }
 
         [Test]
@@ -288,6 +405,41 @@ namespace TD.Tests.EditMode
             Act(z, 12);
             Assert.IsFalse(a.Hijacked || b.Hijacked);
             Assert.LessOrEqual(Mathf.Max(a.offLeft, b.offLeft), 0);
+        }
+
+        [Test]
+        public void Pillar_StillNeedsPowerAndCanBeHijacked()
+        {
+            Level(Side.Zombie, "special", 3);
+            Level(Side.Zombie, "slam", 3);
+            var c = m.map.pillars[0];
+            m.hero.pos = m.Grid.NearestFree(StoreGrid.Center(c), PassMask.Free);
+            m.hero.parts = 1000;
+            Assert.AreEqual(CommandResult.Ok, m.building.Build(0, c));
+            var t = m.towers[0];
+            var z = Put(ZombieType.Special, m.hero.pos);
+            Assert.AreEqual(CommandResult.Ok, m.abilities.Use(z, 0, t.pos));
+            Assert.IsTrue(t.Hijacked);
+            m.abilities.FreeTower(t);
+            var emp = Put(ZombieType.Special, m.hero.pos);
+            emp.learned[2] = true;
+            Assert.AreEqual(CommandResult.Ok, m.abilities.Use(emp, 2, t.pos));
+            Act(emp, 2);
+            Assert.Greater(t.offLeft, 0);
+            t.offLeft = 0;
+            var boss = Put(ZombieType.Boss, m.hero.pos);
+            Assert.AreEqual(CommandResult.Ok, m.abilities.Use(boss, 0, t.pos));
+            Act(boss, 3);
+            Assert.Greater(t.offLeft, 0);
+            Assert.AreEqual(t.maxHp, t.hp);
+            t.offLeft = 0;
+            m.core.place = CorePlace.Ground;
+            m.core.pos = Vector2.zero;
+            m.towerSystem.Tick(0.1f);
+            Assert.IsFalse(t.powered);
+            m.core.pos = t.pos;
+            m.towerSystem.Tick(0.1f);
+            Assert.IsTrue(t.powered);
         }
 
         [Test]

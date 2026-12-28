@@ -10,6 +10,7 @@ namespace TD.Presentation
     {
         public const float ShelfHeight = 1.5f;
         public const float WallHeight = 1.7f;
+        public const float PillarHeight = WallHeight + 0.55f;
 
         sealed class EntranceView { public Transform root, shutter; public readonly List<Transform> planks = new List<Transform>(); }
 
@@ -107,7 +108,12 @@ namespace TD.Presentation
             Side(new Vector2Int(r.xMin - 1, r.yMin), Vector2Int.up, r.height, 270, holes);
             foreach (Vector2Int c in new[] { new Vector2Int(r.xMin - 1, r.yMin - 1), new Vector2Int(r.xMax, r.yMin - 1), new Vector2Int(r.xMin - 1, r.yMax), new Vector2Int(r.xMax, r.yMax) })
                 Still(BlockKind.Corner, 0, BlockFactory.At(StoreGrid.Center(c)), 0, 0);
-            foreach (Vector2Int c in m.map.pillars) Still(BlockKind.Pillar, 0, BlockFactory.At(StoreGrid.Center(c)), rnd.Next(4) * 90, Hash(c.x, c.y));
+            foreach (Vector2Int c in m.map.pillars)
+            {
+                Vector2 p = StoreGrid.Center(c);
+                // Keep the tree canopy at the same height as the other supports.
+                still.Add(theme.PropOf(BlockKind.Pillar, 0, Hash(c.x, c.y)), BlockFactory.At(p), rnd.Next(4) * 90, theme.id == "eco" ? 0.92f : 1);
+            }
         }
 
         /// <summary>One outer wall: modules of 2 m between the entrances, signs above the north one, the name of the store on the south one.</summary>

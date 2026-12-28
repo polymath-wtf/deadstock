@@ -123,8 +123,6 @@ namespace TD.Presentation
                 case MatchEventType.EntranceOpened: GameSound.PlayAt("crash", e.from, 0.7f); break;
 
                 case MatchEventType.StashLooted: if (heroHeard) GameSound.PlayAt("loot", e.from, 0.7f); break;
-                case MatchEventType.RareFound: if (heroHeard) GameSound.PlayAt("rare", e.from, 0.9f, 0); break;
-                case MatchEventType.TrophyWon: if (listener == Side.Zombie) GameSound.Play("rare", 0.9f, 0); break;
                 case MatchEventType.ClutchBurned: GameSound.PlayAt("fire", e.from, 0.8f); break;
                 case MatchEventType.ClutchHatched: GameSound.PlayAt("zombie/die", e.from, 0.8f); break;
 

@@ -10,7 +10,7 @@ namespace TD.Features
         GearTorn, SkillHit, Lightning, Blast, CartCrashed, WhirlPulse, WhirlFinish, ToxicCloud, ZombieFell, Shock,
         TowerBuilt, TowerUpgraded, TowerFired, TowerDestroyed, TowerHijacked, TowerFreed, TowerDisabled,
         GeneratorHurt, ShelfHurt, ShelfToppled, RubbleCleared, BoardsHurt, BoardsBroken, BoardsRepaired, EntranceOpened,
-        StashLooted, RareFound, TrophyWon, ClutchLaid, ClutchBurned, ClutchHatched,
+        StashLooted, ClutchLaid, ClutchBurned, ClutchHatched,
         ProjectileSpawned, Noise,
         BlackoutStarted, CoreRipped, CoreTaken, CoreDropped, CoreRestored,
         LevelUp, CardPicked

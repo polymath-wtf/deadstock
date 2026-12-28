@@ -6,6 +6,7 @@ using TD.Features;
 using TD.Shared;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace TD.Tests.EditMode
 {
@@ -34,6 +35,83 @@ namespace TD.Tests.EditMode
         }
 
         static CommandResult Send(MatchSim m, Side side, Command c) => new CommandPort(m, side).Send(c);
+
+        [Test]
+        public void Pillar_BotUsesSupport()
+        {
+            for (int seed = 9000; seed < 9006; seed++)
+                if (BalanceRunner.Play(db, seed, 100).towers.Exists(t => t.onPillar)) return;
+            Assert.Fail("Bot never used a pillar");
+        }
+
+        [Test]
+        public void Pillars_AccessibleAndStable()
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var map = StoreGenerator.Generate(db, seed);
+                CollectionAssert.AreEqual(map.pillars, StoreGenerator.Generate(db, seed).pillars);
+                float Radius(Vector2Int c) => Vector2.Distance(StoreGrid.Center(c), map.generatorPos);
+                Assert.AreEqual(3, map.pillars.FindAll(c => Radius(c) >= 3.5f && Radius(c) <= 5).Count, $"seed {seed}");
+                Assert.AreEqual(5, map.pillars.FindAll(c => Radius(c) >= 10).Count);
+                Vector2 directions = Vector2.zero;
+                foreach (var c in map.pillars)
+                    if (Radius(c) <= 5) directions += (StoreGrid.Center(c) - map.generatorPos).normalized;
+                Assert.Less(directions.magnitude, 1, $"Columns on one side, seed {seed}");
+                var walk = new FlowField(map.grid);
+                walk.Build(PathProfile.Hero, StoreGrid.CellOf(map.heroSpawn));
+                Assert.AreEqual(8, map.pillars.Count, "seed " + seed);
+                foreach (var c in map.pillars)
+                {
+                    var r = map.interior;
+                    Assert.That(c.x, Is.InRange(r.xMin+2, r.xMax-3));
+                    Assert.That(c.y, Is.InRange(r.yMin+2, r.yMax-3));
+                    Assert.IsFalse(map.pillars.Exists(p => p != c && Vector2Int.Distance(c,p) < 4));
+                    Assert.AreEqual(CellType.Wall, map.grid.At(c));
+                    Assert.IsTrue(System.Array.Exists(new[] {Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right},
+                        d => map.grid.At(c+d)==CellType.Floor && !float.IsInfinity(walk.Distance(c+d))), $"seed {seed} {c}");
+                }
+            }
+        }
+
+        [Test]
+        public void Pillar_RetainsWallAndRejectsSiege()
+        {
+            var m = Idle();
+            m.Tick();
+            var c = m.map.pillars[0];
+            m.hero.pos = Vector2.zero;
+            Assert.AreEqual(CommandResult.NotAllowed,m.building.CanBuild(0,c));
+            m.hero.pos = m.Grid.NearestFree(StoreGrid.Center(c), PassMask.Free);
+            m.hero.parts = 0;
+            Assert.AreEqual(CommandResult.NotEnough,m.building.CanBuild(0,c));
+            m.hero.parts = 1000;
+            Assert.AreEqual(CommandResult.Invalid, m.building.CanBuild(2,c));
+            foreach (int i in new[]{0,1,3}) Assert.AreEqual(CommandResult.Ok, m.building.CanBuild(i,c));
+            Assert.AreEqual(CommandResult.Ok, Send(m,Side.Hero,Command.HeroBuild(0,c)));
+            var t = m.towers[0];
+            Assert.AreEqual(1000 - t.def.cost,m.hero.parts);
+            Assert.IsTrue(t.onPillar);
+            Assert.IsFalse(t.OnShelf || t.InReach);
+            Assert.AreEqual(CommandResult.Invalid,m.building.CanBuild(1,c));
+            foreach (var type in new[]{ZombieType.Walking,ZombieType.Tank,ZombieType.Special,ZombieType.Runner,ZombieType.Boss})
+            {
+                var pack = m.horde.NewPack(type,PackOrder.Siege);
+                m.horde.SpawnZombie(pack,type,m.map.entrances[0].spawnPos);
+                m.horde.SetOrder(pack.id,PackOrder.Siege,true,t.pos);
+                m.horde.Tick(1);
+                Assert.AreEqual(m.generator.pos,pack.goal,type.ToString());
+                Assert.IsFalse(pack.hasTarget);
+                Assert.IsFalse(float.IsInfinity(pack.field.Distance(pack.members[0].pos)));
+            }
+            Assert.AreSame(t,m.horde.TowerNear(t.pos,2));
+            foreach (var shelf in m.map.shelves)
+                m.shelves.Topple(shelf,t.pos-shelf.Center);
+            Assert.AreEqual(t.maxHp,t.hp);
+            m.building.Remove(t);
+            Assert.AreEqual(CellType.Wall,m.Grid.At(c));
+            Assert.AreEqual(CommandResult.Ok,m.building.CanBuild(1,c));
+        }
 
         [Test]
         public void Store_IsPlayableForManySeeds([NUnit.Framework.Range(1, 201, 10)] int first)
@@ -224,6 +302,128 @@ namespace TD.Tests.EditMode
                 }
                 Assert.AreEqual(0, p.offer.Count);
             }
+        }
+
+        [Test]
+        public void Bots_WaitForPendingOffersBeforeReadyOrPlanning()
+        {
+            var m = Idle();
+            m.Tick();
+            StartWave(m);
+            m.waves.SkipPhase();
+            m.Tick();
+            Send(m, Side.Zombie, Command.ResetLayout()); // Clear the previous wave's layout.
+            var hero = new HeroBot(new HeroSenses(m), new CommandPort(m, Side.Hero), 1);
+            var horde = new HordeBot(new HordeSenses(m), new CommandPort(m, Side.Zombie), 2);
+            hero.Tick(MatchSim.TickSeconds);
+            horde.Tick(MatchSim.TickSeconds);
+            Assert.IsFalse(m.waves.IsReady(Side.Hero));
+            Assert.IsEmpty(m.horde.planned);
+            m.heroController = hero;
+            m.hordeController = horde;
+            Run(m, 2.5f);
+            foreach (var p in new[] { m.heroProgress, m.hordeProgress })
+            {
+                Assert.AreEqual(3, p.Offers);
+                Assert.AreEqual(0, p.Pending);
+                Assert.IsEmpty(p.given);
+            }
+        }
+
+        [Test]
+        public void IncreasedWeight_OffersMoreStarsAcrossSeeds([Values] Side side)
+        {
+            int Count(float weight)
+            {
+                db.balance.starWeight = weight;
+                int offered = 0;
+                for (int seed = 1; seed <= 4096; seed++)
+                {
+                    var p = side == Side.Hero
+                        ? RunProgress.ForHero(db, new HeroLoadout { skillCaps = new[] { 3, 3, 3 } }, seed)
+                        : RunProgress.ForHorde(db, new HordeLoadout { typeCaps = new[] { 3, 3, 3, 3 }, bossCaps = new[] { 3, 3, 3 } }, seed);
+                    p.LevelUpBy(3);
+                    p.Deal();
+                    if (p.offer.Exists(c => c.kind == CardKind.Star)) offered++;
+                }
+                return offered;
+            }
+            float current = db.balance.starWeight;
+            try { Assert.Greater(Count(current), Count(3f)); }
+            finally { db.balance.starWeight = current; }
+        }
+
+        [Test]
+        public void ThreePicks_PerBreakForBothSides()
+        {
+            MatchSim m = Idle();
+            m.Tick();
+            Assert.AreEqual(0, m.heroProgress.Pending + m.hordeProgress.Pending);
+            for (int level = 2; level <= 5; level++)
+            {
+                StartWave(m);
+                m.waves.SkipPhase();
+                m.Tick();
+                m.Tick();
+                foreach (var p in new[] { m.heroProgress, m.hordeProgress })
+                {
+                    Assert.AreEqual(level, p.Level);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Assert.AreEqual(3 - i, p.Pending);
+                        Assert.AreEqual(3, p.offer.Count);
+                        Assert.AreEqual(CommandResult.Ok, Send(m, p.side, Command.PickCard(i)));
+                    }
+                    Assert.AreEqual(0, p.offer.Count);
+                    Assert.AreEqual(CommandResult.Invalid, Send(m, p.side, Command.PickCard(0)));
+                }
+            }
+            StartWave(m);
+            Assert.IsTrue(m.waves.Final);
+            Assert.AreEqual(0, m.heroProgress.given.Count + m.hordeProgress.given.Count);
+        }
+
+        [Test]
+        public void EndingDuringBreak_DiscardsRemainingCards()
+        {
+            MatchSim m = Idle();
+            m.Tick();
+            StartWave(m);
+            m.waves.SkipPhase();
+            m.Tick();
+            m.Tick();
+            Assert.IsNotEmpty(m.heroProgress.offer);
+            m.Finish(Side.Zombie, EndReason.HeroDied);
+            foreach (var p in new[] { m.heroProgress, m.hordeProgress })
+            {
+                Assert.AreEqual(0, p.Pending);
+                Assert.IsEmpty(p.offer);
+                Assert.IsEmpty(p.given);
+            }
+        }
+
+        [Test]
+        public void ExhaustedPool_RespectsCapsAndPrerequisites([Values] Side side)
+        {
+            var p = side == Side.Hero
+                ? RunProgress.ForHero(db, new HeroLoadout { skillCaps = new[] { 1, 2, 3 } }, 17)
+                : RunProgress.ForHorde(db, new HordeLoadout { typeCaps = new[] { 1, 2, 3, 1 }, bossCaps = new[] { 3, 2, 1 } }, 17);
+            p.LevelUpBy(500);
+            p.Deal();
+            while (p.offer.Count > 0)
+            {
+                var subjects = new HashSet<string>();
+                foreach (var c in p.offer)
+                {
+                    Assert.IsTrue(subjects.Add(c.Subject));
+                    Assert.Less(c.level, c.max);
+                    if (c.needs != null) Assert.Greater(c.needs.level, 0);
+                }
+                Assert.AreEqual(CommandResult.Ok, p.Pick(0));
+            }
+            Assert.AreEqual(0, p.Pending);
+            foreach (var c in p.cards) Assert.AreEqual(c.max, c.level);
+            Assert.AreEqual(1, p.Stars(side == Side.Hero ? db.hero.skills[0].id : db.zombies[0].id));
         }
 
         [Test]
@@ -445,11 +645,127 @@ namespace TD.Tests.EditMode
 
         static List<EntranceState> OpenDoors(MatchSim m) => m.map.entrances.FindAll(e => e.open);
 
+        [Test]
+        public void ResetLayout_OnlyRefundsWaitingPacks()
+        {
+            MatchSim m = Idle();
+            m.Tick();
+            var h = m.horde;
+            int door = OpenDoors(m)[0].id;
+            var reset = Command.ResetLayout();
+            Assert.AreEqual(CommandResult.WrongSide, Send(m, Side.Hero, reset));
+            for (int i = 0; i < 3; i++)
+                Send(m, Side.Zombie, Command.Deploy(i, door, PackOrder.Hunt));
+            Send(m, Side.Zombie, Command.Ready());
+            Send(m, Side.Hero, Command.Ready());
+            Run(m, 0.2f);
+            var first = h.packs[0];
+            int remaining = first.toSpawn;
+            float cd = h.DoorCooldown(door);
+            Assert.AreEqual(CommandResult.Ok, Send(m, Side.Zombie, reset));
+            Assert.IsEmpty(h.planned);
+            Assert.AreEqual(h.Parties - 1, h.PacksLeft);
+            CollectionAssert.AreEqual(new[] { 1, 0, 0, 0 }, h.cardUses);
+            Assert.AreSame(first, h.packs[0]);
+            Assert.IsTrue(first.members[0].Alive);
+            Assert.AreEqual(remaining, first.toSpawn);
+            Assert.AreEqual(cd, h.DoorCooldown(door));
+            Assert.AreEqual(m.balance.reserveSeconds, h.ReserveLeft);
+            Run(m, 1);
+            float left = h.ReserveLeft;
+            Assert.AreEqual(CommandResult.Ok, Send(m, Side.Zombie, reset));
+            Assert.AreEqual(left, h.ReserveLeft);
+            Send(m, Side.Hero, Command.DebugSkipPhase());
+            Run(m, 0.2f);
+            Assert.AreEqual(3, h.planned.Count);
+            Assert.AreEqual(CommandResult.Ok, Send(m, Side.Zombie, reset));
+            Assert.IsEmpty(h.planned);
+            Assert.AreEqual(h.Parties, h.PacksLeft);
+            StartWave(m);
+            Assert.AreEqual(0, h.PacksLeft);
+        }
+
         static void StartWave(MatchSim m)
         {
             Send(m, Side.Hero, Command.DebugSkipPhase());
             for (int i = 0; i < 10 && m.waves.InBreak; i++) m.Tick();
             Assert.IsFalse(m.waves.InBreak);
+        }
+
+        [Test]
+        public void HeroHud_CountsUnclearedWavePacks()
+        {
+            var m = Idle();
+            m.Tick();
+            var root = new VisualElement();
+            var hud = new TD.Presentation.TopHud(root, m, Side.Hero, null);
+            var count = root.Q<Label>(className: "wave-count");
+            void Check(int expected)
+            {
+                hud.Refresh(false);
+                Assert.AreEqual(expected.ToString(), count.text);
+            }
+            Check(8);
+            int door = OpenDoors(m)[0].id;
+            int walking = System.Array.IndexOf(m.horde.Deck, ZombieType.Walking);
+            for (int i = 0; i < 2; i++)
+                Assert.AreEqual(CommandResult.Ok, Send(m, Side.Zombie, Command.Deploy(walking, door, PackOrder.Hunt)));
+            Check(8);
+            Send(m, Side.Zombie, Command.Ready());
+            Send(m, Side.Hero, Command.Ready());
+            Run(m, 0.2f);
+            var first = m.horde.packs[0];
+            Assert.Greater(first.toSpawn, 0);
+            first.members[0].hp = 0;
+            Check(8);
+            Send(m, Side.Zombie, Command.ResetLayout());
+            Check(8);
+            Run(m, 3);
+            Assert.AreEqual(0, first.toSpawn);
+            Check(8);
+            foreach (var z in first.members) z.hp = 0;
+            Check(7);
+            m.Tick();
+            Check(7);
+            m.waves.SkipPhase();
+            m.Tick();
+            Check(12);
+        }
+
+        [Test]
+        public void Tempo_Settings()
+        {
+            Assert.AreEqual(1500, db.Zombie(ZombieType.Boss).maxHp);
+            Assert.AreEqual(5, db.waves.partyInterval);
+            Assert.AreEqual(3, db.level.nearPillars);
+            CollectionAssert.AreEqual(new[]{8,12,16,20,24}, System.Array.ConvertAll(db.waves.waves, w => w.packs));
+            foreach (var w in db.waves.waves)
+            {
+                float last = (w.packs - 1) * db.waves.partyInterval + (w.openEntrances - 1) * db.waves.doorStagger;
+                int size = Mathf.RoundToInt(db.Zombie(ZombieType.Walking).packSize * w.packSizeMult);
+                Assert.Less(last + size * db.waves.zombieInterval + 15, w.seconds);
+            }
+        }
+
+        [Test]
+        public void Tempo_SingleDoor()
+        {
+            var m = Idle();
+            m.Tick();
+            int door = OpenDoors(m)[0].id;
+            for (int i = 0; i < 8; i++)
+                Assert.AreEqual(CommandResult.Ok, Send(m, Side.Zombie, Command.Deploy(i%2, door, PackOrder.Hunt)));
+            StartWave(m);
+            for (int tick = 1; tick < 150; tick++) m.horde.Tick(MatchSim.TickSeconds);
+            Assert.AreEqual(7, m.horde.planned.Count);
+            m.horde.Tick(MatchSim.TickSeconds);
+            Assert.AreEqual(6, m.horde.planned.Count);
+            RunWithoutCrowd(m, 35);
+            Assert.IsFalse(m.Ended);
+            Assert.AreEqual(8, m.log.waves[0].started);
+            Assert.AreEqual(m.log.waves[0].scheduled, m.log.waves[0].released);
+            Assert.AreEqual(MatchPhase.Break, m.waves.Phase);
+            Assert.AreEqual(8, m.horde.planned.Count, "Next wave copies the original layout");
         }
 
         [Test]
@@ -531,18 +847,28 @@ namespace TD.Tests.EditMode
         }
 
         [Test]
-        public void UnspentPicks_TakeTheSameRandomCardsForTheSameSeed()
+        public void UnspentPicks_TakeTheSameRandomCardsForTheSameSeed([Values] bool ready)
         {
             string Given()
             {
                 MatchSim m = Idle(7);
                 m.Tick();
-                m.heroProgress.LevelUpBy(2);
-                m.hordeProgress.LevelUpBy(2);
                 StartWave(m);
+                m.waves.SkipPhase();
+                m.Tick();
+                m.Tick();
+                Assert.AreEqual(CommandResult.Ok, Send(m, Side.Hero, Command.PickCard(1)));
+                if (ready)
+                {
+                    Send(m, Side.Hero, Command.Ready());
+                    Send(m, Side.Zombie, Command.Ready());
+                }
+                else m.waves.SkipPhase();
+                m.Tick();
+                Assert.IsFalse(m.waves.InBreak);
                 Assert.AreEqual(0, m.heroProgress.Pending + m.hordeProgress.Pending);
                 Assert.AreEqual(2, m.heroProgress.given.Count);
-                Assert.AreEqual(2, m.hordeProgress.given.Count);
+                Assert.AreEqual(3, m.hordeProgress.given.Count);
                 return string.Join(",", m.heroProgress.given.ConvertAll(c => c.id)) + "|" + string.Join(",", m.hordeProgress.given.ConvertAll(c => c.id));
             }
             Assert.AreEqual(Given(), Given());
@@ -581,25 +907,64 @@ namespace TD.Tests.EditMode
                 p.Pick(Mathf.Max(0, i));
             }
             Assert.AreEqual(parties + 1, m.horde.Parties);
+            Assert.AreEqual(parties + 1, m.horde.WavePacksRemaining);
         }
 
-        [Test]
-        public void Winner_AlwaysTakesAPrize()
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void HordeBonus_DependsOnHeroAtEndOfTick(bool heroDead, bool generatorDead)
         {
             MatchSim m = Idle();
             m.Tick();
-            m.combat.HurtGenerator(99999, Harm.Walking);
+            if (generatorDead) m.combat.HurtGenerator(99999, Harm.Walking);
+            if (heroDead) m.hero.hp = 0;
             m.Tick();
             Assert.AreEqual(Side.Zombie, m.result.winner);
-            Assert.GreaterOrEqual(m.result.trophies.Count, 1);
-            Assert.IsEmpty(m.result.rareItems, "a quick defeat gives nothing");
+            var loot = m.result.Loot;
+            Assert.AreEqual(heroDead, loot.BonusEligible);
+            if (!heroDead) Assert.IsNull(loot.Bonus);
+            var reward = MetaRules.ApplyResult(db, new PlayerProfile(), Side.Zombie, m.result);
+            Assert.AreEqual(loot.Bonus == null ? 1 : 2, reward.items.Count);
+            Assert.AreEqual(ItemKind.Trophy, db.Item(loot.Guaranteed).kind);
             Assert.AreEqual(0, m.result.wavesPassed);
-
-            m = Idle();
-            m.Tick();
             m.Finish(Side.Hero, EndReason.BossKilled);
-            Assert.AreEqual(1, m.result.rareItems.Count);
-            Assert.IsEmpty(m.result.trophies);
+            Assert.AreSame(loot, m.result.Loot);
+        }
+
+        [Test]
+        public void Combat_CountsKillsAndTowerLossWithoutItems()
+        {
+            var m = Idle();
+            m.Tick();
+            m.hero.parts = 1000;
+            for (int i = -2; i <= 2 && m.towers.Count == 0; i++)
+                for (int j = -2; j <= 2 && m.towers.Count == 0; j++)
+                    m.building.Build(0, StoreGrid.CellOf(m.hero.pos) + new Vector2Int(i, j));
+            var tower = m.towers[0];
+            var z = m.horde.SpawnZombie(m.horde.NewPack(ZombieType.Walking, PackOrder.Hunt), ZombieType.Walking, m.hero.pos);
+            m.combat.HurtZombie(z, 99999, DamageSource.Tower, tower.pos, tower: tower);
+            Assert.AreEqual(1, m.result.kills);
+            Assert.Greater(tower.xp, 0);
+            m.combat.HurtTower(tower, 99999);
+            Assert.AreEqual(1, m.log.Now.towersLost);
+            Assert.IsNull(m.result.Loot);
+        }
+
+        [TestCase(0.2f, 0.55f)]
+        [TestCase(0.9f, 1f)]
+        public void Break_HealsOnlyHeroOnce(float before, float after)
+        {
+            var m = Idle();
+            m.Tick();
+            StartWave(m);
+            m.hero.hp = before * m.hero.maxHp;
+            float generator = m.generator.hp = m.generator.maxHp / 2;
+            m.waves.SkipPhase();
+            m.Tick();
+            m.Tick();
+            Assert.AreEqual(after * m.hero.maxHp, m.hero.hp, 0.001f);
+            Assert.AreEqual(generator, m.generator.hp);
         }
 
         [Test]
@@ -648,8 +1013,9 @@ namespace TD.Tests.EditMode
             Assert.AreEqual(Side.Zombie, m.result.winner);
         }
 
-        [Test]
-        public void DeadBossAndClearedHorde_IsAHeroWin()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DeadBoss_RequiresSurvivalForHeroLoot(bool die)
         {
             MatchSim m = Idle();
             m.Tick();
@@ -661,7 +1027,20 @@ namespace TD.Tests.EditMode
             RunWithoutCrowd(m, 5);
             Assert.IsNotNull(m.waves.Boss, "boss did not come");
             Send(m, Side.Hero, Command.DebugKillBoss());
+            Assert.IsTrue(m.waves.BossDead);
+            Assert.IsNull(m.result.Loot);
+            if (die) m.hero.hp = 0;
             RunWithoutCrowd(m, db.waves.waves[4].seconds + 1);
+            var reward = MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, m.result);
+            if (die)
+            {
+                Assert.IsEmpty(reward.items);
+                Assert.AreEqual(25, reward.accountXp);
+                return;
+            }
+            Assert.IsTrue(m.result.Loot.BonusEligible);
+            Assert.AreEqual(m.result.Loot.Bonus == null ? 1 : 2, reward.items.Count);
+            Assert.AreEqual(ItemKind.Rare, db.Item(reward.items[0]).kind);
             Assert.AreEqual(Side.Hero, m.result.winner);
             Assert.AreEqual(EndReason.BossKilled, m.result.reason);
         }

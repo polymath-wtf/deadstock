@@ -9,6 +9,48 @@ namespace TD.Presentation
     {
         public static string Order(PackOrder order) => order == PackOrder.Hunt ? "Охота" : "Разрушение";
 
+        public static string Role(ZombieType type) => type switch
+        {
+            ZombieType.Walking => "Передняя линия · прикрывает орду",
+            ZombieType.Runner => "Фланг · перескакивает стеллажи",
+            ZombieType.Tank => "Прорыв · сносит полки и башни",
+            ZombieType.Special => "Саботаж · захватывает башни",
+            _ => "Финал · вырывает предохранитель"
+        };
+
+        public static string Counter(ZombieType type) => type switch
+        {
+            ZombieType.Walking => "Обрушь стеллаж на щит.",
+            ZombieType.Runner => "Уйди от прыжка и бей вблизи.",
+            ZombieType.Tank => "Уйди вбок перед тараном у стены.",
+            ZombieType.Special => "Перережь кабель ударом вблизи.",
+            _ => "Выйди из круга удара. Убей его свиту."
+        };
+
+        public static string SkillEffect(SkillDef d, SkillStar s)
+        {
+            string effect = d.kind switch
+            {
+                SkillKind.ShieldWall => $"Защита {s.power:0%} на {s.duration:0.#} с",
+                SkillKind.Grab => $"Замедление на {s.duration:0.#} с",
+                SkillKind.ToxicDeath => $"Яд: {s.power:0.#} урона/с · {s.duration:0.#} с",
+                SkillKind.Pounce => $"До {s.radius:0.#} м · урон {s.power:0.#}",
+                SkillKind.Evade => "Уклонение от выстрела",
+                SkillKind.Screech => $"Скорость орды +{s.power:0%}",
+                SkillKind.Ram => $"Сносит полки · {s.radius:0.#} м · урон {s.power:0.#}",
+                SkillKind.Throw => $"Урон обломком: {s.power:0.#}",
+                SkillKind.StoneSkin => $"Защита на {s.duration:0.#} с",
+                SkillKind.Hijack => $"Захват на {s.duration:0.#} с · {TowerSystem.HijackedDamage(100, s.power):0.#}% урона башни",
+                SkillKind.Zap => $"Урон {s.power:0.#} · замедление на {s.duration:0.#} с",
+                SkillKind.Emp => $"Гасит башни на {s.duration:0.#} с",
+                SkillKind.Slam => $"Урон {s.power:0.#} в радиусе {s.radius:0.#} м",
+                SkillKind.CartThrow => "Сбивает стеллаж на пути",
+                SkillKind.Devour => $"Съедает союзника · +{s.power:0} HP",
+                _ => d.description
+            };
+            return s.cooldown > 0 ? $"{effect} · откат {s.cooldown:0.#} с" : effect;
+        }
+
         /// <summary>1 орда, 3 орды, 5 орд.</summary>
         public static string Hordes(int n) => n + " " + HordeWord(n);
 
@@ -41,7 +83,7 @@ namespace TD.Presentation
             {
                 case EndReason.HeroDied: return "Герой погиб";
                 case EndReason.GeneratorDestroyed: return "Генератор разрушен";
-                case EndReason.CoreStolen: return "Орда унесла сердце генератора";
+                case EndReason.CoreStolen: return "Орда унесла предохранитель";
                 default: return "Директор убит, магазин выстоял";
             }
         }
@@ -51,8 +93,8 @@ namespace TD.Presentation
             HeroState h = m.hero;
             switch (h.interactKind)
             {
-                case InteractKind.Core: return "Поднять сердце генератора";
-                case InteractKind.InsertCore: return "Вернуть сердце";
+                case InteractKind.Core: return "Поднять предохранитель";
+                case InteractKind.InsertCore: return "Вернуть предохранитель";
                 case InteractKind.Loot: return m.map.stashes[h.interactId].def.displayName;
                 case InteractKind.Clutch: return "Сжечь всходы";
                 case InteractKind.Unplug: return "Выдернуть кабель";
@@ -72,7 +114,7 @@ namespace TD.Presentation
                 case CommandType.Deploy: return "Этот вход ещё закрыт";
                 case CommandType.Possess: return "Вселение ещё не готово";
                 case CommandType.PickCard: return "Карты выбирают только в перерыве";
-                case CommandType.BodySkill: return "Приём ещё не готов";
+                case CommandType.BodySkill: return "Навык пока недоступен";
                 default: return null;
             }
         }
@@ -84,19 +126,15 @@ namespace TD.Presentation
             switch (e.type)
             {
                 case MatchEventType.StashLooted: return hero ? $"+{e.value:0} запчастей" : null;
-                case MatchEventType.RareFound: return hero && m.result.rareItems.Count > 0 ? "Находка: " + ItemName(m, m.result.rareItems[m.result.rareItems.Count - 1]) : null;
                 case MatchEventType.TowerHijacked: return hero ? "Башню перехватили! Выдерни кабель" : "Башня захвачена";
                 case MatchEventType.TowerDestroyed: return "Башня разрушена";
                 case MatchEventType.BoardsBroken: return "Проломлены доски";
-                case MatchEventType.TrophyWon: return horde ? "Трофей: " + ItemName(m, m.result.trophies[e.id]) : null;
-                case MatchEventType.CoreTaken: return m.core.place == CorePlace.Hero ? "Герой несёт сердце" : "Орда уносит сердце!";
-                case MatchEventType.CoreDropped: return "Сердце на полу";
+                case MatchEventType.CoreTaken: return m.core.place == CorePlace.Hero ? "Герой несёт предохранитель" : "Орда уносит предохранитель!";
+                case MatchEventType.CoreDropped: return "Предохранитель на полу";
                 case MatchEventType.Released: return horde ? "Тело потеряно" : null;
                 default: return null;
             }
         }
-
-        static string ItemName(MatchSim m, string id) => m.db.Item(id)?.displayName ?? id;
 
         public static string Currency(Side side) => side == Side.Hero ? "лом" : "мозги";
     }

@@ -1,8 +1,14 @@
 # Сборка
 
+**v0.3.0, Windows x64** — локальный архив `TD-opus/Builds/Windows/Deadstock-v0.3.0-Windows-x64.zip`. Распаковать целиком и запустить `Deadstock.exe`. Версия в данных игры 0.3.0. Проверен запуск из распакованного архива. Сборка не опубликована.
+
 [Deadstock v0.2.0 для Windows x64](https://github.com/polymath-wtf/deadstock/releases/tag/v0.2.0) доступна в GitHub Releases. Распакуй ZIP целиком и запусти `Deadstock.exe`. У сборки нет цифровой подписи, поэтому Windows может показать предупреждение.
 
 Локальные сборки лежат в `TD-opus/Builds/Windows/` и исключены из Git. WebGL отложен.
+
+Для версии X.Y.Z использовать `TD-opus/Builds/Windows/Deadstock-vX.Y.Z/Deadstock.exe` и рядом `Deadstock-vX.Y.Z-Windows-x64.zip`. Номер плана правок в имени релиза не использовать.
+
+По умолчанию — «Без рамки» и «Авто». Режим и разрешение меняются в главном меню и через Esc → Настройки. Выбор хранится локально в `td.screen.windowed` и `td.screen.height`, отдельно от профиля.
 
 ## Проверка перед сборкой
 

@@ -133,43 +133,120 @@ namespace TD.Tests.EditMode
         {
             var store = new ProfileStore(new MemoryStorage());
             var p = store.Load();
+            p.Add("bat", 3);
+            var expected = new Dictionary<string, int> { ["bat"] = 3 };
             for (int shift = 1; shift <= 3; shift++)
             {
                 // The same steps as at the end of a match: the reward goes to the profile and to the disk, only then the buttons appear.
-                var r = new MatchResult { winner = shift == 2 ? Side.Zombie : Side.Hero, partsSpent = 100 };
-                r.rareItems.Add("bat");
-                MetaRules.ApplyResult(db, p, Side.Hero, r);
+                var m = new MatchSim(db, new MatchConfig());
+                m.Finish(shift == 2 ? Side.Zombie : Side.Hero, shift == 2 ? EndReason.GeneratorDestroyed : EndReason.BossKilled);
+                var reward = MetaRules.ApplyResult(db, p, Side.Hero, m.result);
+                Assert.AreEqual(shift == 2 ? 0 : 1, reward.items.Count);
+                foreach (string id in reward.items)
+                    expected[id] = expected.TryGetValue(id, out int old) ? old + 1 : 1;
                 store.Save(p);
                 p = store.Load();
-                Assert.AreEqual(shift, p.Count("bat"));
+                Assert.AreEqual(expected.Count, p.items.Count);
+                foreach (var pair in expected) Assert.AreEqual(pair.Value, p.Count(pair.Key));
             }
         }
 
-        [Test]
-        public void Defeat_KeepsRareItems()
+        [TestCase(Side.Hero)]
+        [TestCase(Side.Zombie)]
+        public void Defeat_PreservesInventoryAndPaysQuarter(Side loser)
         {
             var p = new PlayerProfile();
-            var r = new MatchResult { winner = Side.Zombie, partsSpent = 200 };
-            r.rareItems.Add("bat");
-            MetaRules.ApplyResult(db, p, Side.Hero, r);
-            int lost = p.scrap;
-            Assert.AreEqual(1, p.Count("bat"));
-            r.winner = Side.Hero;
-            MetaRules.ApplyResult(db, p, Side.Hero, r);
-            Assert.AreEqual((p.scrap - lost) * db.balance.currencyShareLose, lost, 1);
+            var m = new MatchSim(db, new MatchConfig());
+            m.hero.partsSpent = 240;
+            var winner = loser == Side.Hero ? Side.Zombie : Side.Hero;
+            m.Finish(winner, winner == Side.Hero ? EndReason.BossKilled : EndReason.GeneratorDestroyed);
+            p.Add(m.result.Loot.Guaranteed, 7);
+            var lost = MetaRules.ApplyResult(db, p, loser, m.result);
+            Assert.IsEmpty(lost.items);
+            Assert.AreEqual(7, p.Count(m.result.Loot.Guaranteed));
+            Assert.AreEqual(15, p.Currency(loser));
+            var won = MetaRules.ApplyResult(db, new PlayerProfile(), winner, m.result);
+            Assert.AreEqual(60, won.currency);
+            Assert.AreEqual(100, won.accountXp);
+            Assert.AreEqual(1, won.items.Count);
+        }
+
+        [Test]
+        public void UnfinishedMatch_PaysNothing()
+        {
+            var m = new MatchSim(db, new MatchConfig());
+            m.Tick();
+            Assert.IsNull(MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, m.result));
+        }
+
+        [Test]
+        public void RepeatedResult_PaysOnlyOnce()
+        {
+            var m = new MatchSim(db, new MatchConfig());
+            var p = new PlayerProfile();
+            MatchReward first = null;
+            m.OnEvent += e =>
+            {
+                if (e.type == MatchEventType.MatchEnded)
+                    first = MetaRules.ApplyResult(db, p, Side.Zombie, m.result);
+            };
+            m.generator.hp = 0;
+            m.Tick();
+            Assert.IsNotNull(first);
+            var second = MetaRules.ApplyResult(db, p, Side.Zombie, m.result);
+            Assert.AreEqual(first.currency, p.brains);
+            Assert.AreEqual(first.accountXp, p.hordeXp);
+            Assert.AreEqual(1, p.Count(first.items[0]));
+            Assert.AreSame(first, second);
         }
 
         [Test]
         public void Defeat_PaysForPassedWavesOnly()
         {
-            var r = new MatchResult { winner = Side.Zombie };
-            MatchReward none = MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, r);
+            var m = new MatchSim(db, new MatchConfig());
+            m.Finish(Side.Zombie, EndReason.GeneratorDestroyed);
+            MatchReward none = MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, m.result);
             Assert.AreEqual(0, none.accountXp + none.currency + none.items.Count);
-            r.wavesPassed = 3;
-            Assert.AreEqual(15, MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, r).accountXp);
-            r.winner = Side.Hero;
-            MatchReward horde = MetaRules.ApplyResult(db, new PlayerProfile(), Side.Zombie, r);
-            Assert.AreEqual(db.balance.brainsWin * db.balance.currencyShareLose, horde.currency, 0.6f);
+            m = new MatchSim(db, new MatchConfig());
+            m.Tick();
+            for (int i = 0; i < 6; i++) { m.waves.SkipPhase(); m.Tick(); }
+            m.hero.hp = 0;
+            m.Tick();
+            Assert.AreEqual(15, MetaRules.ApplyResult(db, new PlayerProfile(), Side.Hero, m.result).accountXp);
+        }
+
+        [TestCase(Side.Hero, true)]
+        [TestCase(Side.Hero, false)]
+        [TestCase(Side.Zombie, true)]
+        [TestCase(Side.Zombie, false)]
+        public void Bonus_OneRollThenOnePickPerItem(Side winner, bool bonus)
+        {
+            int seed = 0;
+            while (new Rng(seed).Chance(0.25f) != bonus) seed++;
+            var rng = new Rng(seed);
+            var loot = new VictoryLoot(db, winner, true, rng);
+            var kind = winner == Side.Hero ? ItemKind.Rare : ItemKind.Trophy;
+            Assert.AreEqual(kind, db.Item(loot.Guaranteed).kind);
+            Assert.AreEqual(bonus, loot.Bonus != null);
+            if (bonus)
+            {
+                Assert.AreNotEqual(loot.Guaranteed, loot.Bonus);
+                Assert.AreEqual(kind, db.Item(loot.Bonus).kind);
+            }
+            var reference = new Rng(seed);
+            for (int i = 0; i < (bonus ? 3 : 2); i++) reference.NextUInt();
+            Assert.AreEqual(reference.NextUInt(), rng.NextUInt());
+        }
+
+        [Test]
+        public void Bonus_QuarterOfEligibleVictories()
+        {
+            Assert.AreEqual(0.25f, db.balance.victoryBonusChance);
+            var rng = new Rng(9000);
+            int count = 0;
+            for (int i = 0; i < 100000; i++)
+                if (new VictoryLoot(db, Side.Hero, true, rng).Bonus != null) count++;
+            Assert.That(count, Is.InRange(24500, 25500));
         }
     }
 }

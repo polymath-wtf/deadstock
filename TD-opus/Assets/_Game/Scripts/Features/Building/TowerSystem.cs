@@ -58,7 +58,7 @@ namespace TD.Features
             {
                 case TowerKind.Nailgun:
                 {
-                    ZombieState z = Nearest(t.pos, s.range, t.OnShelf, null);
+                    ZombieState z = Nearest(t.pos, s.range, t.Elevated, null);
                     if (z == null) return;
                     t.lookDir = Geometry.SafeNormalize(z.pos - t.pos, t.lookDir);
                     m.Emit(MatchEventType.TowerFired, t.id, t.pos, z.pos);
@@ -68,7 +68,7 @@ namespace TD.Features
                 case TowerKind.Tesla:
                 {
                     chain.Clear();
-                    ZombieState z = Nearest(t.pos, s.range, t.OnShelf, null);
+                    ZombieState z = Nearest(t.pos, s.range, t.Elevated, null);
                     if (z == null) return;
                     Vector2 from = t.pos;
                     for (int n = 0; n < (int)s.special && z != null; n++)
@@ -104,6 +104,8 @@ namespace TD.Features
             }
         }
 
+        public static float HijackedDamage(float damage, float power) => damage * power * 0.4f;
+
         void TickHijacked(TowerState t)
         {
             TowerLevel s = t.Stats;
@@ -111,14 +113,14 @@ namespace TD.Features
             if (owner == null) { m.abilities.FreeTower(t); return; }
             HeroState h = m.hero;
             if (Vector2.Distance(h.pos, t.pos) > s.range) return;
-            if (!t.OnShelf && !m.Grid.HasSight(t.pos, h.pos)) return;
+            if (!t.Elevated && !m.Grid.HasSight(t.pos, h.pos)) return;
             if (t.def.kind == TowerKind.Freezer) { h.slowLeft = 0.2f; h.slowFactor = 1 - s.special * 0.7f; }
             if (t.cd > 0) return;
             float power = owner.ability[0].power;
             t.lookDir = Geometry.SafeNormalize(h.pos - t.pos, t.lookDir);
             t.cd = s.cooldown * 1.5f;
             m.Emit(MatchEventType.TowerFired, t.id, t.pos, h.pos, s.range);
-            m.combat.HurtHero(s.damage * power * 0.4f, t.pos, Harm.Tower, 1);
+            m.combat.HurtHero(HijackedDamage(s.damage, power), t.pos, Harm.Tower, 1);
         }
 
         bool AnyInside(Vector2 p, float range)

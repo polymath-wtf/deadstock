@@ -11,10 +11,12 @@ namespace TD.Entities
         public Vector2 pos;
         public int shelfId = -1;
         public bool OnShelf => shelfId >= 0;
+        public bool onPillar;
+        public bool Elevated => OnShelf || onPillar;
         /// <summary>Lies on the floor: zombies walk over it and cannot hit or hijack it.</summary>
         public bool Flat => def.kind == TowerKind.Spikes;
         /// <summary>Claws reach only what stands on the floor. A shelf has to be brought down.</summary>
-        public bool InReach => !OnShelf && !Flat;
+        public bool InReach => !Elevated && !Flat;
         public float xp;
         public float hp, maxHp;
         public float cd;

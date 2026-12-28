@@ -63,11 +63,11 @@ namespace TD.Editor
             var w = Asset<WaveSetDef>("Waves/MainWaves");
             w.waves = new[]
             {
-                new WaveEntry(45, 8, 2, 0.55f, 0.95f),
-                new WaveEntry(55, 9, 3, 0.62f, 1.08f),
-                new WaveEntry(70, 12, 5, 0.7f, 1.18f),
-                new WaveEntry(85, 14, 7, 0.65f, 1.34f),
-                new WaveEntry(110, 17, 9, 0.5f, 1.23f)
+                new WaveEntry(55, 8, 2, 0.55f, 0.95f),
+                new WaveEntry(75, 12, 3, 0.62f, 1.08f),
+                new WaveEntry(95, 16, 5, 0.7f, 1.18f),
+                new WaveEntry(115, 20, 7, 0.65f, 1.34f),
+                new WaveEntry(135, 24, 9, 0.5f, 1.23f)
             };
             return w;
         }
@@ -269,7 +269,7 @@ namespace TD.Editor
                     Tunes(Faster(), Plus(SkillStat.Radius, "Длинный клинок", 0.4f), Plus(SkillStat.Duration, "Второе дыхание", 1), Power("Острый клинок", 0.25f)),
                     new SkillStar(14, 0, 2, 12), new SkillStar(18, 0.3f, 2, 11), new SkillStar(23, 0.6f, 2, 10)),
                     "Воронка: клинок затягивает зомби к себе.", "Последний взмах раскидывает и оглушает всех рядом."),
-                Rules(Skill("rocket_cart", "Ракетная тележка", "Заезд сквозь орду и взрыв. Герой неуязвим.", SkillKind.RocketCart,
+                Rules(Skill("rocket_cart", "Ракетная тележка", "Собирает зомби и взрывается на остановке. Герой неуязвим. Директора не везёт.", SkillKind.RocketCart,
                     Tunes(Faster(), Radius("Большой взрыв", 0.2f)),
                     new SkillStar(35, 2.4f, 0.8f, 16), new SkillStar(48, 2.7f, 0.9f, 15), new SkillStar(62, 3, 1, 14)),
                     "За тележкой остаётся огонь: зомби горят на нём.", "После взрыва есть 3 секунды, чтобы поехать ещё раз."),
@@ -313,14 +313,14 @@ namespace TD.Editor
             {
                 Skill("shield_wall", "Живой щит", "Сцепляются и терпят урон, прикрывая тех, кто сзади.", SkillKind.ShieldWall,
                     Tunes(Faster(), Duration("Крепкая сцепка", 0.25f)),
-                    new SkillStar(0.4f, 4, 4, 12), new SkillStar(0.45f, 4, 4.5f, 12), new SkillStar(0.5f, 4, 5, 12)),
+                    new SkillStar(0.4f, 4, 4, 12), new SkillStar(0.55f, 4, 4.5f, 12), new SkillStar(0.65f, 4, 5, 12)),
                 Learn(Skill("grab", "Захват", "Хватает героя за ноги. Рывок освобождает.", SkillKind.Grab,
                     Tunes(Duration("Мёртвая хватка", 0.25f), Radius("Длинные руки", 0.15f)),
                     new SkillStar(5, 1.6f, 1.5f, 8), new SkillStar(7, 1.7f, 1.7f, 8), new SkillStar(9, 1.8f, 2, 8)),
                     "Все ходоки начинают хватать героя за ноги, если он рядом. Рывок освобождает."),
                 Learn(Skill("toxic_death", "Токсичная смерть", "Оставляет ядовитое облако. Стой подальше.", SkillKind.ToxicDeath,
                     Tunes(Radius("Большое облако", 0.2f), Duration("Стойкий газ", 0.25f)),
-                    new SkillStar(5, 1.5f, 4, 0), new SkillStar(6, 1.7f, 4.5f, 0), new SkillStar(8, 1.9f, 5, 0)),
+                    new SkillStar(6, 1.5f, 4, 0), new SkillStar(9, 1.7f, 4.5f, 0), new SkillStar(12, 1.9f, 5, 0)),
                     "Каждый убитый ходок оставляет ядовитое облако. Герой теряет в нём здоровье.")
             };
 
@@ -334,7 +334,7 @@ namespace TD.Editor
             {
                 Skill("pounce", "Прыжок", "Лезет через стеллажи и прыгает на героя.", SkillKind.Pounce,
                     Tunes(Faster(), Radius("Дальний прыжок", 0.15f)),
-                    new SkillStar(12, 4.5f, 0, 6), new SkillStar(14, 5, 1.5f, 6, 0.45f), new SkillStar(17, 5.5f, 2, 6, 0.45f)),
+                    new SkillStar(12, 4.5f, 0, 6), new SkillStar(17, 5, 1.5f, 6, 0.45f), new SkillStar(22, 5.5f, 2, 6, 0.45f)),
                 Learn(Skill("evade", "Уворот", "Отскакивает от выстрела. Ближний бой и стеллажи достают всегда.", SkillKind.Evade,
                     Tunes(Faster(), Power("Дальний отскок", 0.2f)),
                     new SkillStar(7, 0, 0, 5), new SkillStar(8, 0, 0, 4.5f), new SkillStar(9, 0, 0, 4)),
@@ -357,10 +357,10 @@ namespace TD.Editor
             {
                 Skill("ram", "Таран", "Разбег: роняет стеллажи и ломает доски. О стену оглушает себя.", SkillKind.Ram,
                     Tunes(Faster(), Radius("Длинный разбег", 0.2f)),
-                    new SkillStar(22, 8, 0.7f, 9), new SkillStar(27, 9, 0.65f, 9), new SkillStar(33, 10, 0.6f, 9)),
+                    new SkillStar(22, 8, 0.7f, 9), new SkillStar(32, 9, 0.65f, 9), new SkillStar(42, 10, 0.6f, 9)),
                 Learn(Skill("throw", "Бросок обломка", "Кидает кусок полки в героя или башню.", SkillKind.Throw,
                     Tunes(Faster(), Radius("Крепкая рука", 0.2f)),
-                    new SkillStar(14, 9, 0, 8), new SkillStar(18, 9.5f, 0, 8), new SkillStar(23, 10, 0, 8)),
+                    new SkillStar(17, 9, 0, 8), new SkillStar(24, 9.5f, 0, 8), new SkillStar(31, 10, 0, 8)),
                     "Все громилы начинают кидать куски полок в героя и башни издалека."),
                 Learn(Skill("stone_skin", "Каменная кожа", "Раненый громила каменеет. Роняй на него стеллажи.", SkillKind.StoneSkin,
                     Tunes(Faster(), Duration("Долгий панцирь", 0.25f)),
@@ -374,10 +374,10 @@ namespace TD.Editor
             {
                 Skill("hijack", "Перехват", "Втыкает кабель в башню, и она стреляет по герою.", SkillKind.Hijack,
                     Tunes(Duration("Прочный кабель", 0.25f), Radius("Длинный кабель", 0.2f)),
-                    new SkillStar(0.5f, 7, 8, 14), new SkillStar(0.6f, 7.5f, 9, 14), new SkillStar(0.7f, 8, 10, 14)),
+                    new SkillStar(0.5f, 7, 8, 14), new SkillStar(0.75f, 7.5f, 9, 14), new SkillStar(1, 8, 10, 14)),
                 Learn(Skill("zap", "Разряд", "Искра летит медленно, но замедляет героя.", SkillKind.Zap,
                     Tunes(Faster(), new SkillTune(SkillStat.Slow, "Сильный ток", 0.2f)),
-                    new SkillStar(8, 8, 1.2f, 5, 0.45f), new SkillStar(10, 8.5f, 1.4f, 5, 0.5f), new SkillStar(12, 9, 1.6f, 5, 0.55f)),
+                    new SkillStar(10, 8, 1.2f, 5, 0.45f), new SkillStar(14, 8.5f, 1.4f, 5, 0.5f), new SkillStar(18, 9, 1.6f, 5, 0.55f)),
                     "Все проводники начинают кидать искру. Она летит медленно, но замедляет героя."),
                 Learn(Skill("emp", "ЭМИ", "После замаха гасит башни рядом. Оглушение срывает.", SkillKind.Emp,
                     Tunes(Radius("Широкая волна", 0.2f), Duration("Долгая тьма", 0.25f)),
@@ -385,7 +385,7 @@ namespace TD.Editor
                     "Все проводники начинают гасить башни вокруг себя. Оглушение срывает замах.")
             };
 
-            ZombieDef boss = Zombie("boss", "Директор", "Хозяин магазина. Вырывает сердце генератора.", ZombieType.Boss, 1275, 2.2f, 20, 1, 0, 60);
+            ZombieDef boss = Zombie("boss", "Директор", "Хозяин магазина. Вырывает предохранитель.", ZombieType.Boss, 1500, 2.2f, 20, 1, 0, 60);
             boss.radius = 0.48f;
             boss.attackCooldown = 1.5f;
             boss.attackWindup = 0.45f;

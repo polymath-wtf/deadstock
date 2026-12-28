@@ -15,32 +15,32 @@ MonoBehaviour:
   prepSeconds: 25
   breakSeconds: 30
   bossDelay: 3
-  lineShare: 0.6
-  minPartyInterval: 3
-  maxPartyInterval: 8
+  zombieInterval: 0.5
+  partyInterval: 5
+  doorStagger: 0.13
   waves:
-  - seconds: 45
+  - seconds: 55
     packs: 8
     openEntrances: 2
     packSizeMult: 0.55
     hpMult: 0.95
-  - seconds: 55
-    packs: 9
+  - seconds: 75
+    packs: 12
     openEntrances: 3
     packSizeMult: 0.62
     hpMult: 1.08
-  - seconds: 70
-    packs: 12
+  - seconds: 95
+    packs: 16
     openEntrances: 5
     packSizeMult: 0.7
     hpMult: 1.18
-  - seconds: 85
-    packs: 14
+  - seconds: 115
+    packs: 20
     openEntrances: 7
     packSizeMult: 0.65
     hpMult: 1.34
-  - seconds: 110
-    packs: 17
+  - seconds: 135
+    packs: 24
     openEntrances: 9
     packSizeMult: 0.5
     hpMult: 1.23

@@ -14,12 +14,11 @@ namespace TD.Features
     {
         struct Scent { public Vector2 pos; public float time; }
 
-        const float SpawnInterval = 0.4f;
-
         readonly MatchSim m;
         readonly List<Scent> scents = new List<Scent>();
         readonly List<Vector2Int> goals = new List<Vector2Int>();
-        readonly float[] doorCd;
+        // Avoid an extra tick from accumulated float rounding over 150 steps.
+        readonly double[] doorCd;
         readonly List<PlannedPack> layout = new List<PlannedPack>();
         readonly PackOrder[] lastOrder = new PackOrder[HordeLoadout.DeckSize];
         float scentAt, exitVersion = -1, exitAt;
@@ -33,6 +32,18 @@ namespace TD.Features
         public int Parties => m.waves.Current.packs + Mathf.RoundToInt(m.hordeProgress.Stat(StatKind.Parties));
         /// <summary>Parties without a door yet.</summary>
         public int PacksLeft => Mathf.Max(0, Parties - sent);
+        /// <summary>Wave cards still in reserve, queued, entering or fighting. Extra spawns have no door.</summary>
+        public int WavePacksRemaining
+        {
+            get
+            {
+                int count = PacksLeft + planned.Count;
+                foreach (PackState pack in packs)
+                    if (pack.entranceId >= 0 && (pack.toSpawn > 0 || pack.members.Exists(z => z.Alive)))
+                        count++;
+                return count;
+            }
+        }
         /// <summary>Seconds until the reserve goes in by itself. Any deploy or cancel winds it up again.</summary>
         public float ReserveLeft { get; private set; }
 
@@ -45,14 +56,14 @@ namespace TD.Features
         /// <summary>One type is never more than half of a wave.</summary>
         public int CardLimit => (Parties + 1) / 2;
         /// <summary>Seconds between two parties of one door.</summary>
-        public float DoorInterval => Mathf.Clamp(m.db.waves.lineShare * m.waves.Current.seconds / Mathf.Max(1, Parties), m.db.waves.minPartyInterval, m.db.waves.maxPartyInterval);
-        public float DoorCooldown(int entrance) => Mathf.Max(0, doorCd[entrance]);
+        public float DoorInterval => m.db.waves.partyInterval;
+        public float DoorCooldown(int entrance) => Mathf.Max(0, (float)doorCd[entrance]);
 
         public HordeSystem(MatchSim match)
         {
             m = match;
             exitField = new FlowField(match.Grid);
-            doorCd = new float[match.map.entrances.Count];
+            doorCd = new double[match.map.entrances.Count];
             for (int i = 0; i < lastOrder.Length; i++) lastOrder[i] = Deck[i] == ZombieType.Runner ? PackOrder.Hunt : PackOrder.Siege;
         }
 
@@ -72,6 +83,8 @@ namespace TD.Features
             if (!holdReserve) Spread();
             layout.Clear();
             layout.AddRange(planned);
+            for (int i = 0; i < doorCd.Length; i++)
+                doorCd[i] = i * m.db.waves.doorStagger;
             ReserveLeft = m.balance.reserveSeconds;
         }
 
@@ -121,6 +134,13 @@ namespace TD.Features
             return CommandResult.Ok;
         }
 
+        public CommandResult ResetLayout()
+        {
+            // OpenDoors already removed every started pack. Keep the start-of-wave snapshot.
+            while (planned.Count > 0) CancelDeploy(planned.Count - 1);
+            return CommandResult.Ok;
+        }
+
         public CommandResult SetOrder(int packId, PackOrder order, bool hasTarget, Vector2 target)
         {
             PackState p = Pack(packId);
@@ -155,6 +175,8 @@ namespace TD.Features
             PackState p = NewPack(def.type, order);
             p.entranceId = entrance;
             p.toSpawn = Mathf.Max(1, Mathf.RoundToInt(def.packSize * m.waves.Current.packSizeMult));
+            m.log.Now.started++;
+            m.log.Now.scheduled += p.toSpawn;
         }
 
         public PackState NewPack(ZombieType type, PackOrder order)
@@ -259,8 +281,10 @@ namespace TD.Features
         {
             p.spawnCd -= dt;
             if (p.spawnCd > 0) return;
-            p.spawnCd = SpawnInterval;
+            p.spawnCd = m.db.waves.zombieInterval;
             p.toSpawn--;
+            m.log.Now.released++;
+            m.log.Now.lastRelease = m.waves.WaveTime;
             EntranceState e = m.map.entrances[p.entranceId];
             Vector2 side = new Vector2(-e.outward.y, e.outward.x) * m.rng.Range(-0.8f, 0.8f);
             Vector2 pos = m.Grid.NearestFree(e.spawnPos + side, PassMask.Zombie);
@@ -327,12 +351,12 @@ namespace TD.Features
         {
             if (p.type == ZombieType.Special && !p.hasTarget)
             {
-                TowerState prey = TowerNear(p.center, 100);
+                TowerState prey = TowerNear(p.center, 100, skipPillars: true);
                 if (prey != null) { AddTowerGoal(p, prey); return; }
             }
             if (p.hasTarget)
             {
-                TowerState t = TowerNear(p.target, 1.6f, !m.db.Zombie(p.type).BreaksShelves && p.type != ZombieType.Special);
+                TowerState t = TowerNear(p.target, 1.6f, !m.db.Zombie(p.type).BreaksShelves && p.type != ZombieType.Special, skipPillars: true);
                 if (t != null) { AddTowerGoal(p, t); return; }
                 p.hasTarget = false;
             }
@@ -356,13 +380,13 @@ namespace TD.Features
         }
 
         /// <summary>The closest tower above the floor, or only the one that claws can reach.</summary>
-        public TowerState TowerNear(Vector2 pos, float range, bool inReach = false)
+        public TowerState TowerNear(Vector2 pos, float range, bool inReach = false, bool skipPillars = false)
         {
             TowerState best = null;
             foreach (TowerState t in m.towers)
             {
                 float d = Vector2.Distance(t.pos, pos);
-                if (t.hp <= 0 || t.Hijacked || t.Flat || (inReach && !t.InReach) || d >= range) continue;
+                if (t.hp <= 0 || t.Hijacked || t.Flat || (skipPillars && t.onPillar) || (inReach && !t.InReach) || d >= range) continue;
                 best = t;
                 range = d;
             }

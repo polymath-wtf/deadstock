@@ -16,7 +16,8 @@ namespace TD.Features
         // Both sides
         PickCard, Ready,
         // Debug menu
-        DebugSkipPhase, DebugResources, DebugKillBoss
+        DebugSkipPhase, DebugResources, DebugKillBoss,
+        ResetLayout
     }
 
     public enum CommandResult : byte { Ok, WrongSide, WrongPhase, NotEnough, NotAllowed, Invalid }
@@ -47,6 +48,7 @@ namespace TD.Features
 
         public static Command Deploy(int card, int entrance, PackOrder order) => Make(CommandType.Deploy, card, entrance, (int)order);
         public static Command CancelDeploy(int plannedIndex) => Make(CommandType.CancelDeploy, plannedIndex);
+        public static Command ResetLayout() => Make(CommandType.ResetLayout);
         public static Command Order(int pack, PackOrder order) => Make(CommandType.Order, pack, (int)order);
         public static Command Order(int pack, PackOrder order, Vector2 target) => Make(CommandType.Order, pack, (int)order, 1, target);
         public static Command Possess(int zombieId) => Make(CommandType.Possess, zombieId);

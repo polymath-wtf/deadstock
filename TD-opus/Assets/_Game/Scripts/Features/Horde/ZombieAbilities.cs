@@ -106,7 +106,7 @@ namespace TD.Features
             if (seesHero && heroDistance > 2 && heroDistance < s.radius) return true;
             // The hero hides behind a shelf: drop it on them.
             if (heroDistance < 5 && m.Grid.At(StoreGrid.CellOf(z.pos + (target - z.pos).normalized)) == CellType.Shelf) return true;
-            TowerState t = m.horde.TowerNear(z.pos, s.radius * 0.8f);
+            TowerState t = m.horde.TowerNear(z.pos, s.radius * 0.8f, skipPillars: true);
             if (t != null && m.Grid.HasSight(z.pos, t.pos)) { target = t.pos; return true; }
             foreach (EntranceState e in m.map.entrances)
                 if (e.open && e.boards > 0 && Vector2.Distance(e.pos, z.pos) < 4 && m.Grid.At(StoreGrid.CellOf(z.pos)) == CellType.Outside) { target = e.pos; return true; }

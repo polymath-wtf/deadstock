@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TD.Entities;
+using TD.Features;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -48,7 +49,7 @@ namespace TD.Presentation
                 case SkillKind.ShieldWall:
                 case SkillKind.StoneSkin: Add("shield", s.power * 100, "%", "защиты"); break;
                 case SkillKind.Screech: Add("speed", s.power * 100, "%", "скорости"); break;
-                case SkillKind.Hijack: Add("damage", s.power * 100, "%", "урона башни"); break;
+                case SkillKind.Hijack: Add("damage", TowerSystem.HijackedDamage(100, s.power), "%", "урона башни"); break;
                 case SkillKind.Devour: Add("hp", s.power, "", "здоровья"); break;
                 case SkillKind.Evade: Add("speed", s.power, " м/с", "отскок"); break;
                 case SkillKind.ToxicDeath: Add("damage", s.power, "/с", "урона"); break;

@@ -143,40 +143,21 @@ namespace TD.Features
         {
             if (Ended) return;
             Ended = true;
+            heroProgress.DiscardPending();
+            hordeProgress.DiscardPending();
+            heroSkills.CancelRide();
             result.winner = winner;
+            log.Now.timedOut = waves.TimeLeft <= 0;
+            log.Now.remaining = zombies.FindAll(z => z.Alive).Count;
             result.reason = reason;
             result.seconds = Time;
             result.wave = waves.WaveNumber;
             result.partsSpent = hero.partsSpent;
             result.generatorHpLeft = Mathf.Max(0, generator.hp);
             result.wavesPassed = waves.Passed;
-            // Only the winner has a sure prize. The loser keeps what has really dropped.
-            if (winner == Side.Hero) Drop(ItemKind.Rare, result.rareItems);
-            else Drop(ItemKind.Trophy, result.trophies);
+            bool eligible = winner == Side.Hero ? waves.BossDead : !hero.Alive;
+            result.Loot = new VictoryLoot(db, winner, eligible, new Rng(config.seed ^ 0xB017));
             Emit(MatchEventType.MatchEnded, (int)winner, hero.pos);
-        }
-
-        /// <summary>A random item for the workbench or the lab. The same one does not drop twice while there are others.</summary>
-        void Drop(ItemKind kind, List<string> to)
-        {
-            List<ItemDef> items = db.Items(kind);
-            List<ItemDef> fresh = items.FindAll(i => !to.Contains(i.id));
-            if (items.Count > 0) to.Add(rng.Pick(fresh.Count > 0 ? fresh : items).id);
-        }
-
-        public void DropRare(Vector2 at)
-        {
-            if (result.rareItems.Count >= balance.rareDropsPerMatch || !rng.Chance(balance.rareChance)) return;
-            Drop(ItemKind.Rare, result.rareItems);
-            Emit(MatchEventType.RareFound, result.rareItems.Count - 1, at);
-        }
-
-        /// <summary>What is left of a tower that the horde has broken.</summary>
-        public void DropTrophy(Vector2 at)
-        {
-            if (result.trophies.Count >= balance.trophyDropsPerMatch || !rng.Chance(balance.trophyChance)) return;
-            Drop(ItemKind.Trophy, result.trophies);
-            Emit(MatchEventType.TrophyWon, result.trophies.Count - 1, at);
         }
 
         public ZombieState FindZombie(int id)
@@ -216,6 +197,7 @@ namespace TD.Features
 
                 case CommandType.Deploy: return horde.Deploy(c.a, c.b, (PackOrder)c.c);
                 case CommandType.CancelDeploy: return horde.CancelDeploy(c.a);
+                case CommandType.ResetLayout: return horde.ResetLayout();
                 case CommandType.Order: return horde.SetOrder(c.a, (PackOrder)c.b, c.c == 1, c.Point);
                 case CommandType.Possess: return possession.Possess(c.a);
                 case CommandType.Release: return possession.Release();

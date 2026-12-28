@@ -40,11 +40,12 @@ namespace TD.Features
 
         public void Tick(float dt)
         {
-            if (s.Time >= thinkAt)
+            if (!s.Hero.Riding && s.Time >= thinkAt)
             {
                 thinkAt = s.Time + ThinkInterval;
                 Think();
             }
+            if (s.Hero.Riding) { port.Send(Command.HeroMove(Vector2.zero)); return; }
             Fight();
             Steer();
         }
@@ -56,8 +57,9 @@ namespace TD.Features
             PickTarget();
             hasGoal = false;
             kite = false;
-            if (s.InBreak) SpendXp();
+            if (s.InBreak) PickUpgrade();
             UseSkills();
+            if (h.Riding) return;
             TryBuildHere();
 
             bool danger = near >= 3 || (near > 0 && h.hp < h.maxHp * 0.35f);
@@ -86,7 +88,7 @@ namespace TD.Features
             }
             if (PlanConstruction()) return;
             if (BurnClutch() || Loot() || BoardUp()) return;
-            if (s.InBreak && s.Progress.offer.Count == 0) port.Send(Command.Ready());
+            if (s.InBreak && s.Progress.Pending == 0) port.Send(Command.Ready());
             if (Vector2.Distance(h.pos, s.Generator.pos) > 4) SetGoal(s.Generator.pos);
         }
 
@@ -162,7 +164,7 @@ namespace TD.Features
                         if (NeedRepair() || (h.skillStars[i] >= 2 && h.hp < h.maxHp * 0.55f)) port.Send(Command.HeroSkill(i, h.pos));
                         break;
                     case SkillKind.RocketCart:
-                        if (target != null && !h.carriesCore && OnTheWay(target.pos - h.pos) >= 3) port.Send(Command.HeroSkill(i, target.pos));
+                        if (!h.carriesCore && zombies.Count >= 3) AimCart(i);
                         break;
                 }
             }
@@ -175,12 +177,29 @@ namespace TD.Features
             return missing >= 1 || s.Generator.hp < s.Generator.maxHp * 0.8f;
         }
 
-        int OnTheWay(Vector2 dir)
+        void AimCart(int slot)
         {
-            int n = 0;
-            foreach (ZombieState z in zombies)
-                if (Geometry.DistanceToSegment(z.pos, s.Hero.pos, s.Hero.pos + dir.normalized * 8) < 1.2f) n++;
-            return n;
+            Vector2 start = s.Hero.pos, best = start;
+            int count = 2;
+            foreach (var candidate in zombies)
+            {
+                Vector2 dir = (candidate.pos - start).normalized;
+                Vector2 end = start;
+                for (int i = 1; i <= 16; i++)
+                {
+                    Vector2 p = start + dir * (i * 0.5f);
+                    if (!PassMask.Hero.Allows(s.Grid.At(StoreGrid.CellOf(p)))) break;
+                    end = p;
+                }
+                int hits = 0;
+                foreach (var z in zombies)
+                    if (z.Alive && z.Type != ZombieType.Boss && Geometry.DistanceToSegment(z.pos, start, end) < 0.8f + z.def.radius
+                        && s.Grid.HasSight(start, z.pos)) hits++;
+                if (hits <= count || start == end) continue;
+                count = hits;
+                best = end;
+            }
+            if (count >= 3) port.Send(Command.HeroSkill(slot, best));
         }
 
         void HoldRange(ZombieState z)
@@ -234,7 +253,7 @@ namespace TD.Features
 
         // ---- Economy
 
-        void SpendXp()
+        void PickUpgrade()
         {
             List<RunCard> offer = s.Progress.offer;
             int pick = -1;
@@ -338,11 +357,12 @@ namespace TD.Features
                 {
                     var c = new Vector2Int(g.x + x, g.y + y);
                     CellType t = s.Grid.At(c);
-                    bool ok = (t == CellType.Shelf && (def.mount & MountKind.Shelf) != 0) || (t == CellType.Floor && (def.mount & MountKind.Floor) != 0);
+                    bool pillar = t == CellType.Wall && s.Map.pillars.Contains(c);
+                    bool ok = ((pillar || t == CellType.Shelf) && (def.mount & MountKind.Shelf) != 0) || (t == CellType.Floor && (def.mount & MountKind.Floor) != 0);
                     Vector2 p = StoreGrid.Center(c);
                     if (!ok || Vector2.Distance(p, s.Generator.pos) < 2.2f) continue;
                     // Claws do not reach a shelf.
-                    float score = t == CellType.Shelf ? 3 : 0;
+                    float score = pillar ? 4 : t == CellType.Shelf ? 3 : 0;
                     foreach (Vector2 lane in lanes)
                     {
                         float d = Vector2.Distance(lane, p);

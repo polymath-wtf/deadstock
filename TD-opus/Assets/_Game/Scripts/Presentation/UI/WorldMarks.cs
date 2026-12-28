@@ -43,6 +43,7 @@ namespace TD.Presentation
         readonly MatchView view;
         readonly CameraRig rig;
         readonly VisualElement layer;
+        VisualElement level;
         readonly HeroInput heroInput;
         readonly CommanderInput commander;
         readonly List<Mark> marks = new List<Mark>();
@@ -129,8 +130,12 @@ namespace TD.Presentation
             CoreState c = m.core;
             if (c.Out)
             {
-                Put(c.place == CorePlace.Hero ? m.hero.pos : c.pos, 1.6f, "ui/core", "Сердце генератора", cold, true);
-                Put(m.generator.pos, 2, "ui/generator", view.View == Viewpoint.Commander ? "Герой несёт сюда" : "Верни сердце сюда", cold, true);
+                Mark fuse = Put(c.place == CorePlace.Hero ? m.hero.pos : c.pos, 1.6f, "ui/core", "Предохранитель", cold, true);
+                Mark home = Put(m.generator.pos, 2, "ui/generator", view.View == Viewpoint.Commander ? "Генератор" : "Верни предохранитель сюда", cold, true);
+                var a = fuse.root.style.translate.value;
+                var b = home.root.style.translate.value;
+                if (Mathf.Abs(a.x.value - b.x.value) < 220 && Mathf.Abs(a.y.value - b.y.value) < 40)
+                    home.root.style.translate = new Translate(b.x, a.y.value + (a.y.value > layer.layout.height / 2 ? -42 : 42));
             }
             if (m.waves.Boss == null) return;
             // In sight he needs no name: the label would only cover his face.
@@ -149,7 +154,7 @@ namespace TD.Presentation
             }
             TowerState t = heroInput?.HoverTower;
             if (t == null) return;
-            Mark tower = Put(t.pos, t.Flat ? 1.2f : 2.8f, $"tower/{t.def.kind}/{t.level}", t.MaxLevel ? $"{t.def.displayName}: лучшая версия" : $"{t.def.displayName}: уровень {t.level}", warm);
+            Mark tower = Put(t.pos, t.onPillar ? StoreView.PillarHeight + 1.4f : t.Flat ? 1.2f : 2.8f, $"tower/{t.def.kind}/{t.level}", t.MaxLevel ? $"{t.def.displayName}: лучшая версия" : $"{t.def.displayName}: уровень {t.level}", warm);
             if (!t.MaxLevel) Bar(tower, t.xp / t.XpNeeded);
         }
 
@@ -221,6 +226,12 @@ namespace TD.Presentation
                 float x = Mathf.Clamp(s.x, 90, area.width - 90);
                 // The clock and the bars take the middle of the upper edge.
                 float top = Mathf.Abs(x - area.width / 2) < ClockHalf ? 265 : 150;
+                if (heroInput != null && x < 400)
+                {
+                    level ??= layer.parent.Q(className: "level");
+                    if (level != null && !float.IsNaN(level.layout.yMax))
+                        top = Mathf.Max(top, level.layout.yMax + 12);
+                }
                 s = new Vector2(x, Mathf.Clamp(s.y, top, area.height - 215));
             }
             mark.pushed = (s - point).magnitude;

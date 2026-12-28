@@ -222,13 +222,6 @@ namespace TD.Presentation
                     fx.Chunks(At(e.from, 0.7f), new Color(0.95f, 0.75f, 0.3f), 9, 0.13f, 3);
                     fx.Sparks(At(e.from, 0.7f), gold, 8, 3);
                     break;
-                case MatchEventType.RareFound:
-                    if (!heroSeen) break;
-                    Rise(e.from, new Color(1.6f, 0.6f, 2.2f), 18);
-                    fx.Ring(e.from, 1.8f, new Color(1.4f, 0.6f, 2, 0.9f), 0.6f);
-                    fx.Flash(At(e.from, 1.4f), new Color(0.8f, 0.4f, 1), 6, 24, 0.5f);
-                    break;
-                case MatchEventType.TrophyWon: Rise(e.from, new Color(2, 0.4f, 1.5f), 16); fx.Ring(e.from, 1.6f, new Color(1.9f, 0.4f, 1.4f, 0.9f)); break;
                 case MatchEventType.ClutchLaid: fx.Ring(e.from, 1.2f, new Color(0.6f, 1.6f, 0.3f, 0.7f)); break;
                 case MatchEventType.ClutchBurned: fx.Fire(At(e.from, 0.3f), 14, 0.4f, 0.8f, 0.7f); fx.Flash(At(e.from, 1), new Color(1, 0.6f, 0.25f), 6, 22, 0.4f); break;
                 case MatchEventType.ClutchHatched: Slime(e.from, 14); fx.Ring(e.from, 1.6f, new Color(0.7f, 1.8f, 0.3f, 0.9f)); break;

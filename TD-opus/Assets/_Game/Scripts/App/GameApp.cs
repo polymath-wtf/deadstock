@@ -41,6 +41,7 @@ namespace TD.App
         void Init()
         {
             Application.targetFrameRate = 120;
+            DisplaySettings.Apply();
             Ui.Library = Library;
             GameSound.Init(Library);
             store = new ProfileStore(new LocalSaveStorage());

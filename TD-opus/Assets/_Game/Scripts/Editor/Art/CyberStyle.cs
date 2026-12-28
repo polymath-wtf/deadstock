@@ -344,18 +344,12 @@ namespace TD.Editor
             float h = WallTop + 0.5f;
             Color n = Pick(Magenta, Cyan, Amber);
             s.Paint(Dim, 0.6f, 0.5f).Box(0, h * 0.5f, 0, 0.7f, h, 0.7f, 0.1f);
-            s.Paint(Steel, 0.6f, 0.5f).Box(0, 0.14f, 0, 0.92f, 0.28f, 0.92f, 0.05f).Box(0, h - 0.05f, 0, 0.86f, 0.12f, 0.86f, 0.04f);
+            s.Paint(Steel, 0.6f, 0.5f).Box(0, 0.14f, 0, 0.92f, 0.28f, 0.92f, 0.05f).Box(0, h - 0.01f, 0, 0.86f, 0.12f, 0.86f, 0.04f);
             s.Glow(n, 1.1f).Box(0, 0.29f, 0, 0.8f, 0.02f, 0.8f, 0);
             for (int side = 0; side < 4; side++)
             {
                 s.Push(Vector3.zero, V(0, side * 90, 0));
-                if (side % 2 == 0)
-                {
-                    s.Paint(Black, 0.6f).Box(0, 1.22f, -0.42f, 0.5f, 1.5f, 0.14f, 0.03f).Glow(n, 0.35f).Box(0, 1.22f, -0.493f, 0.42f, 1.42f, 0.01f, 0);
-                    s.Glow(White, 1.3f);
-                    Column(s, Pick("日本円", "大王水", "中山田"), 0, 1.9f, -0.505f, 0.36f, 0.045f, true);
-                }
-                else
+                if (side % 2 != 0)
                 {
                     s.Paint(Black, 0.5f).Tube(V(-0.12f, 0.3f, -0.38f), V(-0.12f, h - 0.1f, -0.38f), 0.03f, -1, 6).Paint(Light, 0.6f, 0.6f).Tube(V(0.02f, 0.3f, -0.38f), V(0.02f, h - 0.1f, -0.38f), 0.04f, -1, 6);
                     s.Glow(Cyan, 1).Box(0.2f, 1.2f, -0.355f, 0.03f, 1.5f, 0.02f, 0);

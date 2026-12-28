@@ -12,6 +12,9 @@ namespace TD.Features
         public int margin = 3;
         /// <summary>Share of closed inner walls of the maze that become doors. More doors mean more loops.</summary>
         public float extraDoors = 0.06f;
+        public int nearPillars = 3, farPillars = 5;
+        public float nearMin = 3.5f, nearRadius = 5, farDistance = 10, pillarSpacing = 4;
+        public int pillarInset = 2;
         public int stashCount = 14;
         public float stashMinDistance = 5;
         public float refillShare = 0.6f;

@@ -23,7 +23,8 @@ MonoBehaviour:
   boardsRepairSeconds: 3
   overclockSpeed: 1.35
   freezerXpShare: 0.5
-  cardsPerLevel: 2
+  cardsPerLevel: 3
+  starWeight: 3.5
   scentInterval: 0.4
   scentLife: 25
   scentSense: 4.5
@@ -55,10 +56,7 @@ MonoBehaviour:
   shelfFallStun: 1.2
   rubbleHp: 90
   dominoDelay: 0.16
-  rareChance: 0.012
-  rareDropsPerMatch: 2
-  trophyChance: 0.25
-  trophyDropsPerMatch: 3
+  victoryBonusChance: 0.25
   scrapShare: 0.25
   brainsWin: 60
   currencyShareLose: 0.25

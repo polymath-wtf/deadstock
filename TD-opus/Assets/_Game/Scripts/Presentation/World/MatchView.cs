@@ -84,7 +84,7 @@ namespace TD.Presentation
             preview.gameObject.SetActive(tower >= 0);
             if (tower < 0) return;
             bool ok = m.building.CanBuild(tower, cell) == CommandResult.Ok;
-            float y = m.Grid.At(cell) == CellType.Shelf ? StoreView.ShelfHeight : 0;
+            float y = m.map.pillars.Contains(cell) ? StoreView.PillarHeight : m.Grid.At(cell) == CellType.Shelf ? StoreView.ShelfHeight : 0;
             preview.localPosition = BlockFactory.At(StoreGrid.Center(cell), y);
             Color c = ok ? new Color(0.2f, 1.4f, 0.5f, 0.45f) : new Color(1.8f, 0.2f, 0.12f, 0.5f);
             previewCell.sharedMaterial = f.Fx(FxShape.Plain, c, true);

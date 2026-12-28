@@ -85,13 +85,13 @@ namespace TD.Presentation
         void Open(Tab next)
         {
             tab = next;
-            moving = -1;
             Rebuild();
             page.Play("in", 30);
         }
 
         void Rebuild()
         {
+            CancelDeckDrag();
             root.EnableInClassList("horde", tab == Tab.Horde || tab == Tab.Lab || tab == Tab.Play && side == Side.Zombie);
             page.Clear();
             switch (tab)

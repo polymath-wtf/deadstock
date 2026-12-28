@@ -41,7 +41,7 @@ namespace TD.Presentation
             library = modelLibrary;
             fx = effects;
             lastHp = t.hp;
-            Ground = t.OnShelf ? StoreView.ShelfHeight : 0;
+            Ground = t.onPillar ? StoreView.PillarHeight : t.OnShelf ? StoreView.ShelfHeight : 0;
             root = BlockFactory.Group(parent, "Tower " + t.def.kind);
             root.localPosition = BlockFactory.At(t.pos, Ground);
         }

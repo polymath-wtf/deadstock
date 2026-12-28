@@ -6,6 +6,7 @@
         "TD.Entities",
         "TD.Features",
         "TD.Infrastructure",
+        "TD.Presentation",
         "TD.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

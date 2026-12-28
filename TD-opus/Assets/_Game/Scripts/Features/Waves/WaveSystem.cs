@@ -104,12 +104,16 @@ namespace TD.Features
             TimeLeft = Current.seconds;
             WaveTime = 0;
             m.log.WaveStarted();
+            m.log.Now.parties = m.horde.Parties;
             m.Emit(MatchEventType.PhaseChanged, (int)Phase, value: Index);
             m.clutches.Hatch();
         }
 
         void EndWave()
         {
+            m.log.Now.timedOut = TimeLeft <= 0;
+            m.log.Now.remaining = m.zombies.FindAll(z => z.Alive).Count;
+            m.heroSkills.CancelRide();
             m.clutches.OnWaveEnd();
             m.possession.Release();
             m.horde.Vanish();

@@ -46,21 +46,29 @@ namespace TD.Features
         public readonly List<RunCard> given = new List<RunCard>();
         /// <summary>Picks not spent yet, the current offer included.</summary>
         public int Pending { get; private set; }
+        public int PicksThisBreak { get; private set; }
+        public int Offers { get; private set; }
+        public int StarEligible { get; private set; }
+        public int StarOffers { get; private set; }
+        public int StarsTaken { get; private set; }
         public int Level { get; private set; } = 1;
         public event Action LevelGained;
 
         readonly Rng rng;
         readonly List<RunCard> pool = new List<RunCard>();
 
-        RunProgress(Side side, int seed)
+        readonly float starWeight;
+
+        RunProgress(Side side, int seed, float starWeight)
         {
             this.side = side;
+            this.starWeight = Mathf.Max(0.01f, starWeight);
             rng = new Rng(seed * 7919 + (int)side + 1);
         }
 
         public static RunProgress ForHero(GameDatabase db, HeroLoadout loadout, int seed)
         {
-            var p = new RunProgress(Side.Hero, seed);
+            var p = new RunProgress(Side.Hero, seed, db.balance.starWeight);
             for (int i = 0; i < db.hero.skills.Length; i++)
             {
                 SkillDef s = db.hero.skills[i];
@@ -73,7 +81,7 @@ namespace TD.Features
 
         public static RunProgress ForHorde(GameDatabase db, HordeLoadout loadout, int seed)
         {
-            var p = new RunProgress(Side.Zombie, seed);
+            var p = new RunProgress(Side.Zombie, seed, db.balance.starWeight);
             for (int i = 0; i < HordeLoadout.TypeCount; i++)
             {
                 ZombieDef z = db.zombies[i];
@@ -116,6 +124,7 @@ namespace TD.Features
         public void LevelUpBy(int picks)
         {
             Level++;
+            PicksThisBreak = Pending == 0 ? picks : PicksThisBreak + picks;
             Pending += picks;
             LevelGained?.Invoke();
         }
@@ -128,7 +137,10 @@ namespace TD.Features
             Draw(false);
             Draw(true);
             while (offer.Count < OfferSize && (Draw(true) || Draw(false))) { }
-            if (offer.Count == 0) Pending = 0;
+            if (offer.Count == 0) { Pending = 0; return; }
+            Offers++;
+            if (cards.Exists(c => c.kind == CardKind.Star && c.Open)) StarEligible++;
+            if (offer.Exists(c => c.kind == CardKind.Star)) StarOffers++;
         }
 
         bool Draw(bool passive)
@@ -162,11 +174,12 @@ namespace TD.Features
         }
 
         // New stars and new skills are the exciting cards, so they come more often than small tuning.
-        static float Weight(RunCard c) => c.kind == CardKind.Star ? 3 : c.kind == CardKind.Learn ? 2.2f : 1;
+        float Weight(RunCard c) => c.kind == CardKind.Star ? starWeight : c.kind == CardKind.Learn ? 2.2f : 1;
 
         public CommandResult Pick(int index)
         {
             if (index < 0 || index >= offer.Count) return CommandResult.Invalid;
+            if (offer[index].kind == CardKind.Star) StarsTaken++;
             offer[index].level++;
             offer.Clear();
             Pending--;
@@ -184,6 +197,13 @@ namespace TD.Features
                 given.Add(offer[i]);
                 Pick(i);
             }
+        }
+
+        internal void DiscardPending()
+        {
+            Pending = 0;
+            offer.Clear();
+            given.Clear();
         }
 
         RunCard Find(string id)

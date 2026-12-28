@@ -20,10 +20,10 @@ namespace TD.Presentation
         readonly Dictionary<Key, List<CombineInstance>> parts = new Dictionary<Key, List<CombineInstance>>();
         readonly List<Mesh> made = new List<Mesh>();
 
-        public void Add(GameObject prefab, Vector3 pos, float yaw)
+        public void Add(GameObject prefab, Vector3 pos, float yaw, float heightScale = 1)
         {
             if (prefab == null) return;
-            Matrix4x4 place = Matrix4x4.TRS(pos, Quaternion.Euler(0, yaw, 0), Vector3.one) * prefab.transform.worldToLocalMatrix;
+            Matrix4x4 place = Matrix4x4.TRS(pos, Quaternion.Euler(0, yaw, 0), new Vector3(1, heightScale, 1)) * prefab.transform.worldToLocalMatrix;
             foreach (MeshFilter f in prefab.GetComponentsInChildren<MeshFilter>())
             {
                 var r = f.GetComponent<MeshRenderer>();

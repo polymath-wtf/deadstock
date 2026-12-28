@@ -80,6 +80,7 @@ namespace TD.Features
         void Kill(ZombieState z, DamageSource source, TowerState tower)
         {
             z.hp = 0;
+            z.onCart = false;
             m.abilities.Interrupt(z);
             m.blackout.OnZombieDied(z);
             m.possession.OnZombieDied(z);
@@ -89,7 +90,6 @@ namespace TD.Features
             {
                 m.building.Learn(tower, z.def.xp);
                 if (z.slowLeft > 0 && z.chilledBy >= 0 && z.chilledBy != tower?.id) m.building.Learn(m.FindTower(z.chilledBy), z.def.xp * m.balance.freezerXpShare);
-                m.DropRare(z.pos);
                 if (m.heroProgress.Perk(StatKind.SkillCooldown)) m.heroSkills.Hurry(KillHurry);
             }
             m.result.kills++;
@@ -158,7 +158,6 @@ namespace TD.Features
             m.Emit(MatchEventType.GeneratorHurt, 0, g.pos, value: amount);
         }
 
-        /// <summary>A tower broken by the horde may leave a trophy. The hero's own mess may not.</summary>
         public void HurtTower(TowerState t, float amount, bool byHorde = true)
         {
             if (t == null || t.hp <= 0) return;
@@ -167,7 +166,6 @@ namespace TD.Features
             m.building.Remove(t);
             m.log.Now.towersLost++;
             if (!byHorde) return;
-            m.DropTrophy(t.pos);
             if (!m.hordeProgress.Perk(StatKind.Structure)) return;
             m.Emit(MatchEventType.Blast, t.id, t.pos, value: WreckRadius);
             foreach (TowerState o in m.towers)

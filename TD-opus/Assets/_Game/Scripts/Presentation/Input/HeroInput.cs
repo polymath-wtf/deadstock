@@ -80,6 +80,8 @@ namespace TD.Presentation
         /// <summary>The top of a shelf hides the floor behind it, so it is checked first.</summary>
         Vector2Int CellUnderCursor(Vector2 floor)
         {
+            Vector2Int cap = StoreGrid.CellOf(rig.FloorPoint(Pc.Mouse2D, StoreView.PillarHeight));
+            if (m.map.pillars.Contains(cap)) return cap;
             Vector2Int top = StoreGrid.CellOf(rig.FloorPoint(Pc.Mouse2D, StoreView.ShelfHeight));
             return m.Grid.Inside(top) && m.Grid.At(top) == CellType.Shelf ? top : StoreGrid.CellOf(floor);
         }

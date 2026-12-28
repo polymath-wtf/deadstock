@@ -17,7 +17,7 @@ namespace TD.Features
             if (m.towers.Count >= m.balance.maxTowers) return CommandResult.NotAllowed;
             if (Vector2.Distance(StoreGrid.Center(cell), m.hero.pos) > m.balance.buildRange) return CommandResult.NotAllowed;
             CellType t = m.Grid.At(cell);
-            bool shelf = t == CellType.Shelf && (def.mount & MountKind.Shelf) != 0;
+            bool shelf = (t == CellType.Shelf || m.map.pillars.Contains(cell)) && (def.mount & MountKind.Shelf) != 0;
             bool floor = t == CellType.Floor && (def.mount & MountKind.Floor) != 0;
             if (!shelf && !floor) return CommandResult.Invalid;
             foreach (TowerState other in m.towers) if (other.cell == cell && other.hp > 0) return CommandResult.Invalid;
@@ -47,6 +47,7 @@ namespace TD.Features
             if (m.heroProgress.Perk(StatKind.TowerDamage)) t.level = 2;
             t.hp = t.maxHp = t.Stats.hp;
             if (m.Grid.At(cell) == CellType.Shelf) t.shelfId = m.Grid.OccupantAt(cell);
+            else if (m.map.pillars.Contains(cell)) t.onPillar = true;
             else if (!t.Flat) m.Grid.Set(cell, CellType.Tower, t.id);
             m.towers.Add(t);
             Spend(def.cost);

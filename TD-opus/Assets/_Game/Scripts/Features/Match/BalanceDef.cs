@@ -28,7 +28,8 @@ namespace TD.Features
 
         [Header("Run levels")]
         /// <summary>Both sides grow together: one level after every wave, and that many cards for it.</summary>
-        public int cardsPerLevel = 2;
+        public int cardsPerLevel = 3;
+        public float starWeight = 3.5f;
 
         [Header("Horde senses")]
         public float scentInterval = 0.4f;
@@ -73,15 +74,8 @@ namespace TD.Features
         public float rubbleHp = 90;
         public float dominoDelay = 0.16f;
 
-        [Header("Rare items")]
-        /// <summary>Chance that a zombie killed by the hero side drops a rare item.</summary>
-        public float rareChance = 0.012f;
-        public int rareDropsPerMatch = 2;
-        /// <summary>Chance that a tower broken by the horde leaves a trophy.</summary>
-        public float trophyChance = 0.25f;
-        public int trophyDropsPerMatch = 3;
-
         [Header("After the match")]
+        public float victoryBonusChance = 0.25f;
         /// <summary>Part of the spent parts that becomes scrap after a victory.</summary>
         public float scrapShare = 0.25f;
         public int brainsWin = 60;

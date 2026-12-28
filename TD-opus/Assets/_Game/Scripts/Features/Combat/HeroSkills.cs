@@ -31,6 +31,7 @@ namespace TD.Features
 
         readonly MatchSim m;
         readonly List<int> ridden = new List<int>();
+        bool cartActive;
         public readonly List<FireSpot> fires = new List<FireSpot>();
         SkillStar whirl, ride;
         int whirlStar, rideStar;
@@ -68,6 +69,7 @@ namespace TD.Features
             }
             if (!again) H.skillCd[slot] = s.cooldown * H.cooldownMult;
             m.Emit(MatchEventType.HeroSkill, slot, H.pos, target, s.duration);
+            if (!m.waves.InBreak) m.log.Now.skills++;
             return CommandResult.Ok;
         }
 
@@ -159,6 +161,7 @@ namespace TD.Features
             H.rideAgainLeft = 0;
             H.whirlLeft = 0;
             ridden.Clear();
+            cartActive = true;
             H.rideDir = Geometry.SafeNormalize(target - H.pos, H.aim);
             H.rideLeft = s.duration;
             H.knock = Vector2.zero;
@@ -173,13 +176,7 @@ namespace TD.Features
             H.rideDir = Geometry.SafeNormalize(H.rideDir + H.moveInput * (2.2f * dt), H.rideDir);
             H.aim = H.rideDir;
             Vector2 step = H.rideDir * (RideSpeed * dt);
-            for (int i = 0; i < m.zombies.Count; i++)
-            {
-                ZombieState z = m.zombies[i];
-                if (!z.Alive || ridden.Contains(z.id) || Vector2.Distance(z.pos, H.pos + step) > RideWidth + z.def.radius) continue;
-                ridden.Add(z.id);
-                m.combat.HurtZombie(z, ride.power, DamageSource.Skill, H.pos, 10, 0.6f);
-            }
+            Vector2 start = H.pos;
             Vector2Int ahead = StoreGrid.CellOf(H.pos + H.rideDir * (H.def.radius + 0.3f) + step);
             CellType t = m.Grid.At(ahead);
             if (PassMask.Hero.Allows(t)) H.pos = m.Grid.Move(H.pos, step, H.def.radius * 0.8f, PassMask.Hero);
@@ -188,8 +185,88 @@ namespace TD.Features
                 if (t == CellType.Shelf) m.shelves.Topple(m.map.shelves[m.Grid.OccupantAt(ahead)], H.rideDir, 1.4f);
                 H.rideLeft = 0;
             }
+            Collect(start);
             if (rideStar >= 2 && Vector2.Distance(lastFire, H.pos) >= FireStep) Burn(H.pos);
             if (!H.Riding) Crash();
+        }
+
+        void Collect(Vector2 start)
+        {
+            int slot = 0;
+            Vector2 side = new Vector2(-H.rideDir.y, H.rideDir.x);
+            for (int i = 0; i < m.zombies.Count; i++)
+            {
+                ZombieState z = m.zombies[i];
+                if (!z.Alive) continue;
+                if (!z.onCart)
+                {
+                    if (ridden.Contains(z.id) || Geometry.DistanceToSegment(z.pos, start, H.pos) > RideWidth + z.def.radius ||
+                        !m.Grid.HasWalkLine(H.pos, z.pos, 0, PassMask.Hero)) continue;
+                    ridden.Add(z.id);
+                    bool resist = z.Type == ZombieType.Boss || z.Steady;
+                    m.combat.HurtZombie(z, ride.power, DamageSource.Skill, start, 0, resist ? 0 : 0.6f);
+                    if (resist || !z.Alive) continue;
+                    m.abilities.Interrupt(z);
+                    z.onCart = true;
+                    z.momentum = 0;
+                    z.moveInput = Vector2.zero;
+                }
+                z.knock = Vector2.zero;
+                z.cartSlot = slot;
+                float lateral = slot == 0 ? 0 : (slot % 2 == 0 ? 1 : -1) * Mathf.Min(0.85f, ((slot + 1) / 2) * 0.42f);
+                Vector2 offset = H.rideDir * (0.65f + (slot / 3 % 3) * 0.32f) + side * lateral;
+                z.pos = m.Grid.Move(H.pos, offset, z.def.radius, PassMask.Hero);
+                slot++;
+            }
+        }
+
+        // Search connected cells in breadth-first order, reserving each survivor's space.
+        Vector2 Landing(ZombieState passenger)
+        {
+            var queue = new Queue<Vector2Int>();
+            var seen = new HashSet<Vector2Int>();
+            queue.Enqueue(StoreGrid.CellOf(H.pos));
+            seen.Add(queue.Peek());
+            Vector2? fallback = null;
+            int fewest = int.MaxValue;
+            while (queue.Count > 0)
+            {
+                Vector2Int cell = queue.Dequeue();
+                Vector2 p = StoreGrid.Center(cell);
+                if (PassMask.Zombie.Allows(m.Grid.At(cell)))
+                {
+                    int overlaps = Vector2.Distance(p, H.pos) < H.def.radius + passenger.def.radius ? 1 : 0;
+                    foreach (var other in m.zombies)
+                        if (other.Alive && !other.onCart && Vector2.Distance(p, other.pos) < passenger.def.radius + other.def.radius)
+                            overlaps++;
+                    if (overlaps == 0) return p;
+                    if (overlaps < fewest) { fewest = overlaps; fallback = p; }
+                }
+                foreach (var d in Directions)
+                {
+                    var next = cell + d;
+                    var type = m.Grid.At(next);
+                    if ((PassMask.Zombie.Allows(type) || type == CellType.Rubble) && seen.Add(next)) queue.Enqueue(next);
+                }
+            }
+            return fallback ?? m.Grid.NearestFree(H.pos, PassMask.Zombie);
+        }
+
+        static readonly Vector2Int[] Directions = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+
+        public void CancelRide()
+        {
+            H.rideLeft = H.rideAgainLeft = 0;
+            if (!cartActive) return;
+            cartActive = false;
+            foreach (var z in m.zombies)
+            {
+                if (!z.onCart) continue;
+                z.pos = Landing(z);
+                z.onCart = false;
+                z.cartSlot = 0;
+            }
+            ridden.Clear();
         }
 
         void Burn(Vector2 at)
@@ -222,8 +299,9 @@ namespace TD.Features
         /// <summary>The cart blows up. The hero may jump off with a dash before that.</summary>
         public void Crash()
         {
-            H.rideLeft = 0;
-            m.combat.HurtZombiesAround(H.pos + H.rideDir * 0.6f, ride.radius, ride.power * 0.6f, DamageSource.Skill, 7, 1);
+            if (!cartActive) return;
+            m.combat.HurtZombiesAround(H.pos, ride.radius, ride.power * 0.6f, DamageSource.Skill, 7, 1);
+            CancelRide();
             if (rideStar >= 2) Burn(H.pos);
             if (rideStar >= 3 && !secondRide) H.rideAgainLeft = RideAgainSeconds;
             m.Emit(MatchEventType.CartCrashed, 0, H.pos, H.rideDir, ride.radius);

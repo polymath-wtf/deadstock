@@ -16,6 +16,13 @@ MonoBehaviour:
   height: 24
   margin: 3
   extraDoors: 0.06
+  nearPillars: 3
+  farPillars: 5
+  nearMin: 3.5
+  nearRadius: 5
+  pillarInset: 2
+  farDistance: 10
+  pillarSpacing: 4
   stashCount: 14
   stashMinDistance: 5
   refillShare: 0.6

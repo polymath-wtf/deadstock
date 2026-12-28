@@ -28,19 +28,17 @@ namespace TD.Presentation
             m = match;
             input = heroInput;
             HeroState h = m.hero;
-            VisualElement plate = Ui.Plate(Ui.Area(root, "bottom"), "hud");
-            VisualElement line = Ui.Area(plate, "row");
-            VisualElement face = Ui.Area(line, "face hud-face");
-            Ui.Icon(face, "hero");
-            VisualElement body = Ui.Area(line, "hud-body");
+            VisualElement body = Ui.Plate(root, "vitals");
             hp = new UiBar(body, healthy, "tall");
-            dash = new UiBar(body, new Color(0.35f, 0.75f, 1), "thin");
+            dash = new UiBar(body, new Color(0.22f, 0.55f, 0.86f));
             dash.root.style.marginTop = 4;
             VisualElement money = Ui.Box(body, "row").Tip(() => ("Запчасти", "На них строятся башни. Лежат в тайниках: просто постой рядом."));
             Ui.Icon(money, "ui/parts", "i32");
+            Ui.Text(money, "Запчасти", "f grow");
             parts = Ui.Text(money, "", "parts");
 
-            Ui.Area(line, "hud-split");
+            VisualElement plate = Ui.Plate(Ui.Area(root, "bottom"), "hud");
+            VisualElement line = Ui.Area(plate, "row");
             melee = new UiSlot(line, "ЛКМ").Set("weapon/" + h.melee.id, h.melee.displayName);
             melee.root.Tip(() => (h.melee.displayName, h.melee.description));
             ranged = new UiSlot(line, "ПКМ").Set("weapon/" + h.ranged.id, h.ranged.displayName);
@@ -61,15 +59,15 @@ namespace TD.Presentation
                 slot.root.Tip(() => (h.def.towers[k].displayName, h.def.towers[k].description));
                 towers.Add(slot);
             }
-            hint = Ui.Text(plate, "", "hud-hint");
+            hint = Ui.Text(plate, "ЛКМ поставить · Shift серия · ПКМ отмена · На столбе башня защищена от когтей", "hud-hint");
         }
 
         public void Refresh()
         {
             HeroState h = m.hero;
-            hp.Set(h.hp / h.maxHp, $"{Mathf.CeilToInt(h.hp)} / {h.maxHp:0}");
+            hp.Set(h.hp / h.maxHp, $"HP   {Mathf.CeilToInt(h.hp)} / {h.maxHp:0}");
             hp.Color(h.hp < h.maxHp * 0.3f ? dying : healthy);
-            dash.Set(1 - h.DashWait / h.dashFull);
+            dash.Set(1 - h.DashWait / h.dashFull, h.DashWait > 0 ? $"Рывок через {h.DashWait:0.0} с" : "Рывок готов");
             parts.Set(h.parts.ToString("0"));
             melee.Cooldown(h.meleeCd, h.melee.cooldown, false);
             ranged.Cooldown(h.rangedCd, h.ranged.cooldown, false);
@@ -83,9 +81,7 @@ namespace TD.Presentation
                 TowerDef d = h.def.towers[i];
                 towers[i].Set($"tower/{d.kind}/1", d.displayName, d.cost.ToString(), input.BuildSlot == i, h.parts >= d.cost);
             }
-            hint.Set(input.BuildSlot >= 0
-                ? "ЛКМ поставить · Shift + ЛКМ поставить несколько · ПКМ отмена"
-                : "WASD идти · Пробел рывок · тайники открываются сами, постой рядом");
+            hint.Show(input.BuildSlot >= 0);
         }
     }
 
@@ -101,9 +97,11 @@ namespace TD.Presentation
         readonly List<UiSlot> cards = new List<UiSlot>(), orders = new List<UiSlot>(), skills = new List<UiSlot>();
         readonly List<UiSlot> planned = new List<UiSlot>();
         readonly List<VisualElement> planOrders = new List<VisualElement>();
-        readonly Label packs, packsWord, hint, bodyName;
+        readonly Label packs, packsWord, bodyName;
         readonly VisualElement bodyStars, bodyPic;
         readonly UiBar bodyHp;
+        readonly Label bodyHint;
+        readonly Button reset;
         int shownStar = -1;
 
         public CommanderHud(VisualElement root, MatchSim match, CommanderInput commanderInput, MatchView matchView)
@@ -134,7 +132,7 @@ namespace TD.Presentation
             {
                 int card = i;
                 var slot = new UiSlot(line, cardKeys[i], () => input.SelectCard(card));
-                slot.root.Tip(() => { ZombieDef d = Card(card); return (d.displayName, d.description); });
+                slot.root.Tip(() => CardInfo(Card(card)));
                 cards.Add(slot);
             }
             Ui.Area(line, "hud-split");
@@ -145,7 +143,9 @@ namespace TD.Presentation
                 slot.root.Tip(() => (Texts.Order((PackOrder)order), OrderText((PackOrder)order)));
                 orders.Add(slot);
             }
-            hint = Ui.Text(commander, "", "hud-hint");
+            Ui.Area(line, "hud-split");
+            reset = Ui.Button(line, "Сбросить расстановку", input.ResetLayout, "reset-layout")
+                .Tip(() => ("Вернуть в запас", "Снять все орды с очередей у входов. Начавшие выход останутся в бою."));
 
             body = Ui.Plate(bottom, "hud lit");
             line = Ui.Area(body, "row");
@@ -166,18 +166,34 @@ namespace TD.Presentation
                 {
                     ZombieState z = m.possession.Body;
                     if (z == null || k >= z.def.abilities.Length) return ("", "");
-                    return (z.def.abilities[k].displayName, z.def.abilities[k].description + (z.learned[k] ? "" : "\nПриём ещё не выучен. Его даёт карта за уровень."));
+                    SkillDef d = z.def.abilities[k];
+                    string mode = d.Passive ? "Автоматически" : skillKeys[k];
+                    return (d.displayName + " · " + mode, d.description + (z.learned[k] ? "\n" + Texts.SkillEffect(d, z.ability[k]) : "\nНавык открывается картой в перерыве."));
                 });
                 skills.Add(slot);
             }
-            Ui.Text(body, "WASD идти · ЛКМ удар · сердце генератора берётся само · Tab вернуться к командиру", "hud-hint");
+            bodyHint = Ui.Text(body, "", "hud-hint");
+        }
+
+        (string, string) CardInfo(ZombieDef d)
+        {
+            var run = m.hordeProgress;
+            int star = run.Stars(d.id);
+            string info = Texts.Role(d.type) + "\nНавыки · автоматически";
+            for (int i = 0; i < d.abilities.Length; i++)
+            {
+                SkillDef skill = d.abilities[i];
+                info += "\n" + skill.displayName + ": " + (i == 0 || run.Learned(skill)
+                    ? Texts.SkillEffect(skill, run.Skill(skill, star)) : "нужна карта");
+            }
+            return ($"{d.displayName} · {star}★", info + "\nОтвет: " + Texts.Counter(d.type));
         }
 
         ZombieDef Card(int i) => m.db.Zombie(m.horde.Deck[i]);
 
         static string OrderText(PackOrder order) => order == PackOrder.Hunt
-            ? "Искать инженера по звуку и следам и нападать на него. Приёмы зомби включают сами."
-            : "Ломать башни и генератор. Приёмы зомби включают сами.";
+            ? "Искать инженера по звуку и следам и нападать на него. Навыки срабатывают автоматически."
+            : "Ломать башни и генератор. Навыки срабатывают автоматически.";
 
         public void Refresh()
         {
@@ -193,6 +209,8 @@ namespace TD.Presentation
         {
             bodyPic.Pic("zombie/" + z.def.id);
             bodyName.Set(z.def.displayName);
+            bodyHint.Set("WASD идти · ЛКМ удар · " + (z.Type == ZombieType.Boss
+                ? "Предохранитель уносят другие зомби" : "Предохранитель подбирается автоматически") + " · Tab выйти");
             if (shownStar != z.star)
             {
                 shownStar = z.star;
@@ -205,6 +223,7 @@ namespace TD.Presentation
                 skills[i].root.Show(i < z.def.abilities.Length);
                 if (i >= z.def.abilities.Length) continue;
                 SkillDef d = z.def.abilities[i];
+                skills[i].Hotkey(d.Passive ? "Авто" : skillKeys[i]);
                 skills[i].Set("skill/" + d.id, d.displayName).Locked(!z.learned[i]).Cooldown(z.learned[i] ? z.abilityCd[i] : 0, Mathf.Max(0.1f, z.ability[i].cooldown));
             }
         }
@@ -213,7 +232,9 @@ namespace TD.Presentation
         {
             HordeSystem horde = m.horde;
             packs.Set(horde.PacksLeft.ToString());
-            packsWord.Set(Texts.HordeWord(horde.PacksLeft) + "\nв запасе");
+            bool counting = !m.waves.InBreak && horde.PacksLeft > 0;
+            packsWord.EnableInClassList("alert", counting && horde.ReserveLeft < 6);
+            packsWord.Set(counting ? $"Выход\nчерез {Mathf.CeilToInt(horde.ReserveLeft)} с" : Texts.HordeWord(horde.PacksLeft) + "\nв запасе");
             for (int i = 0; i < planned.Count; i++)
             {
                 planned[i].root.Show(i < horde.planned.Count);
@@ -230,20 +251,13 @@ namespace TD.Presentation
                 cards[i].Set("zombie/" + d.id, d.displayName, "×" + left, input.Card == i, left > 0).Stars(m.hordeProgress.Stars(d.id));
             }
             PackState pack = horde.Pack(view.SelectedPack);
+            reset.SetEnabled(horde.planned.Count > 0 || input.Card >= 0 || pack != null);
             PackOrder current = input.Card < 0 && pack != null ? pack.order : input.Order;
             for (int i = 0; i < orders.Count; i++)
             {
                 var order = (PackOrder)i;
                 orders[i].Set("order/" + order, Texts.Order(order), "", (int)current == i, input.Card >= 0 || pack != null);
             }
-            float cd = m.possession.Cooldown;
-            bool counting = !m.waves.InBreak && horde.PacksLeft > 0;
-            hint.EnableInClassList("alert", counting && horde.ReserveLeft < 6);
-            hint.Set((counting ? $"Запас выйдет сам через {Mathf.CeilToInt(horde.ReserveLeft)} с · " : "") + (input.Card >= 0 ? "Q E приказ · Клик по открытому входу ставит орду в очередь · ПКМ отмена"
-                : pack != null ? $"Q E приказ · ПКМ куда идти · Двойной клик или Tab вселиться{(cd > 0 ? $" ({cd:0.0})" : "")}"
-                : m.waves.InBreak && horde.PacksLeft > 0 ? "1 2 3 4 карта · Q E приказ · Кончится время, и запас сам встанет ко входам"
-                : m.waves.InBreak ? "Все орды стоят у входов · Клик по значку сверху вернёт орду в запас · Enter начать волну"
-                : "1 2 3 4 карта · Клик по зомби выбирает орду · WASD и колесо двигают камеру"));
         }
     }
 }

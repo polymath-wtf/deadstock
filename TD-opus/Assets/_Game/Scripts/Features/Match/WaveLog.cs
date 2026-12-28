@@ -18,6 +18,9 @@ namespace TD.Features
         public static readonly int HarmCount = Enum.GetValues(typeof(Harm)).Length;
 
         public float seconds;
+        public int parties, started, scheduled, released, skills, remaining;
+        public float lastRelease, parts;
+        public bool timedOut;
         /// <summary>Shares of full health, so matches with different passives can be compared.</summary>
         public float heroStart, heroLost, heroLowest = 1;
         public float generatorStart, generatorLost;

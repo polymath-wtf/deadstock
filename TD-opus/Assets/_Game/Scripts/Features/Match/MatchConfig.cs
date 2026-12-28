@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using TD.Entities;
 using TD.Shared;
 
 namespace TD.Features
@@ -38,7 +38,28 @@ namespace TD.Features
         public float partsSpent;
         public float heroDamageTaken;
         public float generatorHpLeft;
-        public List<string> rareItems = new List<string>();
-        public List<string> trophies = new List<string>();
+        public VictoryLoot Loot { get; internal set; }
+        // Local matches have one profile per side. Reopening the result reuses its receipt.
+        internal MatchReward heroReward, hordeReward;
+    }
+
+    public sealed class VictoryLoot
+    {
+        public string Guaranteed { get; }
+        public bool BonusEligible { get; }
+        public string Bonus { get; }
+
+        public VictoryLoot(GameDatabase db, Side winner, bool eligible, Rng rng)
+        {
+            BonusEligible = eligible;
+            bool bonus = eligible && rng.Chance(db.balance.victoryBonusChance);
+            var pool = db.Items(winner == Side.Hero ? ItemKind.Rare : ItemKind.Trophy);
+            if (pool.Count == 0) throw new InvalidOperationException($"No victory items for {winner}");
+            int index = rng.Range(0, pool.Count);
+            Guaranteed = pool[index].id;
+            if (!bonus) return;
+            if (pool.Count > 1) pool.RemoveAt(index);
+            Bonus = rng.Pick(pool).id;
+        }
     }
 }

@@ -34,7 +34,19 @@ namespace TD.Features
             map.seed = seed;
         }
 
-        public static StoreMap Generate(GameDatabase db, int seed) => new StoreGenerator(db, seed).Run();
+        public static StoreMap Generate(GameDatabase db, int seed)
+        {
+            // A cramped layout may not have three suitable shelf ends around the generator.
+            // Retry deterministically instead of obstructing a passage or dropping a support.
+            for (int attempt = 0; attempt < 32; attempt++)
+            {
+                var generator = new StoreGenerator(db, unchecked(seed + attempt * 1000003));
+                generator.map.seed = seed;
+                var result = generator.Run();
+                if (result != null) return result;
+            }
+            throw new System.InvalidOperationException($"Cannot fit pillar layout for seed {seed}");
+        }
 
         StoreMap Run()
         {
@@ -46,7 +58,72 @@ namespace TD.Features
             OpenPockets();
             DropRemovedShelves();
             PlaceStashes();
-            return map;
+            return PlacePillars() ? map : null;
+        }
+
+        // Replace only solid shelf ends. No aisle, stash or entrance loses a walkable cell.
+        bool PlacePillars()
+        {
+            var dirs = new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down };
+            bool Accessible(Vector2Int c) => System.Array.Exists(dirs, d => grid.At(c + d) == CellType.Floor);
+            float Radius(Vector2Int c) => Vector2.Distance(StoreGrid.Center(c), map.generatorPos);
+            // Single-cell walls from the maze compete for the same slots as shelf ends.
+            var ends = new List<Vector2Int>(map.pillars);
+            foreach (var shelf in map.shelves)
+            {
+                if (!shelf.CanTopple || shelf.cells.Count < 3) continue;
+                ends.Add(shelf.cells[0]);
+                ends.Add(shelf.cells[shelf.cells.Count - 1]);
+            }
+            new Rng(map.seed ^ 0x4512).Shuffle(ends);
+            var near = new List<Vector2Int>();
+            var far = new List<Vector2Int>();
+            var r = map.interior;
+            int inset = def.pillarInset;
+            foreach (var c in ends)
+            {
+                if (c.x < r.xMin + inset || c.x >= r.xMax - inset ||
+                    c.y < r.yMin + inset || c.y >= r.yMax - inset || !Accessible(c)) continue;
+                float distance = Radius(c);
+                if (distance >= def.nearMin && distance <= def.nearRadius) near.Add(c);
+                else if (distance >= def.farDistance) far.Add(c);
+            }
+
+            var chosen = new List<Vector2Int>();
+            bool Fits(Vector2Int c) => !chosen.Exists(p => Vector2Int.Distance(p,c) < def.pillarSpacing);
+            bool Surround(int start, Vector2 sum)
+            {
+                // Three unit directions in one semicircle always have a sum of length >= 1.
+                if (chosen.Count == def.nearPillars) return chosen.Count != 3 || sum.sqrMagnitude < 0.64f;
+                for (int i = start; i < near.Count; i++)
+                {
+                    var c = near[i];
+                    if (!Fits(c)) continue;
+                    chosen.Add(c);
+                    if (Surround(i + 1, sum + (StoreGrid.Center(c) - map.generatorPos).normalized)) return true;
+                    chosen.RemoveAt(chosen.Count - 1);
+                }
+                return false;
+            }
+            if (!Surround(0, Vector2.zero)) return false;
+            int total = def.nearPillars + def.farPillars;
+            foreach (var c in far)
+            {
+                if (chosen.Count == total) break;
+                if (Fits(c)) chosen.Add(c);
+            }
+            if (chosen.Count != total) return false;
+
+            foreach (var c in map.pillars)
+                if (!chosen.Contains(c)) grid.Set(c, CellType.Floor);
+            map.pillars.Clear();
+            foreach (var c in chosen)
+            {
+                if (grid.At(c) == CellType.Shelf) map.shelves[grid.OccupantAt(c)].cells.Remove(c);
+                grid.Set(c, CellType.Wall);
+                map.pillars.Add(c);
+            }
+            return true;
         }
 
         void BuildShell()

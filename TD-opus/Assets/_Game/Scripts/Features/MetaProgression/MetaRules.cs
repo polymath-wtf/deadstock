@@ -95,18 +95,27 @@ namespace TD.Features
 
         public static MatchReward ApplyResult(GameDatabase db, PlayerProfile p, Side side, MatchResult r)
         {
+            if (r.Loot == null) return null;
+            MatchReward previous = side == Side.Hero ? r.heroReward : r.hordeReward;
+            if (previous != null) return previous;
             BalanceDef b = db.balance;
             var reward = new MatchReward { side = side, won = r.winner == side, levelBefore = Level(db, p, side) };
             // Spent parts become scrap, unspent parts burn.
             float earned = side == Side.Hero ? r.partsSpent * b.scrapShare : b.brainsWin;
             reward.currency = Mathf.RoundToInt(earned * (reward.won ? 1 : b.currencyShareLose));
-            reward.items.AddRange(side == Side.Hero ? r.rareItems : r.trophies);
+            if (reward.won)
+            {
+                reward.items.Add(r.Loot.Guaranteed);
+                if (r.Loot.Bonus != null) reward.items.Add(r.Loot.Bonus);
+            }
             reward.accountXp = reward.won ? b.accountXpWin : b.accountXpPerWave * r.wavesPassed;
             p.AddCurrency(side, reward.currency);
             if (side == Side.Hero) p.heroXp += reward.accountXp;
             else p.hordeXp += reward.accountXp;
             foreach (string id in reward.items) p.Add(id, 1);
             reward.levelAfter = Level(db, p, side);
+            if (side == Side.Hero) r.heroReward = reward;
+            else r.hordeReward = reward;
             return reward;
         }
     }

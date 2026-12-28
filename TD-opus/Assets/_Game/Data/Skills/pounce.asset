@@ -22,12 +22,12 @@ MonoBehaviour:
     duration: 0
     cooldown: 6
     slow: 0
-  - power: 14
+  - power: 17
     radius: 5
     duration: 1.5
     cooldown: 6
     slow: 0.45
-  - power: 17
+  - power: 22
     radius: 5.5
     duration: 2
     cooldown: 6

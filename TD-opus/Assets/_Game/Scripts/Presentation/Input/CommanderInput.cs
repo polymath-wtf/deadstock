@@ -43,6 +43,12 @@ namespace TD.Presentation
 
         public void CancelPlan(int index) => control.Enqueue(Command.CancelDeploy(index));
 
+        public void ResetLayout()
+        {
+            Card = HoverEntrance = view.SelectedPack = lastClicked = -1;
+            control.Enqueue(Command.ResetLayout());
+        }
+
         public void Frame(float dt, bool pointerOverUi)
         {
             if (!Pc.Ready) return;
@@ -63,7 +69,8 @@ namespace TD.Presentation
             view.SelectedPack = body.packId;
             rig.Follow(view.PosOf(body));
             int skill = Pc.Skill();
-            if (skill >= 0 && skill < body.def.abilities.Length) control.Enqueue(Command.BodySkill(skill, rig.FloorPoint(Pc.Mouse2D)));
+            if (skill >= 0 && skill < body.def.abilities.Length && !body.def.abilities[skill].Passive)
+                control.Enqueue(Command.BodySkill(skill, rig.FloorPoint(Pc.Mouse2D)));
             if (Pc.Down(Key.Tab)) control.Enqueue(Command.Release());
         }
 

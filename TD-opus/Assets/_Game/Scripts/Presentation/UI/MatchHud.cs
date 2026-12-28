@@ -46,6 +46,8 @@ namespace TD.Presentation
         /// <summary>Keys 1-3 belong to the cards now.</summary>
         public bool CardsOpen => cards != null && cards.Open;
         public bool PauseOpen { get; private set; }
+        readonly VisualElement pauseMenu;
+        VisualElement settings;
 
         public MatchHud(VisualElement parent, MatchSim match, MatchView matchView, CameraRig rig, HumanController controller,
             HeroInput hero, CommanderInput commander, HudActions hudActions)
@@ -96,12 +98,12 @@ namespace TD.Presentation
             debug.Show(false);
 
             pause = Ui.Box(root, "fill overlay");
-            VisualElement box = Ui.Plate(pause, "menu-box");
+            VisualElement box = pauseMenu = Ui.Plate(pause, "menu-box");
             Ui.Text(box, actions.canPause ? "ПАУЗА" : "МЕНЮ", "big center accent");
             Ui.Text(box, actions.canPause ? "Время остановлено" : "Матч не останавливается", "center dim");
             Ui.Button(box, "Вернуться в бой", TogglePause, "main");
-            Settings(box);
-            Ui.Button(box, "Начать этот магазин заново", () => actions.restart());
+            Ui.Button(box, "Настройки", OpenSettings);
+            Ui.Button(box, "Начать заново", () => actions.restart());
             Ui.Button(box, "Сдаться и выйти в меню", () => actions.menu());
             pause.Show(false);
 
@@ -109,9 +111,26 @@ namespace TD.Presentation
             OnPhase();
         }
 
-        /// <summary>Volumes. The same rows are in the main menu.</summary>
+        void OpenSettings()
+        {
+            settings = Ui.Plate(pause, "menu-box lit");
+            pauseMenu.Show(false);
+            Ui.Text(settings, "Настройки", "big center");
+            Settings(settings);
+            Ui.Button(settings, "Назад", CloseSettings, "main");
+        }
+
+        void CloseSettings()
+        {
+            settings.RemoveFromHierarchy();
+            settings = null;
+            pauseMenu.Show(true);
+        }
+
+        /// <summary>Display and audio controls shared with the main menu.</summary>
         public static void Settings(VisualElement parent)
         {
+            DisplaySettings.Controls(parent);
             Row("Звуки", GameSound.Master, v => GameSound.Master = v);
             Row("Музыка", GameSound.Music, v => GameSound.Music = v);
 
@@ -130,6 +149,11 @@ namespace TD.Presentation
 
         public void TogglePause()
         {
+            if (settings != null)
+            {
+                CloseSettings();
+                if (!m.Ended) return;
+            }
             PauseOpen = !PauseOpen;
             pause.Show(PauseOpen);
         }
@@ -141,6 +165,7 @@ namespace TD.Presentation
         {
             marks.Frame();
             cards?.Refresh();
+            root.EnableInClassList("choosing", CardsOpen);
             float now = Time.unscaledTime;
             if (feed.Count > 0 && now > feed[0].until)
             {
@@ -191,7 +216,7 @@ namespace TD.Presentation
         {
             marks.OnEvent(e);
             if (e.type == MatchEventType.PhaseChanged) OnPhase();
-            else if (e.type == MatchEventType.CoreRipped) Banner("СВЕТ ПОГАС", view.View == Viewpoint.Commander ? "Уноси сердце к любому входу" : "Верни сердце в генератор");
+            else if (e.type == MatchEventType.CoreRipped) Banner("СВЕТ ПОГАС", view.View == Viewpoint.Commander ? "Унеси предохранитель к открытому входу" : "Верни предохранитель в генератор");
             else if (e.type == MatchEventType.CoreRestored) Banner("СВЕТ ВЕРНУЛСЯ", "");
             else if (e.type == MatchEventType.HeroHurt && view.View == Viewpoint.Hero) hurtPower = Mathf.Min(0.9f, hurtPower + 0.25f + e.value * 0.012f);
             string text = Texts.Event(m, e, view.View);
@@ -202,7 +227,7 @@ namespace TD.Presentation
         {
             WaveSystem w = m.waves;
             bool commander = view.View == Viewpoint.Commander;
-            if (w.Phase == MatchPhase.Wave && w.Final) Banner("ДИРЕКТОР ИДЁТ", commander ? "Вырви сердце генератора" : "Убей Директора и сохрани сердце генератора");
+            if (w.Phase == MatchPhase.Wave && w.Final) Banner("ДИРЕКТОР ИДЁТ", commander ? "Директор вырвет предохранитель" : "Убей Директора и защити предохранитель");
             else if (w.Phase == MatchPhase.Wave) Banner($"ВОЛНА {w.WaveNumber}", "");
             else if (w.Phase == MatchPhase.Prep) Banner("ГОТОВЬСЯ", commander ? "Расставь орды по входам" : "Обыщи магазин и построй башни");
             else Banner("ПЕРЕРЫВ", "Выбери карты и готовься");
@@ -273,7 +298,12 @@ namespace TD.Presentation
                 VisualElement loot = Ui.Box(box, "row wrap middle start");
                 if (reward.currency > 0) Loot(loot, reward.side == Side.Hero ? "ui/scrap" : "ui/brains", $"+{reward.currency}", Texts.Currency(reward.side));
                 if (reward.accountXp > 0) Loot(loot, "ui/level", $"+{reward.accountXp}", reward.won ? "опыт" : $"опыт, пройдено волн: {r.wavesPassed}");
-                foreach (string id in reward.items) Loot(loot, (reward.side == Side.Hero ? "item/" : "trophy/") + id, "", m.db.Item(id)?.displayName ?? id);
+                for (int i = 0; i < reward.items.Count; i++)
+                {
+                    string id = reward.items[i];
+                    string label = i == 0 ? "За победу" : "Бонус";
+                    Loot(loot, (reward.side == Side.Hero ? "item/" : "trophy/") + id, label, m.db.Item(id)?.displayName ?? id);
+                }
                 bool empty = reward.currency == 0 && reward.accountXp == 0 && reward.items.Count == 0;
                 Ui.Text(box, empty ? "Пока пусто. Опыт дают за каждую пройденную волну." : "Всё уже на складе", "small center " + (empty ? "dim" : "good"));
                 if (reward.levelAfter > reward.levelBefore) Ui.Text(box, $"НОВЫЙ УРОВЕНЬ АККАУНТА: {reward.levelAfter}", "big gold center");

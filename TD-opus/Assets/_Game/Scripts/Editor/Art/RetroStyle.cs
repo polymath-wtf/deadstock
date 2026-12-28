@@ -382,8 +382,6 @@ namespace TD.Editor
             foreach ((float y, Color c) in new[] { (1.3f, Orange), (1.45f, Mustard), (1.6f, Cream) }) s.Paint(c, 0.4f).Can(0, y, 0, 0.39f, 0.12f, 18);
             s.Paint(Brown, 0.3f).Box(0, h, 0, 0.8f, 0.12f, 0.8f, 0.04f);
             s.Glow(Hex(0xFFE0A0), 0.9f).Torus(V(0, h - 0.12f, 0), 0.42f, 0.03f, 18, 5);
-            // A note board.
-            s.Paint(Cream, 0.1f).Box(0, 0.85f, -0.41f, 0.4f, 0.5f, 0.03f).Paint(Red).Text("SALE", V(0, 0.93f, -0.43f), 0.1f, 0.02f).Paint(Brown).Text("-50%", V(0, 0.76f, -0.43f), 0.1f, 0.02f);
             s.Ground(0.5f, 0.3f);
         }
 

@@ -24,7 +24,7 @@ namespace TD.Editor
         static readonly string[] HarmNames =
         {
             "ходок", "бегун", "громила", "проводник", "директор",
-            "ходок: приём", "бегун: приём", "громила: приём", "проводник: приём", "директор: приём",
+            "ходок: навык", "бегун: навык", "громила: навык", "проводник: навык", "директор: навык",
             "яд", "стеллаж", "захваченная башня", "шипы мутации", "блэкаут", "время вышло"
         };
         static readonly string[] EndTargets = { "0%", "до 3%", "5-10%", "10-20%", "остальные" };
@@ -67,9 +67,28 @@ namespace TD.Editor
             string summary = Summary(all);
             text.Append(summary + "\n\n");
             Waves(text, all);
+            text.AppendLine("\nВыпуск у прошедших волну: матчей, по таймеру, орд не начато (сумма), в начатых осталось (сумма), средние: вышло, последний выход (с), конец (с), живых, запчастей, навыков. Исходы всех дошедших.");
+            for (int i = 0; i < db.waves.waves.Length; i++)
+            {
+                var passed = all.Where(m => m.waves.Index > i || HeroWon(m)).Select(m => m.log.waves[i]).ToArray();
+                var ends = all.Where(m => m.waves.Index == i).GroupBy(m => m.Ended ? m.result.reason.ToString() : "Unfinished")
+                    .Select(g => FormattableString.Invariant($"{g.Key}:{g.Count()}@{g.Average(m => m.log.waves[i].seconds):F1}с"));
+                if (passed.Length == 0)
+                {
+                    text.AppendLine($"W{i+1} 0 — {string.Join(" ", ends)}  ");
+                    continue;
+                }
+                text.AppendLine(FormattableString.Invariant($"W{i+1} {passed.Length} {passed.Count(s => s.timedOut)} {passed.Sum(s => s.parties-s.started)} {passed.Sum(s => s.scheduled-s.released)} {passed.Average(s => s.released):F2} {passed.Average(s => s.lastRelease):F2} {passed.Average(s => s.seconds):F2} {passed.Average(s => s.remaining):F2} {passed.Average(s => s.parts):F2} {passed.Average(s => s.skills):F2} {string.Join(" ", ends)}  "));
+            }
             Harms(text, all);
             Deaths(text, all);
             Picks(text, db, all);
+            text.AppendLine($"\nРаздачи: выборов за уровень {db.balance.cardsPerLevel}, вес звезды {db.balance.starWeight}. Всего / звезда доступна / предложена / взята.");
+            foreach (var side in new[] { Side.Hero, Side.Zombie })
+            {
+                var runs = all.Select(m => m.Progress(side)).ToArray();
+                text.AppendLine($"Stars {side} {runs.Sum(p => p.Offers)} {runs.Sum(p => p.StarEligible)} {runs.Sum(p => p.StarOffers)} {runs.Sum(p => p.StarsTaken)}  ");
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
             File.WriteAllText(ReportPath, text.ToString());
             return $"{head}. {summary} | {watch.ElapsedMilliseconds} мс";

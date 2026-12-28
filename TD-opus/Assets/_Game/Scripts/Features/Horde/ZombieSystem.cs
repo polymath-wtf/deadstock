@@ -29,6 +29,7 @@ namespace TD.Features
                 ZombieState z = m.zombies[i];
                 if (!z.Alive) continue;
                 TickTimers(z, dt);
+                if (z.onCart) continue;
                 if (z.knock.sqrMagnitude > 0.01f)
                 {
                     z.pos = m.Grid.Move(z.pos, z.knock * dt, z.def.radius, MaskOf(z));

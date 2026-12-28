@@ -29,11 +29,10 @@ namespace TD.Features
         public float prepSeconds = 25;
         public float breakSeconds = 30;
         public float bossDelay = 3;
-        [Header("Parties of one door come out one by one")]
-        /// <summary>All parties behind a single door take this part of the wave.</summary>
-        public float lineShare = 0.6f;
-        public float minPartyInterval = 3;
-        public float maxPartyInterval = 8;
+        [Header("Release intervals in seconds")]
+        public float zombieInterval = 0.5f;
+        public float partyInterval = 5;
+        public float doorStagger = 0.13f;
         public WaveEntry[] waves = new WaveEntry[5];
     }
 }

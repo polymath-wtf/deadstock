@@ -89,6 +89,7 @@ namespace TD.Features
         {
             float parts = Mathf.Round(s.parts * H.lootMult);
             H.parts += parts;
+            if (!m.waves.InBreak) m.log.Now.parts += parts;
             m.Emit(MatchEventType.StashLooted, s.id, s.pos, value: parts);
             s.parts = 0;
             m.horde.Noise(s.pos, s.def.noise);

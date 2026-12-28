@@ -72,7 +72,9 @@ namespace TD.Entities
         public Vector2 moveInput;
         public bool carriesCore;
 
-        public bool Stunned => stunLeft > 0;
+        public bool onCart;
+        public int cartSlot;
+        public bool Stunned => onCart || stunLeft > 0;
         public bool Has(MutationBehaviour b) => mutation != null && !gearLost && mutation.behaviour == b;
     }
 }
