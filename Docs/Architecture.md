@@ -46,4 +46,21 @@ MatchConfig → контроллер стороны (Human / Bot / Remote) → C
 
 `ModelLibrary` хранит всё по имени: `weapon/katana`, `tower/tesla/2`, `hero/step`. Правила знают только id. Чтобы поставить свою модель или звук, замени ссылку в `ModelLibrary`. Второй вариант звука это `имя_2.wav`.
 
+## Трейлер
+
+Отдельная сцена `Scenes/Trailer.unity`, в игру не входит. Матча там нет: кадры поставлены кодом на моделях и эффектах игры.
+
+| Что | Где |
+|---|---|
+| Кадр: ключи камеры, свет, движение, звук | `Presentation/Cinematic/Shot*.cs`, общая основа `CineShot.cs`, порядок ведёт `CineDirector` |
+| Актёры, турель, плёнка | `CineActor`, `HeroPose`, `CineTurret`, `CineFilm` + `Art/Shaders/CineFilm.shader` |
+| Сборка сцены и реквизит | `Editor/Cinematic/TrailerSet.cs`, `Editor/Art/{CineArt,CharacterArt.Civil}.cs`, модели в `Prefabs/Cinema` |
+| Рендер в mp4 | `Editor/Cinematic/TrailerRenderer.cs`, меню `TD/Trailer`, `AgentScripts/film.sh` |
+| Запись настоящего матча с интерфейсом | `Editor/Cinematic/GameplayRecorder.cs`, `AgentScripts/live.sh`. Выходит до конца матча, наград нет |
+| Монтаж и звук | `trailer/edit/make_trailer.py` |
+
+Как переснять кадр — в `trailer/trailer-context/trailer-unity.md`.
+
+## Стили
+
 Стиль магазина меняет только вид: размеры и правила клеток одни и те же.

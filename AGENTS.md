@@ -68,9 +68,10 @@ MatchConfig → MatchFactory → контроллер стороны → Command
 | Мир, VFX, камера, звук | `Presentation/World/` (`MatchView`, `StoreView`, `*View`, `MatchFx`, `CameraRig`, `ModelLibrary`) |
 | Данные и генераторы ассетов | `Editor/DefaultContentBuilder.cs`, `Features/Match/{GameDatabase,BalanceDef}.cs`; `Editor/Art/`, `Editor/SceneBuilder.cs` |
 | Измерение баланса | `Editor/BalanceRunner.cs`; `Features/Match/WaveLog.cs` — источники урона и статистика по волнам |
+| Трейлер: кадры, рендер, запись матча | `Presentation/Cinematic/`, `Editor/Cinematic/`; монтаж — `trailer/edit/make_trailer.py`; инструкция — `trailer/trailer-context/trailer-unity.md` |
 
 Остальные каталоги:
-- `TD-opus/Assets/_Game/{Data,Art,Audio,Prefabs,Scenes,Settings}/` — игровые ресурсы. Сцены `Boot`, `MainMenu`, `Match`; обычный вход — Boot. `Data/GameDatabase.asset` связывает определения, `Data/ModelLibrary.asset` — визуальные/звуковые ресурсы по id.
+- `TD-opus/Assets/_Game/{Data,Art,Audio,Prefabs,Scenes,Settings}/` — игровые ресурсы. Сцены `Boot`, `MainMenu`, `Match`; обычный вход — Boot. `Trailer` — только для съёмки ролика. `Data/GameDatabase.asset` связывает определения, `Data/ModelLibrary.asset` — визуальные/звуковые ресурсы по id.
 - `TD-opus/Assets/_Game/Tests/EditMode/` — `MatchTests`, `MetaTests`, `StarTests`.
 - `TD-opus/AgentScripts/` — обёртки Unity CLI и сценарии проверки; `TD-opus/Tools/` — генераторы ресурсов. Старые патчи не запускай как «шаги установки».
 - `TD-opus/BalanceReports/` — результаты серий; `TD-opus/AgentBackup/` — резервные копии и служебные файлы. Вложенный `AgentBackup/lab/` — старый архив, не рабочий проект. Без просьбы не удалять.
@@ -121,6 +122,8 @@ bash AgentScripts/tune.sh "100 500 100"        # второй набор кар�
 ```
 
 Для примерки без сохранения добавляй строки аргументами `tune.sh`, например `"w3 12 0.7 1.18"` или `"boss 0.9 0.8 0.8 0.8"`; синтаксис — в `Docs/balance.md` и `AgentScripts/Tune.cs`. Сам `tune.sh` не проверяет владельца: сначала guard и завершение своего тестового матча. Перед запуском новой серии сохрани нужный предыдущий отчёт.
+
+- **Windows: не создавай файлы через bash heredoc** (`cat > file <<'EOF'`, `python - <<'EOF'`): длинные команды падают с `ENAMETOOLONG` или `unexpected EOF`. Новые файлы создавай через Write, правки делай через Edit. Длинный скрипт сначала сохрани через Write, потом запусти короткой командой. Bash только для коротких команд.
 
 **Проверка профиля и ручной прогон:**
 - Перед своим Play Mode сделай снимок `td.profile` через `bash AgentScripts/ev.sh SaveBackup`. Он пишет `AgentBackup/profile.json`: если там уже есть резервная копия, сначала проверь её и сохрани отдельно, не затирай единственный бэкап.

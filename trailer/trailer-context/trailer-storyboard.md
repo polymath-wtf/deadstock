@@ -1,734 +1,408 @@
-# DEATHSTOCK · раскадровка v03
+# DEADSTOCK · раскадровка v05
 
-[Сценарий](trailer.md) · [Референсы](trailer-img.md) · [MiniMax H3](trailer-vid.md)
+[Сценарий](trailer.md) · [Референсы](trailer-references.md) · [Промпты видео](trailer-vid-prompts.md) · [Сборка в Unity](trailer-unity.md)
 
-**16:9 · 24 кадра/с.** Номера сохранены для сравнения с `trailer/shots/v0`: **S01A** — нападение, **S04A** — подход к полке, **S22A** — видимый взрыв. Каждый `F` — то, что видно в момент склейки; события, которые ещё не случились, описаны в движении. В промпте картинки счёт `Image` начинается с 1. Дополнительный предыдущий кадр нужен только для проблемных стыков.
+**24 кадра/с.** Один кадр = одна склейка = один проход ref2vid. На каждый кадр нужны **3 картинки: F** (первая), **M** (середина), **L** (последняя). Там, где в одном плане два важных события, есть ещё **M2**, по желанию.
 
-**Быстрый переход:** [Вход](#act1) · [Сборка](#act2) · [Диплом](#act3) · [Бой](#act4) · [Тележка](#act5) · [Игра](#act6)
+| Кадр | В ролике | Длина | Кадров | F | M | M2 | L |
+|---|---|---:|---:|---|---|---|---|
+| [S01](#s01) улица | 0,0–3,5 | 3,5 с | 84 | 0 | 34 · 1,4 с | | 83 |
+| [S02](#s02) стеллаж | 3,5–6,5 | 3,0 с | 72 | 0 | 43 · 1,8 с | | 71 |
+| [S03](#s03) верстак | 6,5–9,0 | 2,5 с | 60 | 0 | 31 · 1,3 с | | 59 |
+| [S04](#s04) диплом | 9,0–13,5 | 4,5 с | 108 | 0 | 46 · 1,9 с | 62 · 2,6 с | 107 |
+| [S05](#s05) прорыв | 13,5–16,5 | 3,0 с | 72 | 0 | 14 · 0,6 с | | 71 |
+| [S06](#s06) бита | 16,5–22,5 | 6,0 с | 144 | 0 | 65 · 2,7 с | 106 · 4,4 с | 143 |
+| [S07](#s07) толпа | 22,5–25,0 | 2,5 с | 60 | 0 | 36 · 1,5 с | | 59 |
+| [S08](#s08) таран | 25,0–30,0 | 5,0 с | 120 | 0 | 36 · 1,5 с | 82 · 3,4 с | 119 |
+| [S09](#s09) логотип | 30,0–32,0 | 2,0 с | 48 | 0 | 16 · 0,7 с | | 47 |
+| [S10](#s10) игра | 32,0–48,9 | 16,9 с | 406 | — | — | | — |
 
-### География для постановки
+Номер — кадр внутри монтажного куска, счёт с нуля. Время в описании тоже от начала куска.
 
-- **Улица:** переулок слева, закрытый вход справа. В S02 герой смотрит влево на видимое нападение и только затем вправо на дверь. В S04 камера и герой с одной стороны стекла.
-- **Зал:** от входа виден оранжевый отдел инструментов слева. Его фронтальная стойка и выставочный стол разделены поперечным проходом. Дальше генератор и низкий продуктовый стеллаж; с его верхней полки прямой прострел до служебной двери. За торцом поворот к ряду с двумя синими холодильниками. Оттуда герой выходит к длинному ряду.
-- **Длинный ряд:** у начала за оливковым торцом слева ниша тележки. Враги выходят из правого бокового прохода. В глубине три поперечные секции; у первой жёлтая кромка, непосредственно перед ней отдельный выход влево. S19–22A используют одну и ту же ось движения и одно положение полок.
+## Как делать картинки
 
-
-<a id="act1"></a>
-
-## Улица и вход
-
-<a id="f01"></a>
-
-### S01 · Солнечное утро
-
-**0–1,5 с · 36 кадров**
-
-**Что происходит и что собрать.** С тротуара поперёк фасада, 28 мм на уровне груди. Слева открытый тёмный переулок, справа вход под знаком молотков. Два взрослых покупателя между ними: мужчина со светлой сумкой отстаёт, женщина в лиловой рубашке идёт чуть впереди. Инженер в оранжевом жилете на шаг впереди обоих, идёт вправо. Дверь ещё закрыта.
-
-**Движение и склейка.** Камера едет вдоль бордюра вместе с героем. Он проходит угол переулка, покупатели продолжают идти, из глубины слышны быстрые шаги. Режем, когда покупатели ещё на линии выхода из переулка.
-
-**Референсы кадра F01**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R05 · улица и фасад](trailer-img.md#r05)**
-
-**GPT Image 2.5**
+1. **Порядок.** Сначала недостающие листы из [референсов](trailer-references.md#todo). Затем F, а из него M и L.
+2. **Вход.** Номера `Image 1, 2, 3…` в промпте — это порядок загрузки из строки «Вход».
+3. **Кадр из Unity.** Когда футаж снят, возьми из него тот же кадр (`trailer/3d-footage/frames/S01_F.png`) и загрузи **последним**. В конец промпта добавь:
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Eye-level lateral 28 mm view along the facade of Image 2: shaded alley at left, shut glass doors under the hammer pictogram at right. Place the orange-vest engineer from Image 1 centre-right, walking right, with two adult shoppers behind: a man in cream carrying a paper bag and a woman in lavender carrying a red bag. Bright ordinary morning. Keep the alley mouth and the shoppers in view. No zombies in this first panel. No added text, panels or HUD.
+The LAST image is the 3D blockout of this exact frame. Copy its camera, crop, poses and object positions precisely; take character design, materials and finish from the other images. Add facial expression as described.
 ```
 
-[Видео этого плана →](trailer-vid.md#v01)
+4. **Чистовик только по кадру из Unity.** Без него картинка годится как эскиз: позы разойдутся с футажом, и видео поплывёт.
+5. **Сохраняй** в `trailer/shots/v2/` как `S01_F.png`, `S01_M.png`, `S01_L.png`.
+6. **Не то лицо или вещь?** Оставь на входе только нужный лист и готовую картинку, попроси исправить одну деталь.
 
-<a id="f01a"></a>
+Старые картинки из `trailer/shots/v0/` подключаются как образец композиции. Сами персонажи берутся с новых листов `concept-art-*`.
 
-### S01A · Из переулка
+---
 
-**1,5–3 с · 36 кадров**
+<a id="s01"></a>
+## S01 · Улица · 3,5 с
 
-**Что происходит и что собрать.** Камера ниже и ближе к углу, 32 мм. В левой трети видно сам проём переулка. Бегун №13 уже вылетел из него, рука на плече мужчины, сумка перекосилась. Ходок в красном фартуке выходит следом и тянется к сумке женщины. Покупатели узнаваемы по одежде из S01. Инженер за правым краем.
+**Камера.** 32 мм, на уровне груди, едет назад перед героем, в конце уходит вправо и открывает двери. Слева переулок, справа фасад.
 
-**Движение и склейка.** Бегун сбивает мужчину на колено, пакет падает. Ходок цепляет сумку, женщина пытается вырваться вправо. Слышен крик. Режем по нему на лицо инженера, сохраняя нападение в следующем кадре.
+- 0,0 — герой идёт на камеру, за плечами двое с пакетами. Слева из глубины улицы уже бежит №13, за женщиной ковыляет ходок.
+- 0,5 — бегун сшибает мужчину, пакет летит. Ходок хватает женщину.
+- 0,9 — герой оборачивается, отскакивает.
+- 1,4 — смотрит на нас, палец вверх, над головой вспыхивает лампочка: «Эврика!»
+- 2,0 — второй ходок замечает его.
+- 2,4 — срывается к дверям.
 
-**Референсы кадра F01A**  
-- Image 1 — **[R05 · улица и фасад](trailer-img.md#r05)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R03 · бегун №13](trailer-img.md#r03)**
-
-**GPT Image 2.5**
+### S01 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [shop.png] · 3 [concept-art-runner.png] · 4 [civilians.png], пока нет — [v0 S1.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. A low 32 mm view aimed at the alley mouth of Image 1. Show the attack already happening. The lean yellow-haired runner with orange bib 13 and yellow shoes from Image 3 is fully visible on the sidewalk, grabbing the cream-shirt adult male shopper by the shoulder as his paper bag drops. The green clerk in a red cap and apron from Image 2 emerges behind him and catches the red bag of the adult woman in lavender. Both infected have distinct full torsos outside the alley shadow. The glass store entrance stays to the right edge. No gore. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading and warm bounce light. Chest-height 32 mm view down a sunny sidewalk. The engineer from Image 1 walks briskly straight toward camera, slightly right of centre, framed from the knees up, relaxed half-smile, empty gloves, backpack on. The storefront of Image 2 runs along the RIGHT side in perspective: yellow awning, crossed-hammers-and-basket sign, glass double doors near the right edge. Four metres behind him, over his left shoulder, the two shoppers from Image 4 stroll with their bags: a man in a cream shirt with a paper bag, a woman in lavender with a red bag. At far left, down the street, the yellow-haired runner with bib 13 from Image 3 is already sprinting toward the shoppers, small but clearly readable; right behind the woman a walker in a red cap and red apron stumbles closer. Nobody has noticed them. Hard morning sun from upper left, blue sky. No text besides the bib number.
 ```
 
-[Видео этого плана →](trailer-vid.md#v01a)
-
-<a id="f02"></a>
-
-### S02 · Он видит нападение
-
-**3–4,5 с · 36 кадров**
-
-**Что происходит и что собрать.** Средний три четверти со стороны витрины, 40 мм. Справа видно лицо героя и его глаза, направленные влево. Слева в том же кадре уже лежит пакет, бегун держит мужчину за плечо, ходок вцепился в сумку женщины. Справа за героем край двери и знак. Причина испуга и путь внутрь читаются одновременно.
-
-**Движение и склейка.** Герой замирает, глядя прямо на бегуна и прохожего. Затем резко переводит взгляд на дверь, разворачивает плечи к магазину и срывается с места. Камера чуть придвигается, сохраняя нападение в кадре до поворота.
-
-**Референсы кадра F02**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R03 · бегун №13](trailer-img.md#r03)**
-- Image 4 — **[R05 · улица и фасад](trailer-img.md#r05)**
-
-**GPT Image 2.5**
+### S01 · M · кадр 34 · «Эврика!»
+Инженер оборачивается и офигевает, Смотрит на нас: "Эврика!" над головой появляется лампочка хорошей идеи. Ходок уже поворачивает голову к нему.
+**Вход:** 1 [concept-art-hero.png] · 2 [concept-art-runner.png] · 3 [concept-art-walker.png] · 4 [civilians.png] · 5 готовая `S01_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Medium 40 mm three-quarter view of the sidewalk from the storefront of Image 4. Put the engineer from Image 1 in the right foreground, mouth slightly open in shock, both eyes aimed LEFT at the incident visible in the same image. In the left middle ground, the yellow-haired runner in the orange 13 bib from Image 3 grips the shoulder of a kneeling adult man in cream; the red-apron walker from Image 2 pulls back the red bag of an adult woman in lavender. Keep that action legible, not blurred away. The double glass doors and hammer symbol sit just behind the engineer at far right. Separate all bodies, no gore. No added text, panels or HUD.
+One horizontal 16:9 film frame, the same street, light, lens and finish as Image 5, 1.4 seconds later. EUREKA moment. The engineer from Image 1 fills the right half from the thighs up, facing camera and looking straight at us: one arm shot straight up with the index finger pointing, the other arm flung out to the side, eyebrows raised, eyes wide and sparkling, mouth open in a delighted shout as if he has just had a brilliant idea. He is inspired, not scared. Directly above his hair floats one big glowing cartoon light bulb, warm yellow, with a graphic star burst and a few paper-white spark shards around it; its light warms his hair and shoulders. Behind him at left, in comic contrast, the attack goes on: the runner with bib 13 from Image 2 sits on the cream-shirt man of Image 4 on the ground, oranges roll out of the torn paper bag; a walker in red cap and red apron from Image 3 grabs the woman in lavender from the front, her red bag flies up; at far left a second identical walker has already turned his glowing yellow eyes to the engineer and reaches out. Clear gap between the engineer and the group. Bloodless. No text besides the bib number, no speech bubble.
 ```
 
-[Видео этого плана →](trailer-vid.md#v02)
-
-<a id="f03"></a>
-
-### S03 · Через порог
-
-**4,5–6,5 с · 48 кадров**
-
-**Что происходит и что собрать.** Со спины, 24 мм. Камера с улицы, герой в центре, одна ладонь на правой створке, левая створка закрыта. Через проём видно плитку и дальние ряды. За входом ничего не переграждает дорогу.
-
-**Движение и склейка.** Герой толкает правую створку внутрь, переносит обе ноги за порог, разворачивается и подтягивает её за внутреннюю ручку. Камера пересекает порог следом и режет по стойке.
-
-**Референсы кадра F03**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R05 · улица и фасад](trailer-img.md#r05)**
-- Image 3 — **[R06 · общий зал](trailer-img.md#r06)**
-
-**GPT Image 2.5**
+### S01 · L · кадр 83 · к дверям
+**Вход:** 1 [concept-art-hero.png] · 2 [shop.png] · 3 [concept-art-walker.png] · 4 готовая `S01_F.png` · композиция: 5 [v0 S3.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Back three-quarter 24 mm view from the sidewalk, engineer from Image 1 in orange already pressing the right glass leaf of the entrance from Image 2. The door swings inward over the tiled supermarket from Image 3; left leaf remains closed. Make the exterior curb and interior shelf rows visibly separate. No added text, panels or HUD.
+One horizontal 16:9 film frame, same street, light and finish as Image 4. The camera has swung right to the shop entrance of Image 2, loosely composed like Image 5. The engineer from Image 1 is running into the store, seen from behind, backpack and bedroll clear, one boot in the air, both orange-framed glass doors just shoved open inward by his arms. Through the open doors: a bright store interior with long aisles, ceiling lamps and an orange tool wall on the left. At the left edge only the green outstretched hand of the walker from Image 3 reaches into the frame, too late. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v03)
+---
 
-<a id="f04"></a>
+<a id="s02"></a>
+## S02 · Стеллаж · 3,0 с
 
-### S04 · Баррикада изнутри
+**Камера.** 28 мм, сбоку, едет слева направо вровень с героем. Стеллаж за ним.
 
-**6,5–8 с · 36 кадров**
+- 0,0 — герой влетает слева, со стороны дверей.
+- 0,6 / 1,2 / 1,8 — гвоздомёт, доски с молотком, бита исчезают с полок и копятся в руках.
+- 2,5 — юзом тормозит, поворачивает к верстаку.
 
-**Что происходит и что собрать.** Камера в магазине, на шаг сбоку от героя, 35 мм. Сначала в глубину кадра идут плитка, ботинки героя и деревянный брус в его руках; только дальше алюминиевая рама и стекло. Герой в правом переднем углу перед стеклом, ходок слева за стеклом на солнечном тротуаре. Брус касается только внутренних ручек двух закрытых створок.
-
-**Движение и склейка.** Герой кладёт брус, убирает руки. Ходок ударяет о фасад с улицы. Брус подпрыгивает и остаётся в петлях. Герой оборачивается к инструментам. Плечо закрывает половину кадра.
-
-**Референсы кадра F04**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R05 · улица и фасад](trailer-img.md#r05)**
-- Image 3 — **[R06 · общий зал](trailer-img.md#r06)**
-- Image 4 — **[R02 · ходок](trailer-img.md#r02)**
-
-**GPT Image 2.5**
+### S02 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [hall-rack.png], пока нет — [v0 s5.png] · 3 [nail.png] · 4 [hammer.png] · 5 [bat.png], левая половина
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 35 mm oblique camera INSIDE the tiled supermarket of Image 3, looking out towards the entrance from Image 2. Use visible depth layers from nearest to farthest: hero’s visible boots on INTERIOR tile, orange-vest engineer from Image 1 in front of the right glass panel partly OCCLUDING its frame, horizontal wooden bar in both interior pull handles, glass plane, bright exterior curb, red-apron walker from Image 4 outside. Only the walker is seen through glass. The same hard morning sunlight remains outside; cool retail ceiling lights illuminate the hero. No exterior hero, bar piercing a door or zombie on the sales floor. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading. Side-on 28 mm tracking shot inside a retro DIY store, waist height. A long orange tool wall like Image 2 runs across the whole background, parallel to the picture. The engineer from Image 1 bursts in at the LEFT third, sprinting to the right, full body visible, hands empty and already reaching for the shelf, panicked eyes on the tools. Ahead of him along the wall, left to right and well spaced: the orange handheld nailer from Image 3, the strapped bundle of planks with a hammer from Image 4, the smooth wooden bat with black grip from the LEFT half of Image 5 hanging upright. Sunlit glass doors still swinging at the far left edge. Tile floor, cream wall with orange and olive stripes above, cool ceiling lights. No signs or added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v04)
-
-<a id="act2"></a>
-
-## Инструменты и верстак
-
-<a id="f04a"></a>
-
-### S04A · К отделу инструментов
-
-**8–9,5 с · 36 кадров**
-
-**Что происходит и что собрать.** Камера уже внутри за героем у входа, на уровне плеча. Слева в среднем плане широкая оранжевая секция: свисает светлая бита, рядом гвоздомёт, в нижнем лотке доски и молоток. Справа дальше отдельный верстак на ножках. Между ними видно проход и соседние ряды.
-
-**Движение и склейка.** Инженер быстро идёт от двери к секции. Останавливается прямо напротив биты и опускает взгляд к её рукояти. Склейка с уровня его глаз на ту же стойку.
-
-**Референсы кадра F04A**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06 · общий зал](trailer-img.md#r06)**
-- Image 3 — **[R06A · фронтальная полка инструментов](trailer-img.md#r06a)**
-- Image 4 — **[R07 · выставочный верстак в магазине](trailer-img.md#r07)**
-
-**GPT Image 2.5**
+### S02 · M · кадр 43 · бита
+**Вход:** 1 [concept-art-hero.png] · 2 [nail.png] · 3 [hammer.png] · 4 [bat.png], левая половина · 5 готовая `S02_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Wide 26 mm over-the-shoulder frame behind the orange-vest engineer from Image 1, just inside the store from Image 2. Ahead left, clearly show the front of the hardware rack in Image 3 with a pale bat and black grip, orange handheld nailer and low lumber tray. Down the crossing at right leave the freestanding four-leg workbench from Image 4 clearly visible. Reveal at least two other retail rows beyond; room to step forward. No added text, panels or HUD.
+One horizontal 16:9 film frame, same tool wall, side camera and finish as Image 5, further along the wall. The engineer from Image 1 is mid-stride in the centre, running right. Clamped under his RIGHT arm against the vest: the orange nailer from Image 2 and the strapped planks with hammer from Image 3. His LEFT glove closes around the black grip of the single smooth wooden bat from the LEFT half of Image 4, ripping it off its hook; the empty hook swings. Two empty places on the wall behind him show where the other tools were. A few screws and a tin tumble from the shelf. Teeth clenched, focused eyes. Background slightly streaked by speed, the engineer sharp. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v04a)
-
-<a id="f05"></a>
-
-### S05 · POV · бита
-
-**9,5–10,5 с · 24 кадров**
-
-**Что происходит и что собрать.** Вид из глаз стоящего героя строго прямо на левую секцию полки. Стойки вертикальны, ценники горизонтальны. Слева висит гладкая бита с чёрной рукоятью, справа виден соседний гвоздомёт. Одна правая перчатка поднимается от нижнего края.
-
-**Движение и склейка.** Герой обхватывает рукоять справа, приподнимает биту над держателем и уводит ниже кадра. Камера на прежней высоте сдвигает взгляд вправо.
-
-**Референсы кадра F05**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06A · фронтальная полка инструментов](trailer-img.md#r06a)**
-- Image 3 — **[R11 · бита до и после](trailer-img.md#r11)**
-
-**GPT Image 2.5**
+### S02 · L · кадр 71 · юз
+**Вход:** 1 [concept-art-hero.png] · 2 [nail.png] · 3 [hammer.png] · 4 [bat.png], левая половина · 5 [bench.png], пока нет — [v0 s9.png] · 6 готовая `S02_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. True first-person view from 1.55 m in front of Image 2, face square to the display. Image 3 LEFT object only: pale smooth wooden bat with black grip and red band, hanging upright from an open cradle. Adjacent orange nailer visible on the right. The only body part is the right brown glove and blue cuff from Image 1 entering bottom right, open fingers below the black grip. 32 mm, horizontal rails, absolutely no side of shelf or visible face or torso. No added text, panels or HUD.
+One horizontal 16:9 film frame, same store and finish as Image 6. The engineer from Image 1 skids to a stop on the tiles, leaning back on his heels, dust puffs under his boots, body in the centre-left. He hugs the whole loot: orange nailer from Image 2, strapped planks with hammer from Image 3, one smooth wooden bat from the LEFT half of Image 4 sticking up over his shoulder. At the right edge the near corner of a sturdy wooden workbench like the one in Image 5 enters the frame with a blue drawing on it. His eyes have just landed on it, eyebrows up: an idea. Orange tool wall ends behind him, grocery rows beyond. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v05)
+---
 
-<a id="f06"></a>
+<a id="s03"></a>
+## S03 · Верстак · 2,5 с
 
-### S06 · POV · гвоздомёт
+**Камера.** 40 мм, через стол на героя, медленный наезд снизу вверх.
 
-**10,5–11,5 с · 24 кадров**
+- 0,3 / 0,7 — два удара молотка, искры, турель собрана.
+- 1,3 — БАМ по бите, вылезли гвозди.
+- 1,8 — поднимает биту на плечо.
 
-**Что происходит и что собрать.** Взгляд из глаз, та же высота, на секцию правее. Слева пустое место биты; в центре один компактный гвоздомёт лежит на полке носом вправо. Чёрная рукоять свешивается над краем. Только правая перчатка.
-
-**Движение и склейка.** Правая кисть закрывается на чёрной ручке и забирает инструмент на себя. Переводим взгляд вниз вправо на низкий лоток.
-
-**Референсы кадра F06**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06A · фронтальная полка инструментов](trailer-img.md#r06a)**
-- Image 3 — **[R12 · ручной гвоздомёт](trailer-img.md#r12)**
-
-**GPT Image 2.5**
+### S03 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png], пустая тренога справа внизу · 3 [nail.png] · 4 [hammer.png] · 5 [bat.png], левая половина · 6 [bench.png], пока нет — [v0 s9.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. True first-person 32 mm camera at the same height and perfectly square to the rack in Image 2. Leave the left bat cradle visibly empty. Put one orange handheld tool from Image 3 with taped yellow front collar, black pistol grip and slotted silver nose facing right, visibly resting on a shallow shelf. The grip extends clear below the front lip. Only Image 1’s right open brown glove enters from lower right. No floating tool, rifle, tripod or third-person angle. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading. 40 mm view ACROSS a thick wooden workbench, camera just above the tabletop, facing the engineer from Image 1 who stands behind it, waist up, tongue between his teeth in concentration, claw hammer from Image 4 raised high in his right glove. On the table in front of him, left of centre: the empty black tripod on its wooden pallet from the LOWER-RIGHT quadrant of Image 2, the orange nailer from Image 3 resting on top of it, held by his left glove. The smooth wooden bat from the LEFT half of Image 5 lies at right, waiting. Blue drawing with a white turret outline under the pallet, loose nails. Behind him grocery shelves and cool ceiling lights, softly out of focus. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v06)
-
-<a id="f07"></a>
-
-### S07 · POV · доски и молоток
-
-**11,5–12,5 с · 24 кадров**
-
-**Что происходит и что собрать.** Из тех же глаз наклон вниз примерно на 25°. Вид на передний край нижнего лотка и торцы светлых досок. Молоток зажат в тканевой петле. Левая кисть снизу, правая с инструментом вне кадра.
-
-**Движение и склейка.** Одной левой герой приподнимает всю связку за петлю. Молоток остаётся на месте, не выпадает. Торец доски закрывает объектив перед склейкой на подход к столу.
-
-**Референсы кадра F07**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06A · фронтальная полка инструментов](trailer-img.md#r06a)**
-- Image 3 — **[R13 · молоток и доски](trailer-img.md#r13)**
-
-**GPT Image 2.5**
+### S03 · M · кадр 31 · БАМ
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png], вид сверху справа · 3 [hammer.png] · 4 [bat.png], обе половины · 5 готовая `S03_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. True first-person view tilted down 25 degrees without turning sideways. Show the low front-facing tray from Image 2, the four pale planks in a beige loop with the dark hammer of Image 3 lying flat in it, hammer head at right. Image 1’s single LEFT brown glove reaches up from bottom left to the broad fabric loop. No extra hand, side wall, overhead or third-person shot. No added text, panels or HUD.
+One horizontal 16:9 film frame, exact camera, bench, background and finish of Image 5, 1.3 seconds later. At left on the table stands the finished turret from the UPPER-RIGHT quadrant of Image 2: orange body, yellow drum, black tripod, wooden pallet. The engineer from Image 1 smashes the hammer from Image 3 onto a bat lying across the bench in front of him: a sharp star-shaped yellow impact flash, orange sparks, and the iron collar with crooked nails of the RIGHT half of Image 4 has just popped out around its head. One bat only. His eyes squint, teeth bared, hair jolted, tabletop objects hop a centimetre. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v07)
-
-<a id="f08"></a>
-
-### S08 · Два шага до верстака
-
-**12,5–14,5 с · 48 кадров**
-
-**Что происходит и что собрать.** Общий под углом 28 мм. Инженер выходит от оранжевой стойки слева. Под левой рукой доски с молотком и гладкая бита, справа ручной гвоздомёт. Стол справа виден целиком с четырьмя ногами, за ним уходят вдаль продуктовые ряды. На столе два демонстрационных инструмента и закреплённый синий лист.
-
-**Движение и склейка.** Два шага вправо. Герой кладёт предметы перед собой, видит на синем листе рисунок башни, вынимает молоток из петли. Режем на поднятой кисти к ракурсу из-за плеча.
-
-**Референсы кадра F08**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R07 · выставочный верстак в магазине](trailer-img.md#r07)**
-- Image 3 — **[R11 · бита до и после](trailer-img.md#r11)**
-- Image 4 — **[R12 · ручной гвоздомёт](trailer-img.md#r12)**
-- Image 5 — **[R13 · молоток и доски](trailer-img.md#r13)**
-
-**GPT Image 2.5**
+### S03 · L · кадр 59 · ухмылка
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png], вид сверху справа · 3 [bat.png], правая половина · 4 готовая `S03_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 28 mm across the open sales aisle of Image 2. Show the whole freestanding pale wood workbench, all four steel legs, a small screwdriver and spanner, and the flat blue turret drawing. Place the engineer from Image 1 two steps left: LEFT smooth pale bat from Image 3 and tied planks with hammer from Image 5 under his left arm; one orange handheld nailer with black grip from Image 4 in his right glove. Distinct grocery rows behind the table. No turret assembled yet. No added text, panels or HUD.
+One horizontal 16:9 film frame, same bench, background and finish as Image 4, camera a little closer and higher. The engineer from Image 1, chest up in the centre-right, rests the spiked bat from the RIGHT half of Image 3 on his right shoulder, one glove on the black grip, nail collar clearly visible beside his head. Proud crooked grin, one eyebrow raised, looking at his work. The finished orange turret from the UPPER-RIGHT quadrant of Image 2 stands at left on the table. Hammer lies on the wood, thin smoke rises. No second bat, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v08)
+---
 
-<a id="f09"></a>
+<a id="s04"></a>
+## S04 · Диплом · 4,5 с
 
-### S09 · Два удара · башня
+**Камера.** 45 мм, чуть ниже верхней полки, медленный полукруг. Герой слева, полка справа. Композиция из [v0 s11 (2).png].
 
-**14,5–16 с · 36 кадров**
+- 0,0 — турель опускается на полку.
+- 0,7 — крен, качается.
+- 1,3 — герой хлопает по карманам.
+- 1,9 — корочка в руке, видна надпись «ДИПЛОМ».
+- 2,6 — подсунул, турель выровнялась.
+- 3,2 — руки в боки. «О! Пригодился». Ствол поворачивается к дверям, то есть к камере.
 
-**Что происходит и что собрать.** Камера чуть выше и позади левого плеча, 45 мм, вниз на стол. Слева виден край головы и жилета, справа правая перчатка поднимает молоток. Синий лист с белым силуэтом в верхнем левом секторе. В центре деревянный поддон, пустая железная тренога и ручной гвоздомёт рядом на досках. На корпусе узнаваемы оранжевый блок и жёлтое кольцо с лентой.
-
-**Движение и склейка.** Первый удар приходится по основанию, не по ручному инструменту. Второй проходит перед креплением, на перекрытии появляется собранная башня. Рука отводится. Башня остаётся на дальней левой части стола в следующем плане.
-
-**Референсы кадра F09**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R07 · выставочный верстак в магазине](trailer-img.md#r07)**
-- Image 3 — **[R12 · ручной гвоздомёт](trailer-img.md#r12)**
-- Image 4 — **[R13 · молоток и доски](trailer-img.md#r13)**
-- Image 5 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-
-**Связь с соседним кадром.** В `v0 s9.png` сохранить расположение плеча, молотка и синего листа. Стол поставить в новой версии зала.
-
-**GPT Image 2.5**
+### S04 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png], вид сверху справа · 3 [bat.png], правая половина · 4 [hall-grocery.png], пока нет — [v0 s11 (2).png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Compose like an elevated 45 mm left over-the-shoulder shot: the back of the engineer from Image 1 at frame left, left glove steadying the pale boards, right glove raising the dark claw hammer from Image 4 at frame right. On the workbench from Image 2 keep the blue drawing above-left and open retail racks in the background. On the centre of the table place the EMPTY dark tripod on a wooden pallet from the LOWER-RIGHT quadrant of Image 5. One orange handheld nailer with a black grip and taped yellow front collar from Image 3 lies beside the tripod. Only these unassembled pieces at the start. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading. 45 mm medium shot in the store of Image 4, camera at chest height just below the top deck of a grey steel gondola that enters from the RIGHT. Its open top deck is at the engineer's chest level, stocked shelves below it. The engineer from Image 1 stands at left, waist up, carefully lowering the complete turret from the UPPER-RIGHT quadrant of Image 2 with both gloves on its wooden pallet; the pallet is a finger above the deck. The spiked bat from the RIGHT half of Image 3 is strapped to his backpack. Careful, slightly proud expression. The pallet's near front support is visibly chipped and shorter. A shaft of daylight from a broken skylight behind. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v09)
-
-<a id="f10"></a>
-
-### S10 · Одно движение · бита с гвоздями
-
-**16–17,5 с · 36 кадров**
-
-**Что происходит и что собрать.** Повтор камеры S09: то же левое плечо, высота, наклон и 45 мм. Синий лист сверху слева. Готовая башня неподвижна у дальнего левого края стола, за ней виден зал. Снизу поперёк лежит гладкая бита рукоятью влево. Молоток поднят справа.
-
-**Движение и склейка.** Герой придерживает рукоять, бьёт молотком один раз. На перекрытии меняется только бита. Он поднимает её, в свете видны обойма и гвозди. Башня остаётся в той же точке.
-
-**Референсы кадра F10**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R07 · выставочный верстак в магазине](trailer-img.md#r07)**
-- Image 3 — **[R11 · бита до и после](trailer-img.md#r11)**
-- Image 4 — **[R13 · молоток и доски](trailer-img.md#r13)**
-- Image 5 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-
-**Связь с соседним кадром.** После F09 можно приложить его шестым изображением только для совпадения камеры. Добавить: `Match Image 6’s exact camera height, left shoulder crop, bench orientation and blueprint position. Replace the foreground assembly with the smooth bat; park the full turret far left.`
-
-**GPT Image 2.5**
+### S04 · M · кадр 46 · корочка
+**Вход:** 1 [concept-art-hero.png] · 2 [diplom.png] · 3 [nailgun.png] · 4 готовая `S04_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Use the identical elevated 45 mm left over-the-shoulder composition of the tower assembly: back of Image 1 at left, right brown glove with dark hammer from Image 4 at right, same table and blue drawing from Image 2. Park one COMPLETE orange single-barrel turret on a steel tripod and wooden pallet from the upper half of Image 5 by the far-left tabletop. Across the near surface place ONE bat, the LEFT plain pale wood bat with bare rounded head, black grip and red stripe from Image 3. The hammer is raised; hands and tabletop visible from above. No side-on close-up or second bat. No added text, panels or HUD.
+One horizontal 16:9 film frame, same place, camera and finish as Image 4, 1.9 seconds later. On the shelf at right the turret from Image 3 leans badly to one side, its short chipped support hanging above a dark gap. The engineer from Image 1 steadies it with one glove without looking. With the other glove he holds up the small burgundy booklet from Image 2, just pulled from his chest pocket, cover facing the camera in the centre of the picture and sharp. On the cover above the gear emblem, clean gold capitals in Cyrillic read exactly "ДИПЛОМ". He stares at it with one raised eyebrow, a thought forming. No other text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v10)
-
-<a id="act3"></a>
-
-## Диплом
-
-<a id="f11"></a>
-
-### S11 · Башня на верхней полке
-
-**17,5–19,5 с · 48 кадров**
-
-**Что происходит и что собрать.** Зона генератора. Камера на высоте верхней полки с переднего правого угла под 25° вдоль края. В кадре инженер по пояс, обе перчатки держат весь поддон. Поддон касается самой верхней открытой поверхности стеллажа дальними опорами. Под сколотой ближней правой опорой — тёмная щель толщиной с диплом. Под нею видны ещё два товарных яруса. Генератор в левой глубине.
-
-**Движение и склейка.** Герой сдвигает поддон на несколько сантиметров внутрь и отпускает. Вся башня дважды покачивается как единое целое на неровном основании. Камера держит неподвижную горизонталь полки. Режем с просевшего ствола на карман.
-
-**Референсы кадра F11**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06B · генератор и оборона](trailer-img.md#r06b)**
-- Image 3 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-
-**GPT Image 2.5**
+### S04 · M2 · кадр 62 · под опору
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png] · 3 [diplom.png] · 4 готовая `S04_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 35 mm close medium from just above the top edge of the grocery gondola from Image 2. Show its very TOP exposed chest-high deck and at least two distinct stocked levels BELOW. The engineer in orange from Image 1 holds both sides of the ENTIRE turret from the upper-right view of Image 3: orange one-barrel head bolted to three splayed metal legs bolted to a pale wood pallet. The other pallet pads have touched shelf metal; the chipped front-right underside pad has a dark booklet-thick air gap below it. No higher shelf, tabletop, floor mounting, isolated orange gun or standing idle pose. The teal machine stays in the left background. No added text, panels or HUD.
+One horizontal 16:9 film frame, same shelf, light and finish as Image 4, camera slightly closer. The brown glove of the engineer from Image 1 pushes the closed burgundy booklet from Image 3 flat along the steel deck under the short chipped front support of the wooden pallet; half of the booklet is already under the wood and fills the gap exactly. The complete orange turret from Image 2 has just come level. His face at left, close to the shelf, one eye closed, checks the alignment like a carpenter. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v11)
-
-<a id="f12"></a>
-
-### S12 · Из кармана
-
-**19,5–20,5 с · 24 кадров**
-
-**Что происходит и что собрать.** Крупно грудь героя, 70 мм. Правая перчатка уже держит верхний край бордовой корочки в левом нагрудном кармане.
-
-**Движение и склейка.** Неподвижно. Одно прямое движение вверх. Когда видна обложка, держим её несколько кадров. Надпись «ДИПЛОМ / ИНЖЕНЕР» наложить при монтаже.
-
-**Референсы кадра F12**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R08 · диплом](trailer-img.md#r08)**
-
-**Связь с соседним кадром.** Проверенный образец кадрирования — `v0 s12.png`. Сохраняем один карман, одну кисть и одну корочку.
-
-**GPT Image 2.5**
+### S04 · L · кадр 107 · «Пригодился»
+**Вход:** 1 [concept-art-hero.png] · 2 [nailgun.png] · 3 [diplom.png] · 4 [bat.png], правая половина · 5 готовая `S04_F.png`
 
 ```text
-Single horizontal 16:9 opening frame, angular stylized 3D, match the supplied game materials. Crop image 1 tightly to the left vest pocket. His right glove pinches the top of the closed booklet from image 2 just inside that pocket. Keep most of the cover concealed. 70 mm front insert, bright seam against a soft cool background. No added text, interface, arrows or montage panels.
+One horizontal 16:9 film frame, same place and finish as Image 5, camera moved a little further around. The turret from Image 2 stands perfectly level on the top deck at right; the burgundy edge of the booklet from Image 3 sticks out from under its front support. The turret has turned its barrel toward the camera, slightly past it. The engineer from Image 1 stands at left, hands on hips, spiked bat from the RIGHT half of Image 4 on his backpack. A smug half-smile is freezing on his face: his eyes have just moved to where the barrel points, one eyebrow up. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v12)
+---
 
-<a id="f13"></a>
+<a id="s05"></a>
+## S05 · Прорыв · 3,0 с
 
-### S13 · Корочка под опорой
+**Камера.** 30 мм, из-за турели на двери, лёгкая тряска. Турель слева крупно, двери в центре. Композиция из [v0 s14.png].
 
-**20,5–22 с · 36 кадров**
+- 0,0 — тени за стеклом, удар.
+- 0,5 — створки слетают, стекло брызжет, орда лезет.
+- 0,8–3,0 — очередь: ходоки падают, бегун почти добежал и срезан у самого объектива.
 
-**Что происходит и что собрать.** Крупный на уровне полки, почти тот же угол, что в S11, 55 мм. В кадре целиком поддон и все три ножки, сверху видна часть оранжевой головки; внизу металлическая кромка верхней полки. Под сколотой деревянной опорой справа читается маленькая тёмная щель. Перчатка заходит сбоку и подводит раскрытую к камере обложку диплома горизонтально к щели.
-
-**Движение и склейка.** Перчатка продвигает закрытый диплом на плоскости полки под сколотую опору. Дальний край поддона не отрывается. Корочка входит, остаётся торчать бордовый край. Ствол выравнивается в той же композиции. За кадром: «Пригодился».
-
-**Референсы кадра F13**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-- Image 3 — **[R08 · диплом](trailer-img.md#r08)**
-- Image 4 — **[R06B · генератор и оборона](trailer-img.md#r06b)**
-
-**Связь с соседним кадром.** При необходимости приложить утверждённый F11 пятым изображением. Добавить: `Use Image 5 only to match the top shelf, pallet orientation and chipped pad. Move the camera closer along the same side; preserve the tripod and the entire base.`
-
-**GPT Image 2.5**
+### S05 · F · кадр 0
+**Вход:** 1 [nailgun.png] · 2 [diplom.png] · 3 [concept-art-walker.png] · 4 [hall-doors.png], пока нет — [v0 S4.png] · композиция: 5 [v0 s14.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 55 mm shelf-level close-up from the FRONT-RIGHT side of the same top steel shelf in Image 4. Keep the complete pale wooden pallet, all THREE splayed tripod legs and the lower part of the mounted orange head from the upper-right view of Image 2 in frame. Isolate a dark narrow gap specifically BETWEEN the chipped right WOODEN PALLET PAD and the grey TOP SHELF SURFACE. The brown glove of Image 1 slides the closed thin burgundy diploma from Image 3 flat along that grey surface toward the gap. The booklet has not yet entered; the glove touches the booklet only. The orange head remains joined to its tripod. No floating housing or gap between the head and tripod. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading. 30 mm shot over the turret toward the store entrance, layout like Image 5. LEFT foreground, large: the orange turret from Image 1 seen from behind and slightly right, on its pallet on a steel shelf top, burgundy edge of the booklet from Image 2 under the pallet, barrel aimed at the doors. Down a clear tiled aisle ten metres away, centred: the closed glass double doors like Image 4, blazing with daylight. Pressed against the glass are dark crowded silhouettes with cap shapes and wide shoulders of the walker in Image 3, palms flat on the panes, first cracks spreading. Long shadows of the crowd reach along the floor toward us. The interior is dim and still. No people, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v13)
-
-<a id="act4"></a>
-
-## По одному
-
-<a id="f14"></a>
-
-### S14 · Башня берёт первого
-
-**22–24 с · 48 кадров**
-
-**Что происходит и что собрать.** 35 мм из-за башни на верхней полке, немного левее ствола. Слева видны оранжевая головка, тренога и поддон с выступающим бордовым краем под короткой опорой. Справа в конце чистой линии выстрела один ходок выходит из серой служебной двери.
-
-**Движение и склейка.** Два выстрела в одного ходока. Он теряет равновесие и падает за торец. Поворот камеры к слышимому удару ботинка в перпендикулярном ряду холодильников.
-
-**Референсы кадра F14**  
-- Image 1 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06B · генератор и оборона](trailer-img.md#r06b)**
-
-**GPT Image 2.5**
+### S05 · M · кадр 14 · двери
+**Вход:** 1 [nailgun.png] · 2 [concept-art-walker.png] · 3 [concept-art-runner.png] · 4 готовая `S05_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 35 mm shelf-height view past the complete orange single-barrel turret from Image 1, including black three-leg stand and pale pallet, installed on the top surface of the steel gondola in Image 3. A thin burgundy closed booklet edge visibly protrudes from UNDER the chipped front-right wood pallet pad; this is a small red shim, not a wooden shelf. At deep right a single green red-apron walker from Image 2 enters through the grey service door. Clear firing angle, no discharge yet. No added text, panels or HUD.
+One horizontal 16:9 film frame, exact camera, turret and aisle of Image 4, half a second later. Both glass doors have just been ripped off their hinges and tumble inward, a burst of large flat glass shards glitters in the backlight. Through the opening the horde pours in: three red-cap red-apron walkers from Image 2 stumbling shoulder to shoulder, more behind them, and the yellow-haired runner with bib 13 from Image 3 squeezing through. Dust and sun rays. The turret from Image 1 fires its first burst: a small crisp yellow muzzle flash and thin straight nail streaks toward the door. Bloodless. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v14)
-
-<a id="f15"></a>
-
-### S15 · Ходок у холодильников
-
-**24–26 с · 48 кадров**
-
-**Что происходит и что собрать.** Новый ряд, узнаваем по синим холодильникам. Средний три четверти, 32 мм на уровне пояса, камера у холодильников по диагонали к проходу. Слева инженер успел свернуть от башни. Справа один широкоплечий ходок в красной кепке загородил путь. Бита низко у бедра, у ходока замах открытой ладонью.
-
-**Движение и склейка.** Ходок тянется к лицу. Инженер отшагивает и бьёт битой снизу вверх по плечу. Видно, как ходок отлетает к низкому острову справа. Инженер остаётся слева и переводит взгляд на резкий звук из соседнего прохода.
-
-**Референсы кадра F15**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06C · ряд холодильников](trailer-img.md#r06c)**
-- Image 4 — **[R11 · бита до и после](trailer-img.md#r11)**
-
-**GPT Image 2.5**
+### S05 · L · кадр 71 · у объектива
+**Вход:** 1 [nailgun.png] · 2 [concept-art-runner.png] · 3 [concept-art-walker.png] · 4 готовая `S05_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Waist-height 32 mm three-quarter angle across the REFRIGERATED aisle from Image 3, two dark blue glass refrigerator doors clearly visible behind the engineer on the left. The orange-vest engineer from Image 1 holds the RIGHT spiked wooden bat from Image 4, black grip and iron collar with silver spikes, low at his right hip. Exactly one broad green red-cap walker in a red apron from Image 2 approaches from the right with an open raised palm, one stride between them. No yellow-haired runner, hardware display, turret or generator in this aisle. No added text, panels or HUD.
+One horizontal 16:9 film frame, same camera position and finish as Image 4. RIGHT foreground, very large: the runner from Image 2 is caught in mid-air by the last nails half a metre from the lens, body folding backward, arms flung out, mouth open in surprise, yellow shoes leaving the floor, bib 13 readable. LEFT foreground: the orange turret from Image 1, barrel turned to him, bright muzzle flash lighting his face. Behind them the broken entrance with bent frames, four walkers from Image 3 lying in a heap on the glass, and new silhouettes already stepping over them in the sun. Bloodless cartoon impact stars. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v15)
+---
 
-<a id="f16"></a>
+<a id="s06"></a>
+## S06 · Бита · 6,0 с
 
-### S16 · Бегун · прыжок и замах
+**Камера.** Один план, 32 мм, низко, обходит героя по дуге примерно на 120°. Продуктовый ряд, свет из пролома в крыше.
 
-**26–28 с · 48 кадров**
+- 0,0–1,6 — ходок ковыляет, получает с разворота, улетает в полку.
+- 1,8–3,8 — бегун несётся и прыгает. Замедление 0,25×: когти проходят над пригнувшимся героем. Удар вслед на полной скорости.
+- 4,0–5,2 — третий ходок: удар сверху, сплющило.
+- 5,2–6,0 — герой выпрямляется. Слышит гул.
 
-**Что происходит и что собрать.** Камера ниже, 35 мм сбоку, та же сторона оси. Вид вдоль холодильников к боковому входу, вместо широкого острова в фоне синие рамы дверей. В левой трети инженер поднимает биту за правое плечо. Справа один бегун №13 в оранжевой майке уже присел на жёлтых кроссовках и смотрит на героя.
-
-**Движение и склейка.** Бегун вылетает справа налево. На время около 0,7 с замедляем его пролёт: когти проходят над очками, герой пригибается и ставит правую стопу. Склейка на движении биты вперёд непосредственно перед контактом. Бегун не проходит за спину.
-
-**Референсы кадра F16**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R03 · бегун №13](trailer-img.md#r03)**
-- Image 3 — **[R06C · ряд холодильников](trailer-img.md#r06c)**
-- Image 4 — **[R11 · бита до и после](trailer-img.md#r11)**
-
-**GPT Image 2.5**
+### S06 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [concept-art-walker.png] · 3 [bat.png], правая половина · 4 [hall-grocery.png] · композиция: 5 [v0 s15.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Low 35 mm side-on view along the blue refrigerator doors from Image 3. Engineer from Image 1 at left lifts the RIGHT pale wood bat with steel collar and nail spikes from Image 4 behind his right shoulder. At screen right the SAME slim lime runner from Image 2 with yellow hair, yellow shoes and orange bib 13 crouches at a perpendicular aisle mouth, looking straight at him, two steps away. Clear jump path. Exactly one opponent, no red apron or walker cap. No added text, panels or HUD.
+One horizontal 16:9 film frame, painterly stylized 3D game art with clean dark ink outlines, faceted shading. Low 32 mm shot in a grocery aisle of Image 4, layout like Image 5 but with a different enemy. LEFT: the engineer from Image 1, full body, knees bent in a fighting stance, both gloves on the black grip of the single spiked bat from the RIGHT half of Image 3, drawn back behind his right hip, jaw set. RIGHT, two steps away: one broad green walker in red cap and red apron from Image 2, lumbering at him with both heavy arms reaching, one bare foot dragging. Tall stocked shelves on both sides converge into the depth; far at the end of the aisle a tiny yellow-haired figure turns the corner. Daylight shaft from a broken skylight. No turret here, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v16)
-
-<a id="f17"></a>
-
-### S17 · Бегун · контакт
-
-**28–29,5 с · 36 кадров**
-
-**Что происходит и что собрать.** Ближе и чуть выше, 50 мм, с той же стороны оси. Инженер по-прежнему слева, №13 справа в воздухе. В стартовом кадре видно точное касание: обойма биты упёрлась в ближнее плечо бегуна, рукоять всё ещё в перчатках. Двери холодильников с той же стороны. Это продолжение того же удара; нового зомби нет.
-
-**Движение и склейка.** Открываемся в точке контакта с короткой рваной дугой. Бегун отлетает обратно вправо и падает у стеллажа. Инженер опускает биту, поднимает глаза. Из соседнего прохода слышны многие шаги, ведём туда следующий кадр.
-
-**Референсы кадра F17**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R03 · бегун №13](trailer-img.md#r03)**
-- Image 3 — **[R06C · ряд холодильников](trailer-img.md#r06c)**
-- Image 4 — **[R11 · бита до и после](trailer-img.md#r11)**
-
-**Связь с соседним кадром.** При расхождении поз приложить утверждённый F16 пятым. Добавить: `Use Image 5 to preserve both fighters and camera side only. Advance to the visible bat-to-shoulder impact, no additional enemy.`
-
-**GPT Image 2.5**
+### S06 · M · кадр 65 · над головой
+**Вход:** 1 [concept-art-hero.png] · 2 [concept-art-runner.png] · 3 [bat.png], правая половина · 4 готовая `S06_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. At the EXACT impact, same axis as the runner’s right-to-left leap, waist-up 50 mm angle. Engineer from Image 1 stays at left looking right, both brown gloves physically gripping the black handle of the RIGHT pale bat with metal collar and silver nail spikes from Image 4. The collared end makes visible contact with the near shoulder of the slim airborne runner from Image 2 at screen RIGHT; preserve yellow hair, red headband and orange bib 13. Add one tight angular ochre hit mark between the two silhouettes without covering the bat. Same blue coolers from Image 3. No other enemy, no person behind the engineer, no second wind-up. No added text, panels or HUD.
+One horizontal 16:9 film frame, same aisle, light and finish as Image 4, extreme slow-motion moment, low camera moved further around to the engineer's side. The slim runner with yellow hair and bib 13 from Image 2 flies HORIZONTALLY through the air across the upper half of the picture, right to left, body fully stretched, clawed hands sweeping just over the engineer's goggles. Below him the engineer from Image 1 is ducked deep, one knee nearly on the tiles, head low, wide eyes looking up at the passing shoes, the spiked bat from the RIGHT half of Image 3 pulled far back, ready to follow. A clear strip of light separates the two bodies. Floating dust, tins and paper scraps hang in the air. In the background the first walker lies in a collapsed shelf. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v17)
-
-<a id="act5"></a>
-
-## Тележка против орды
-
-<a id="f18"></a>
-
-### S18 · Выходят всей ордой
-
-**29,5–31,5 с · 48 кадров**
-
-**Что происходит и что собрать.** Камера за правым плечом инженера у начала длинного прохода, 26 мм. Слева внизу край оранжевого жилета и бита с гвоздями у бедра. Справа из бокового входа уже вышли три ходока в полный рост; видны ноги, фартуки и лица. За ними ещё две группы. В глубине — поперечная полка с жёлтой полосой. Слева от героя угол, за которым ниша.
-
-**Движение и склейка.** Лёгкий отъезд: первая тройка идёт на героя, ещё несколько ходоков из-за неё перекрывают полосу. Он отступает к нише, убирает биту за спину и смотрит влево на угол. Режем на его шаге.
-
-**Референсы кадра F18**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 4 — **[R11 · бита до и после](trailer-img.md#r11)**
-
-**GPT Image 2.5**
+### S06 · M2 · кадр 106 · сверху вниз
+**Вход:** 1 [concept-art-hero.png] · 2 [concept-art-walker.png], кепка набок · 3 [bat.png], правая половина · 4 готовая `S06_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 26 mm behind the orange-vest engineer from Image 1 at the near left of the LONG grocery lane in Image 3. The RIGHT spiked bat from Image 4 is low by his side. Three green red-apron walkers from Image 2 have already rounded the right-side endcap and are visible HEAD TO TOE, facing the engineer, knees and arms in clear open floor. More walkers advance behind them in staggered depth. Show the olive-faced corner and cart alcove immediately to the engineer’s left, and the yellow-edged transverse rack at the far end. Do not hide the enemies as floating heads behind shelving. No added text, panels or HUD.
+One horizontal 16:9 film frame, same aisle and finish as Image 4, low camera looking up at the engineer. The engineer from Image 1 is on his toes, both arms bringing the spiked bat from the RIGHT half of Image 3 straight DOWN like a hammer; a thick pale curved swing trail follows it. It lands on the head of the walker with the skewed cap from Image 2, whose knees buckle and whose body squashes comically under a sharp yellow star-shaped impact. Far behind, the yellow-haired runner lies crumpled against a shelf. Bloodless. One bat, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v18)
-
-<a id="f19"></a>
-
-### S19 · Готовая тележка из ниши
-
-**31,5–33 с · 36 кадров**
-
-**Что происходит и что собрать.** Средний низкий ракурс у угла, 35 мм. Инженер встал слева рядом с нишей, тянет красную ручку. Передний отвал и часть корзины видны из-за оливкового торца. Тележка уже с обоими красными ускорителями; один ближе камеры, второй просматривается сквозь раму. Бита закреплена за спиной, кисти свободны.
-
-**Движение и склейка.** Герой за ручку выкатывает готовую тележку с малой скоростью из-за угла, доворачивает нос вправо по оси длинного ряда, ставит её на старт. Сопла тёмные. Режем, когда он перехватывает ручку обеими руками и поднимает левый ботинок к подножке.
-
-**Референсы кадра F19**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 3 — **[R17 · тележка до и после](trailer-img.md#r17)**
-
-**GPT Image 2.5**
+### S06 · L · кадр 143 · гул
+**Вход:** 1 [concept-art-hero.png] · 2 [bat.png], правая половина · 3 [concept-art-walker.png] · 4 готовая `S06_F.png`
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Low 35 mm three-quarter at the olive endcap of Image 2. The engineer from Image 1 is pulling a red handle into view. Use one RIGHT rocket trolley from Image 3: silver wire basket, red handle, low rear steel footbar, TWO red pods with yellow bands and toothed red front scoop. The trolley emerges already equipped from the left recess; foreground corner partly occludes the basket but not the near pod. Bat stowed on pack, no loose booster, no workshop assembly and no active flame. No added text, panels or HUD.
+One horizontal 16:9 film frame, same aisle, light and finish as Image 4. The engineer from Image 1 stands upright in the centre, three-quarter view, knees-up framing, breathing out, hair messy, the spiked bat from the RIGHT half of Image 2 hanging low in his right glove. The walker from Image 3 lies face down flat at his feet. The engineer's face has just turned toward the LEFT edge of the picture, eyes narrowing in worry: he hears something big. On the shelves behind him tins tremble with small double outlines, dust trickles from the ceiling. No other standing enemies, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v19)
+---
 
-<a id="f20"></a>
+<a id="s07"></a>
+## S07 · Толпа и тележка · 2,5 с
 
-### S20 · Один пуск · таран
+**Камера.** 28 мм, из-за спины героя на орду, затем опускается к тележке. Композиция из [v1 s18.png]: холодильники слева, оранжевый стеллаж справа.
 
-**33–35,5 с · 60 кадров**
+- 0,0–1,0 — вся орда заполняет ряд.
+- 1,0–2,0 — баллоны ложатся по бокам тележки, лента, БАМ.
+- 2,2 — вентиль, шипение, искра.
 
-**Что происходит и что собрать.** Низкие задние три четверти, как в понравившемся S21 v0. Слева крупно инженер, руки на красной ручке, один ботинок уже на задней поперечине, второй рядом с полом. Тележка стоит носом в глубину вправо. Ходоки впереди над отвалом, лицами к герою. Далеко видна полка с жёлтой полосой. Сопла пока тёмные.
-
-**Движение и склейка.** Герой запрыгивает вторым ботинком на раму. Сопла вспыхивают один раз, начинается единственный разгон. Камера едет за тележкой. На ходу отвал врезается в переднюю пару почти подряд; их тела наклоняются на нос и движутся с рамой. Не продолжать увеличивать скорость в следующем плане.
-
-**Референсы кадра F20**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 4 — **[R17 · тележка до и после](trailer-img.md#r17)**
-
-**GPT Image 2.5**
+### S07 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [concept-art-walker.png] · 3 [concept-art-boss.png] · 4 [concept-art-heavy.png] · 5 [concept-art-electrician.png] · 6 [concept-art-runner.png] · 7 [v1 s18.png], место и композиция · 8 [gas-cart.png], обычная тележка и баллоны
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. 16:9 low 28 mm rear-left three-quarter, boots and aisle in frame. The orange-vest engineer from Image 1 grips the red handle of the RIGHT rocket trolley in Image 4, one boot already on the rear steel crossbar, the other just above the floor. Use the wire basket, twin red pods with yellow bands and low toothed red scoop. Both pods are unlit, trolley stationary at the start. At least two whole red-cap walkers from Image 2 FACE the trolley a few metres ahead. Show the direct lane and yellow-edged rack from Image 3. No running away facing forward; this is a single head-on run. No added text, panels or HUD.
+One horizontal 16:9 film frame. Use the store, wide 28 mm camera behind the hero, painted finish and light of Image 7. The engineer from Image 1 stands in the LEFT foreground with his back to us, spiked wooden bat low in his right hand, shoulders dropping. The far end of the long aisle is packed wall to wall with an advancing horde, about fifteen figures head to toe with clear faces: front row of red-apron walkers from Image 2 and two yellow-haired runners from Image 6; behind them the huge purple brute with a tyre on his shoulder from Image 4 and the white-haired electrician with a transformer pack from Image 5, small cyan sparks around him; towering a head above everyone in the centre, the undead director with a gold crown and giant red fist from Image 3. At the left edge beside the engineer, within reach: the plain shopping cart and a rack of red gas cylinders from Image 8. Glass refrigerators along the left wall, orange shelving at right. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v20)
-
-<a id="f21"></a>
-
-### S21 · Зомби уже на тележке
-
-**35,5–37 с · 36 кадров**
-
-**Что происходит и что собрать.** Низкие задние три четверти с боковым смещением, широкий объектив 24 мм. Слева видно две подошвы на подножке и руки на ручке. Перед корзиной справа два ходока уже прижаты к отвалу: прямая кепка ближе, косая дальше. Их торсы опираются на передние края; ноги подволакиваются позади тележечного носа, не бегут. Впереди жёлтая кромка поперечной полки, перед ней виден боковой выход влево.
-
-**Движение и склейка.** Продолжаем с той же скоростью, одной непрерывной полосой выхлопа. Два ходока остаются на отвале, движение корпуса совпадает с тележкой. Полка быстро растёт. Инженер смотрит в левый выход, сгибает колени и переносит вес. Режем до того, как отпустит руки.
-
-**Референсы кадра F21**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 4 — **[R17 · тележка до и после](trailer-img.md#r17)**
-
-**Связь с соседним кадром.** Из `v0 s21.png` сохраняем задние три четверти и обе подошвы на металле. Меняем состояние зомби: оба уже сцеплены с отвалом.
-
-**GPT Image 2.5**
+### S07 · M · кадр 36 · сборка
+**Вход:** 1 [concept-art-hero.png] · 2 [gas-cart.png] · 3 готовая `S07_F.png` · 4 [bat.png], правая половина
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Low 24 mm rear-left three-quarter like a tracking view from behind the already moving trolley, offset enough to see the scoop at right. Engineer from Image 1 STANDS with two boots on the rear footbar and two gloves on the red push handle of the RIGHT wire rocket trolley from Image 4. Twin red and yellow pods already firing. BOTH red-apron walkers from Image 2 are already caught against the OUTSIDE FRONT of the basket and toothed red scoop, one each side; leaning torsos, trailing feet, no gap between their bodies and front rails. None running in front, none lagging. Use the left escape gap and the upright yellow-edged rack ahead from Image 3. Capture cruising, not launch. No added text, panels or HUD.
+One horizontal 16:9 film frame, same aisle, light and finish as Image 3; the camera has dropped to knee height beside the cart. The engineer from Image 1 crouches behind a shopping cart, working at frantic speed: one red gas cylinder from Image 2 is already strapped low along the near side of the frame, valve pointing backward, he is winding wide yellow tape around the second one, the roll stretched between his gloves, tape end in his teeth. A toothed wooden ram with nails is fixed to the front of the cart. The spiked bat from the RIGHT half of Image 4 is strapped to his backpack. His eyes look up over the basket at the horde, with the grin of a man with a terrible idea. Out of focus in the background the horde keeps coming. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v21)
-
-<a id="f22"></a>
-
-### S22 · Прыжок с подножки
-
-**37–38,25 с · 30 кадров**
-
-**Что происходит и что собрать.** Боковой общий 32 мм перед точкой удара. Слева виден пустой боковой проход, в центре тележка катится вправо, перед отвалом всё ещё два ходока. Герой в момент начала прыжка: пальцы только что разжались, один ботинок уже оторвался от задней рамки, второй заканчивает толчок. Полка впереди целая, от носа до неё меньше метра.
-
-**Движение и склейка.** Инженер спрыгивает в ближний левый проём, касается плитки и уходит за торец. Тележка продолжает прямо, ходоков не бросает. Заканчиваем за миг до касания жёлтой полки.
-
-**Референсы кадра F22**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 4 — **[R17 · тележка до и после](trailer-img.md#r17)**
-
-**GPT Image 2.5**
+### S07 · L · кадр 59 · искра
+**Вход:** 1 [concept-art-hero.png] · 2 [gas-cart.png] · 3 [bat.png], правая половина · 4 готовая `S07_F.png` · композиция: 5 [v1 s20.png]
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Wide side 32 mm at the end of the long lane in Image 3. Show the yellow-edged upright first rack on the right, a narrow visible gap before impact. The RIGHT propelled wire trolley from Image 4 still rolls right, with twin banded red pods and BOTH green apron walkers of Image 2 caught on its toothed front scoop, torsos touching the frame. The engineer from Image 1 has just opened both gloves and pushes off the rear footbar into the CLEAR left aisle, away from the rack. No collision, flame ball or shelves already falling. No added text, panels or HUD.
+One horizontal 16:9 film frame, same aisle and finish as Image 4, low rear-left three-quarter view like Image 5. The finished gas cart from the RIGHT half of Image 2 points down the aisle at the horde: two red cylinders with yellow tape strapped low on both sides, valves toward us, toothed ram in front. The engineer from Image 1, spiked bat from the RIGHT half of Image 3 on his backpack, holds the red handle with one glove and slaps the near valve with the other; a white jet of gas hisses out and the first small orange spark catches it. One boot is already on the rear footboard. Manic grin, goggles still on his forehead. The horde fills the end of the aisle, closer now. No big flames yet, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v22)
+---
 
-<a id="f22a"></a>
+<a id="s08"></a>
+## S08 · Таран · 5,0 с
 
-### S22A · Взрыв и домино
+**Камера.** Один план, 24–28 мм, низко, **сзади слева от тележки**, как в [v1 s21.png]. После прыжка тормозит вместе с героем и видит взрыв целиком в глубине.
 
-Заметка, 2 кадра? лол, нам надо будет это кароче снимать не такими короткими кадрами а больше, значит 1 длинное видео со всеми анимациями + референсы надо придумать.
+- 0,0 — запрыгнул, огонь сзади.
+- 0,6–2,4 — зомби виснут на передке, остальных разбрасывает.
+- 2,5 — прыжок вбок, замедление 0,35×.
+- 3,3 — удар в стеллаж, взрыв.
+- 3,6–5,0 — домино из полок, герой поднимается на фоне огня.
 
-**38,25–40,75 с · 60 кадров**
-
-**Что происходит и что собрать.** Шире и выше, 24 мм, сначала читается вся цепочка: слева герой уже укрыт за торцом и только краем виден оранжевый жилет, по центру тележка врезалась в основание секции с жёлтой полосой. Между отвалом и нижней перекладиной уже открыт небольшой яркий огненный шар. Первая полка только начала крениться вправо; вторая и третья ещё вертикальны. Двое захваченных ходоков по сторонам от носа; остальные глубже за первой секцией.
-
-**Движение и склейка.** Огненный шар расширяется локально у точки остановки, разлетаются картон и мелкий реквизит. Первая секция ударяет вторую, та — третью. Держим камеру достаточно долго, чтобы различить все три падения и отделённого от взрыва инженера. Склейка с диагонали третьей полки на игровой ракурс.
-
-**Референсы кадра F22A**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 3 — **[R06D · прямой проход и ниша тележки](trailer-img.md#r06d)**
-- Image 4 — **[R17 · тележка до и после](trailer-img.md#r17)**
-
-**Связь с соседним кадром.** Первый кадр начинается после касания. Даже без видео зритель видит взрыв. В 3D-заготовке на f00 нужен явный силуэт и цветовой блок вспышки.
-
-**GPT Image 2.5**
+### S08 · F · кадр 0
+**Вход:** 1 [concept-art-hero.png] · 2 [gas-cart.png], правая половина · 3 [bat.png], правая половина · 4 [concept-art-walker.png] · 5 [concept-art-heavy.png] · 6 [v1 s20.png], место и композиция
 
 ```text
-One horizontal 16:9 opening frame, matte stylized low-poly game rendering. Wide 24 mm elevated side angle at the crash site of Image 3. Show all three transverse racks, aligned to fall right. At centre the RIGHT wire rocket trolley from Image 4, identifiable by red twin pods and toothed scoop, is ALREADY in collision with the yellow-edged first rack. A clearly visible compact bright orange fireball with warm core is ALREADY growing at the point of contact, below shelf height. First rack beginning to lean right, second and third still upright. Two red-apron walkers from Image 2 separate from the scoop as silhouettes; others deeper behind the racks. At far left the orange shoulder of the engineer from Image 1 is low behind the safe endcap. No gore, no camera engulfed by smoke. No added text, panels or HUD.
+One horizontal 16:9 film frame. Use the store, low 28 mm rear-left camera and painted finish of Image 6. The engineer from Image 1 has just jumped with both boots onto the rear footboard of the gas cart from Image 2 and crouches behind the red handle, spiked bat from Image 3 on his backpack. The two taped red gas cylinders ignite at this instant: short bright orange jets shoot backward toward the camera, light spills on the tiles. The cart points into the depth at the horde ten metres ahead: a row of red-apron walkers from Image 4 facing us with raised arms, the purple brute from Image 5 among them. A tall yellow-framed shelf stands across the very end of the aisle. Refrigerators at left, orange shelving at right. No added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v22a)
-
-<a id="act6"></a>
-
-## Геймплей и финал
-
-<a id="f23"></a>
-
-### S23 · Игра за инженера
-
-**40,75–43,75 с · 72 кадров**
-
-**Что происходит и что собрать.** Начало реального геймплея. Штатная камера сверху, виден HUD героя. Инженер рядом с генератором, на полке предпросмотр башни. Титр «Играй за инженера».
-
-**Движение и склейка.** Игрок подтверждает постройку и уходит от башни в проход. Виден результат действия и расход запчастей. Не закрывать титром ресурсы и стройку.
-
-**Референсы кадра F23**  
-- Image 1 — **[R01 · инженер](trailer-img.md#r01)**
-- Image 2 — **[R06 · общий зал](trailer-img.md#r06)**
-- Image 3 — **[R10 · генератор](trailer-img.md#r10)**
-- Image 4 — **[R15 · башня «Гвоздемёт»](trailer-img.md#r15)**
-
-**GPT Image 2.5 · эскиз, для монтажа использовать запись игры**
+### S08 · M · кадр 36 · пассажиры
+**Вход:** 1 [v1 s21.png], главный образец · 2 [concept-art-hero.png] · 3 [concept-art-walker.png] · 4 [gas-cart.png], правая половина · 5 [concept-art-runner.png] · 6 [concept-art-heavy.png]
 
 ```text
-Single horizontal 16:9 storyboard frame. Create a provisional high-angle game framing sketch. Put image 1 beside image 3 in the compact maze of image 2. Leave the near shelf empty, reserving the footprint of image 4. Keep margins free for the real HUD. No added text, interface, arrows or montage panels.
+One horizontal 16:9 film frame. Keep the composition, low rear-left camera, store, motion blur and painted finish of Image 1. The engineer matches Image 2, the two walkers draped over the front of the basket match Image 3, both with round surprised eyes. Replace the red rocket pods with the two red GAS CYLINDERS from Image 4, strapped low on both sides with yellow tape, valves toward the camera, long roaring orange jets. Add more chaos in the background: the runner with bib 13 from Image 5 flies sideways into the refrigerator doors at left, the purple brute from Image 6 spins away into the orange shelving at right. The yellow-framed shelf across the aisle is straight ahead and growing. Bloodless, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v23)
-
-<a id="f24"></a>
-
-### S24 · Игра за орду
-
-**43,75–46,75 с · 72 кадров**
-
-**Что происходит и что собрать.** Другой матч. Штатный общий вид командира. Выбрана карта ходока, виден доступный вход. Титр «Играй за орду».
-
-**Движение и склейка.** Поставить орду у входа во время подготовки. Показать, как меняется очередь двери. Склейка по той же двери к начавшейся волне.
-
-**Референсы кадра F24**  
-- Image 1 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 2 — **[R06 · общий зал](trailer-img.md#r06)**
-
-**GPT Image 2.5 · эскиз, для монтажа использовать запись игры**
+### S08 · M2 · кадр 82 · взрыв
+**Вход:** 1 [concept-art-hero.png] · 2 [gas-cart.png], правая половина · 3 [concept-art-walker.png] · 4 готовая `S08_F.png` · 5 [bat.png], правая половина
 
 ```text
-Single horizontal 16:9 storyboard frame. Sketch a high commander view of image 2 with a distinct open entrance at right. Use image 1 as the walker type for scale only; leave the entrance clear for deployment. Reserve the sides for actual game controls. No added text, interface, arrows or montage panels.
+One horizontal 16:9 film frame, same aisle and finish as Image 4, camera low and slowing down. In the depth at centre the gas cart from Image 2 has just hit the base of the yellow-framed shelf: a huge stylized orange and yellow fireball with a white-hot core and crisp dark smoke edges bursts up to the ceiling, boxes, cart wheels and planks fly toward us, two silhouettes of walkers from Image 3 tumble through the air. The struck shelf tips AWAY from camera onto the next one. LEFT foreground, large: the engineer from Image 1, spiked bat from the RIGHT half of Image 5 on his backpack, rolls across the tiles on one shoulder, knees tucked, rim-lit in orange by the blast. Bloodless, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v24)
-
-<a id="f25"></a>
-
-### S25 · Вселение
-
-**46,75–49,25 с · 60 кадров**
-
-**Что происходит и что собрать.** Та же дверь, волна уже идёт. Ходок вышел в проход. В кадре ещё виден интерфейс командира. Титр «Вселись в зомби».
-
-**Движение и склейка.** Двойной клик по ходоку. Видно смену HUD и переход к слежению сверху. Игрок сворачивает этим зомби вбок от толпы.
-
-**Референсы кадра F25**  
-- Image 1 — **[R02 · ходок](trailer-img.md#r02)**
-- Image 2 — **[R06 · общий зал](trailer-img.md#r06)**
-
-**GPT Image 2.5 · эскиз, для монтажа использовать запись игры**
+### S08 · L · кадр 119 · герой
+**Вход:** 1 [concept-art-hero.png] · 2 [bat.png], правая половина · 3 готовая `S08_F.png` · 4 [concept-art-boss.png]
 
 ```text
-Single horizontal 16:9 storyboard frame. Sketch the same entrance of image 2 in a wide overhead view. A small column of walkers from image 1 is moving out. Isolate one walker near centre with room to turn left. Keep the original overhead orientation. No added text, interface, arrows or montage panels.
+One horizontal 16:9 film frame, same aisle and finish as Image 3, low heroic 28 mm angle. The engineer from Image 1 rises in the LEFT-centre foreground, one hand on his knee, almost upright, turned three-quarters to camera, soot on his cheek, smoking hair, pulling his goggles straight with one glove, tired crooked smile. The spiked bat from the RIGHT half of Image 2 is on his backpack. Behind him three tall shelves lie toppled one onto another like dominoes, burning in soft stylized flames; from under the last one sticks out the giant red spiked fist of the director from Image 4, his gold crown rolling on the tiles. Lone cart wheel in the foreground. Orange backlight, thick dark smoke spreading along the ceiling toward us. No standing enemies, no added text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v25)
+---
 
-<a id="f26"></a>
+<a id="s09"></a>
+## S09 · Логотип · 2,0 с
 
-### S26 · DEATHSTOCK
+**Камера.** Статика, лёгкий наезд. Дым закрывает кадр, буквы вбиваются, искра бежит по кромке. Все буквы на месте к 0,8 с, дальше держим.
 
-**49,25–52,25 с · 72 кадров**
-
-**Что происходит и что собрать.** Финал на тёмном фоне. Слева оранжевая полоса жилета, справа красный край кепки. Центральное поле свободно для названия.
-
-**Движение и склейка.** За первые 6 кадров появляется DEATHSTOCK. На 12-м — «Выбери сторону». Обе строки держим до конца. Текст добавляем в редакторе.
-
-**Референсы кадра F26**  
-Без входных изображений.
-
-**GPT Image 2.5**
+### S09 · F · кадр 0
+**Вход:** 1 готовая `S08_L.png`
 
 ```text
-Single horizontal 16:9 storyboard frame. Create a flat charcoal screen-print background. Crop an orange reflective workwear stripe into the far left edge and a red paper-cap brim into the far right edge. Leave the middle two thirds completely clean for the title. No lettering. No added text, interface, arrows or montage panels.
+One horizontal 16:9 film frame in the painted finish of Image 1. Thick dark stylized smoke with crisp edges fills the entire picture, warm orange fire glow from behind and below, drifting sparks. A darker calm area in the centre. No characters, no objects, no text.
 ```
 
-[Видео этого плана →](trailer-vid.md#v26)
+### S09 · M · кадр 16 · удар
+**Вход:** 1 готовая `S09_F.png` · 2 кадр логотипа из Unity
+
+```text
+One horizontal 16:9 film frame, same smoke and glow as Image 1. The large chunky 3D block letters of Image 2 slam into the centre: cream faces, burnt orange sides, dark outline. The word is exactly DEADSTOCK; the last letter K is still tilted a few degrees and settling. Shockwave pushes the smoke away around the word, sparks fly from the edges. No other text.
+```
+
+### S09 · L · кадр 47 · DEADSTOCK
+**Вход:** 1 готовая `S09_M.png` · 2 кадр логотипа из Unity · 3 [bat.png], правая половина
+
+```text
+One horizontal 16:9 title frame, same look as Image 1. The word DEADSTOCK, spelled exactly like Image 2, stands level and centred across two thirds of the width in chunky cream block letters with burnt orange sides, thin glowing edge. The spiked bat from the RIGHT half of Image 3 leans against the final K. Smoke has parted into a clean dark background with a few embers. No other text.
+```
+
+Если буквы поплыли, берём логотип прямо из Unity, а дым из картинки.
+
+---
+
+<a id="s10"></a>
+## S10 · Живая игра · 16,9 с
+
+Картинки не нужны. Запись настоящих матчей с интерфейсом, без стилизации: герой в бою 3,3 с → турели держат генератор 4,3 с → орда глазами командира 3,4 с → вселение в Громилу 6 с, в конце титр «Выбери сторону».
+
+---
+
+## Что взяли из старых кадров
+
+| Старый кадр | Что с ним |
+|---|---|
+| `v0 S1`, `S2`, `S3` | Прохожие, фасад и эмоция хороши. Собраны в один план S01, нападение теперь в кадре |
+| `v0 S4` | Баррикады больше нет. Вид на двери изнутри годится для S05 |
+| `v0 s5`–`s7` | Вид из глаз заменён проходом S02. Оформление полки сохраняем |
+| `v0 s9`, `s10` | Стол, чертёж и позы рук — для S03 |
+| `v0 s11 (2)`, `s12`, `s13` | Полка, карман и опора — S04 одним планом |
+| `v0 s14` | Композиция S05, вместо одного ходока вся орда |
+| `v0 s15`, `s16`, `s17`, `s17_` | S06 одним планом. Бегун летит, а не стоит на колене |
+| `v0 s18`–`s20` | Пустые руки и ракета из ниоткуда. Заменены на S07 |
+| `v1 s18`, `s20` | Композиция S07 и старта S08 |
+| **`v1 s21`** | Главный кадр S08 · M, меняем ракеты на баллоны |
+| `v1 s22` | Прыжок внутри S08, поза для Unity |
+
+[concept-art-hero.png]: ../refs/concept-art-hero.png
+[concept-art-walker.png]: ../refs/concept-art-walker.png
+[concept-art-runner.png]: ../refs/concept-art-runner.png
+[concept-art-heavy.png]: ../refs/concept-art-heavy.png
+[concept-art-electrician.png]: ../refs/concept-art-electrician.png
+[concept-art-boss.png]: ../refs/concept-art-boss.png
+[shop.png]: ../refs/shop.png
+[nail.png]: ../refs/nail.png
+[nailgun.png]: ../refs/nailgun.png
+[bat.png]: ../refs/bat.png
+[hammer.png]: ../refs/hammer.png
+[diplom.png]: ../refs/diplom.png
+[civilians.png]: trailer-references.md#r09
+[gas-cart.png]: trailer-references.md#r18
+[hall-rack.png]: trailer-references.md#r06a
+[hall-grocery.png]: trailer-references.md#r06c
+[hall-doors.png]: trailer-references.md#r06e
+[bench.png]: trailer-references.md#r07
+[v0 S1.png]: <../shots/v0/v0 S1.png>
+[v0 S3.png]: <../shots/v0/v0 S3.png>
+[v0 S4.png]: <../shots/v0/v0 S4.png>
+[v0 s5.png]: <../shots/v0/v0 s5.png>
+[v0 s9.png]: <../shots/v0/v0 s9.png>
+[v0 s11 (2).png]: <../shots/v0/v0 s11 (2).png>
+[v0 s14.png]: <../shots/v0/v0 s14.png>
+[v0 s15.png]: <../shots/v0/v0 s15.png>
+[v1 s18.png]: <../shots/v0/v1 s18.png>
+[v1 s20.png]: <../shots/v0/v1 s20.png>
+[v1 s21.png]: <../shots/v0/v1 s21.png>
