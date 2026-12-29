@@ -14,7 +14,7 @@ namespace TD.Presentation
         readonly Transform root, body, rock;
         readonly Puppet puppet;
         readonly List<GameObject> armour;
-        readonly float height, scale, far;
+        readonly float height, scale, far, thick;
         public readonly ZombieState z;
         float strikeAt = -10, actAt = -10, corpse, bornAt = -1;
         bool wound;
@@ -69,6 +69,7 @@ namespace TD.Presentation
             body.localScale = Vector3.one * scale;
             height = scale * (z.Type == ZombieType.Boss ? 2.35f : z.Type == ZombieType.Tank ? 1.75f : z.Type == ZombieType.Runner ? 1.3f : 1.45f);
             far = z.def.radius;
+            thick = scale * (z.Type == ZombieType.Boss ? 0.4f : z.Type == ZombieType.Special ? 0.38f : z.Type == ZombieType.Tank ? 0.33f : z.Type == ZombieType.Runner ? 0.34f : 0.31f);
         }
 
         public void Act(SkillKind kind, float time)
@@ -101,7 +102,7 @@ namespace TD.Presentation
             body.localRotation = Quaternion.Slerp(body.localRotation, BlockFactory.Look(z.facing), 1 - Mathf.Exp(-14 * dt));
             puppet.Apply(dt);
             if (rock != null) Rock();
-            if (armour != null && z.gearLost && armour.Count > 0) { foreach (GameObject g in armour) Object.Destroy(g); armour.Clear(); puppet.Refresh(); }
+            if (armour != null && z.gearLost && armour.Count > 0) { foreach (GameObject g in armour) Object.Destroy(g); armour.Clear(); puppet.sole = puppet.pack = 0; puppet.Refresh(); }
             Paint(time);
             Marks(time, selected);
         }
@@ -116,7 +117,7 @@ namespace TD.Presentation
                 float dizzy = time * 6 + z.id;
                 puppet.rate = 12;
                 puppet.Turn(Puppet.Spine, 16 + Mathf.Sin(dizzy) * 8, 0, Mathf.Cos(dizzy) * 12);
-                puppet.Set(Puppet.Head, 30, 0, Mathf.Sin(dizzy) * 20);
+                puppet.Set(Puppet.Head, 8, 0, Mathf.Sin(dizzy) * 20);
                 puppet.Arms(8, 0, 8, -6);
                 puppet.Crouch(16);
                 return;
@@ -199,11 +200,20 @@ namespace TD.Presentation
                 // Drags itself with one hand after another.
                 puppet.rate = 20;
                 float pull = Mathf.Sin(time * 6 + z.id);
-                puppet.Crouch(74, 14);
-                puppet.Set(Puppet.Spine, 74, 0, pull * 10);
-                puppet.Set(Puppet.Head, -52);
-                puppet.Set(Puppet.ArmL, -120 + pull * 36);
-                puppet.Set(Puppet.ArmR, -120 - pull * 36);
+                puppet.floating = true;
+                puppet.lift = -0.38f;
+                puppet.Set(Puppet.Hips, 0, pull * 8);
+                puppet.Leg(Puppet.LegL, 84 + pull * 4, 4, -12);
+                puppet.Leg(Puppet.LegR, 84 - pull * 4, 4, 12);
+                puppet.Set(Puppet.FootL, 50);
+                puppet.Set(Puppet.FootR, 50);
+                puppet.Set(Puppet.Spine, 72, 0, pull * 8);
+                puppet.Set(Puppet.Head, -56);
+                puppet.Set(Puppet.ArmL, -150 + pull * 22, 0, -14);
+                puppet.Set(Puppet.ArmR, -150 - pull * 22, 0, 14);
+                puppet.Set(Puppet.ForeL, -12 + pull * 12);
+                puppet.Set(Puppet.ForeR, -12 - pull * 12);
+                if (z.mutation != null && z.mutation.id == "riot_walker" && !z.gearLost) Drag();
                 if (z.windupLeft <= 0) return;
             }
             float strike = (time - strikeAt) / StrikeSeconds, skill = (time - actAt) / ActSeconds;
@@ -217,6 +227,13 @@ namespace TD.Presentation
                 puppet.Turn(Puppet.Spine, z.Type == ZombieType.Tank ? -9 : -26, (z.id & 1) == 0 ? 12 : -12);
                 puppet.Turn(Puppet.Head, -20);
             }
+        }
+
+        // The long shield does not fit under a lying body, so it stands in front of the hands.
+        void Drag()
+        {
+            foreach (GameObject g in armour)
+                if (g.transform.parent == puppet.bones[Puppet.Spine]) { g.transform.localPosition = new Vector3(0, 0.95f, -0.2f); g.transform.localRotation = Quaternion.Euler(-80, 0, 0); }
         }
 
         void Raise(float k)
@@ -264,8 +281,8 @@ namespace TD.Presentation
                     break;
                 default:
                     puppet.Arms(Mathf.Lerp(-120, -48, hit), 16, 0, -6);
-                    puppet.Turn(Puppet.Spine, 26);
-                    puppet.Turn(Puppet.Head, 14);
+                    puppet.Turn(Puppet.Spine, 22);
+                    puppet.Turn(Puppet.Head, -6);
                     break;
             }
         }
@@ -408,13 +425,13 @@ namespace TD.Presentation
             puppet.Set(Puppet.Spine, 6);
             puppet.Set(Puppet.Head, -25, 30);
             puppet.Arms(-120, 0, 30, -20);
-            puppet.Leg(Puppet.LegL, -20, 40, -8);
-            puppet.Leg(Puppet.LegR, 8, 15, 10);
+            puppet.Leg(Puppet.LegL, -24, 34, -8);
+            puppet.Leg(Puppet.LegR, -6, 6, 10);
             Pos += fall * (dt * 2.4f * (1 - k));
             root.localPosition = BlockFactory.At(Pos, Mathf.Max(0, root.localPosition.y - dt * 5));
             // Backwards: the legs point to the hero.
-            body.localRotation = Quaternion.Slerp(body.localRotation, BlockFactory.Look(-fall) * Quaternion.Euler(-86, 0, 0), drop);
-            body.localPosition = new Vector3(0, 0.15f * drop, 0);
+            body.localRotation = Quaternion.Slerp(body.localRotation, BlockFactory.Look(-fall) * Quaternion.Euler(-86 + Mathf.Max(0, puppet.pack - 0.3f) * 70, 0, 0), drop);
+            body.localPosition = new Vector3(0, thick * drop, 0);
             puppet.Apply(dt);
             float melt = Mathf.Clamp01((corpse - 0.75f) / (CorpseSeconds - 0.8f));
             puppet.Paint(new Color(0.25f, 0.32f, 0.12f, 0.35f * drop), melt);

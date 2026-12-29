@@ -38,6 +38,8 @@ MatchConfig → контроллер стороны (Human / Bot / Remote) → C
 | Что | Чем | Куда |
 |---|---|---|
 | Модели | `TD/Rebuild Art` (`Editor/Art/*Art.cs`) | `Prefabs`, `Art` |
+| Только герой и его снаряжение | `TD/Rebuild Art/Hero` (`Editor/Art/CharacterArt.Hero.cs`), потом `Icons` | `Prefabs/Characters/Hero`, `Art/Characters/Hero` |
+| Только зомби и мутации | GLB в `Tools/Models`, `TD/Rebuild Art/Zombies` (`Editor/Art/Glb.cs`, мутации — `CharacterArt.cs`), потом `Icons` | `Prefabs/Characters/Zombies`, `Art/Characters/Zombies` |
 | Стили магазина | `Editor/Art/{Retro,Cyber,Eco}Style.cs` | `Data/LevelThemes` |
 | Иконки | `TD/Rebuild Art/Icons`, снимки самих моделей | `Art/UI/Icons` |
 | Звуки и музыка | `node Tools/build_sounds.mjs`, `node Tools/build_music.mjs`, потом `TD/Rebuild Art/Sounds` | `Audio` |

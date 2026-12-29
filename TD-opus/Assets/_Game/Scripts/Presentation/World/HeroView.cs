@@ -46,15 +46,18 @@ namespace TD.Presentation
             puppet.Refresh();
         }
 
+        /// <summary>Place for a weapon behind the pack. The box of the courier is deeper.</summary>
+        public static Vector3 OnBack(string gear, float x, float y) => new Vector3(x, y, gear == "courier_pack" ? -0.63f : -0.42f);
+
         /// <summary>One weapon in the hand, the other one on the back. Both on the back while the hands work.</summary>
         void Draw(bool rangedOut, bool meleeOut)
         {
             rangedInHand = rangedOut;
             meleeInHand = meleeOut;
             if (meleeOut) puppet.Hold(melee, Puppet.HandR, fist, Quaternion.identity);
-            else puppet.Hold(melee, Puppet.Spine, new Vector3(0.2f, 0.02f, -0.2f), Quaternion.LookRotation(new Vector3(-0.55f, 0.83f, 0), Vector3.back));
+            else puppet.Hold(melee, Puppet.Spine, OnBack(m.hero.gear?.id, 0.2f, 0.02f), Quaternion.LookRotation(new Vector3(-0.55f, 0.83f, 0), Vector3.back));
             if (rangedOut) puppet.Hold(ranged, Puppet.HandR, fist, Quaternion.Euler(90, 0, 0));
-            else puppet.Hold(ranged, Puppet.Spine, new Vector3(-0.16f, 0.1f, -0.24f), Quaternion.LookRotation(new Vector3(0.5f, 0.86f, 0), Vector3.back));
+            else puppet.Hold(ranged, Puppet.Spine, OnBack(m.hero.gear?.id, -0.16f, 0.1f), Quaternion.LookRotation(new Vector3(0.5f, 0.86f, 0), Vector3.back));
         }
 
         public void Swing(float time)
@@ -263,12 +266,17 @@ namespace TD.Presentation
             puppet.Walk(Vector2.zero, dt, 0);
             puppet.rate = 12;
             puppet.floating = true;
-            puppet.Arms(-20, 0, 75, -10);
-            puppet.Leg(Puppet.LegL, -8, 20, -10);
-            puppet.Leg(Puppet.LegR, 6, 8, 14);
-            puppet.Set(Puppet.Head, -20, 25);
-            body.localRotation = BlockFactory.Look(m.hero.aim) * Quaternion.Euler(-88 * k, 0, 0);
-            body.localPosition = new Vector3(0, 0.16f * k, 0);
+            // On the chest: the pack and the weapon on the back stay above the floor.
+            puppet.Set(Puppet.Spine, 0);
+            puppet.Arms(-10, 0, 100, -10);
+            puppet.Set(Puppet.HandR, 103 * k);
+            puppet.Leg(Puppet.LegL, 4, 6, -8);
+            puppet.Leg(Puppet.LegR, -4, 14, 12);
+            puppet.Set(Puppet.FootL, 60 * k);
+            puppet.Set(Puppet.FootR, 55 * k);
+            puppet.Set(Puppet.Head, -12, 40 * k);
+            body.localRotation = BlockFactory.Look(m.hero.aim) * Quaternion.Euler(88 * k, 0, 0);
+            body.localPosition = new Vector3(0, (0.22f + puppet.sole) * k, 0);
             puppet.Apply(dt);
             puppet.Paint(default);
         }

@@ -18,11 +18,11 @@ namespace TD.Presentation
         public float twitch;
 
         public static Gait Hero => new Gait { lean = 3, runLean = 13, armX = -8, armZ = 9, swing = 42, elbow = -48, knee = 85, step = 46, bob = 0.03f, sway = 2 };
-        public static Gait Walker => new Gait { lean = 14, runLean = 20, armX = -58, armZ = 4, swing = 14, elbow = -14, knee = 30, step = 27, bob = 0.02f, sway = 7, head = 12, limp = 0.45f, twitch = 2 };
+        public static Gait Walker => new Gait { lean = 5, runLean = 11, armX = -50, armZ = 4, swing = 14, elbow = -18, knee = 34, step = 34, bob = 0.02f, sway = 7, head = -8, limp = 0.45f, twitch = 2 };
         public static Gait Runner => new Gait { lean = 26, runLean = 40, armX = 14, armZ = 14, swing = 62, elbow = -40, knee = 100, step = 54, bob = 0.05f, sway = 3, head = -26, twitch = 3 };
-        public static Gait Tank => new Gait { lean = 20, runLean = 24, armX = -14, armZ = 22, swing = 26, elbow = -24, knee = 42, step = 30, bob = 0.05f, sway = 9, head = -14 };
-        public static Gait Special => new Gait { lean = 9, runLean = 14, armX = -40, armZ = 12, swing = 10, elbow = -70, knee = 40, step = 30, bob = 0.02f, sway = 4, head = 4, twitch = 9 };
-        public static Gait Boss => new Gait { lean = 9, runLean = 13, armX = -10, armZ = 18, swing = 24, elbow = -32, knee = 46, step = 30, bob = 0.06f, sway = 6, head = -4 };
+        public static Gait Tank => new Gait { lean = 20, runLean = 24, armX = -14, armZ = 22, swing = 26, elbow = -24, knee = 42, step = 34, bob = 0.05f, sway = 9, head = -14 };
+        public static Gait Special => new Gait { lean = 9, runLean = 14, armX = -40, armZ = 12, swing = 10, elbow = -70, knee = 40, step = 36, bob = 0.02f, sway = 4, head = 4, twitch = 9 };
+        public static Gait Boss => new Gait { lean = 9, runLean = 13, armX = -10, armZ = 18, swing = 24, elbow = -32, knee = 46, step = 34, bob = 0.06f, sway = 6, head = -4 };
     }
 
     /// <summary>How a figure looks through a wall or a shelf.</summary>
@@ -57,6 +57,10 @@ namespace TD.Presentation
         public float lift;
         /// <summary>Legs are placed by the owner, not by the floor.</summary>
         public bool floating;
+        /// <summary>Wheels under the boots: how much lower than the boot they reach.</summary>
+        public float sole;
+        /// <summary>How far worn things stick out behind the back.</summary>
+        public float pack;
 
         public Puppet(Transform model, Gait gait, int seed, Behind behind = Behind.Hidden)
         {
@@ -111,11 +115,29 @@ namespace TD.Presentation
                 int bone = System.Array.IndexOf(names, part.name);
                 part.SetParent(bones[Mathf.Max(0, bone)], false);
                 part.name = id;
+                if (bone == FootL) sole = Mathf.Max(0, Reach(part, Vector3.down) - ankle);
+                if (bone <= Spine) pack = Mathf.Max(pack, Reach(part, Vector3.back));
                 worn.Add(part.gameObject);
             }
             Object.Destroy(suit.gameObject);
             Refresh();
             return worn;
+        }
+
+        /// <summary>How far a worn thing reaches from its bone.</summary>
+        static float Reach(Transform part, Vector3 way)
+        {
+            float far = 0;
+            foreach (MeshFilter f in part.GetComponentsInChildren<MeshFilter>())
+            {
+                Bounds b = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    far = Mathf.Max(far, Vector3.Dot(way, part.parent.InverseTransformPoint(f.transform.TransformPoint(b.center + corner))));
+                }
+            }
+            return far;
         }
 
         /// <summary>Puts a thing into a hand or on the back.</summary>
@@ -225,15 +247,19 @@ namespace TD.Presentation
             float k = dt <= 0 ? 0 : 1 - Mathf.Exp(-rate * dt);
             for (int i = 0; i < bones.Length; i++) bones[i].localRotation = Quaternion.Slerp(bones[i].localRotation, goal[i], k);
             Vector3 p = bones[Hips].localPosition;
-            float y = floating ? ankle + leg + lift : ankle - Mathf.Min(FootHeight(LegL), FootHeight(LegR)) + lift;
+            float y = floating ? ankle + leg + lift : ankle + sole - Mathf.Min(FootHeight(LegL), FootHeight(LegR)) + lift;
             p.y = floating ? Mathf.Lerp(p.y, y, k) : y;
             bones[Hips].localPosition = p;
         }
 
+        /// <summary>The lowest point of the sole, toes and heel included. Equals the ankle when the foot is level.</summary>
         float FootHeight(int l)
         {
-            Vector3 foot = bones[l + 1].localPosition + bones[l + 1].localRotation * bones[l + 2].localPosition;
-            return (bones[Hips].localRotation * (bones[l].localPosition + bones[l].localRotation * foot)).y;
+            Quaternion q = bones[Hips].localRotation;
+            float y = 0;
+            for (int i = l; i < l + 3; i++) { y += (q * bones[i].localPosition).y; q *= bones[i].localRotation; }
+            float tilt = (q * Vector3.forward).y;
+            return y + (ankle + sole) * (1 - (q * Vector3.up).y) + ankle * Mathf.Min(tilt * 2.6f, -tilt * 1.2f);
         }
 
         public Vector3 Point(int bone, Vector3 local = default) => bones[bone].TransformPoint(local);

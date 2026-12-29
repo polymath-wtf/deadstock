@@ -223,7 +223,7 @@ namespace TD.Presentation
                 hero.melee = Weapon(l.melee);
                 hero.ranged = Weapon(l.ranged);
                 hero.puppet.Hold(hero.melee, Puppet.HandR, fist, Quaternion.identity);
-                hero.puppet.Hold(hero.ranged, Puppet.Spine, new Vector3(-0.16f, 0.1f, -0.24f), Quaternion.LookRotation(new Vector3(0.5f, 0.86f, 0), Vector3.back));
+                hero.puppet.Hold(hero.ranged, Puppet.Spine, HeroView.OnBack(l.gear, -0.16f, 0.1f), Quaternion.LookRotation(new Vector3(0.5f, 0.86f, 0), Vector3.back));
                 hero.puppet.Refresh();
                 if (!first) Cheer(hero, new Color(1, 0.8f, 0.3f));
             }

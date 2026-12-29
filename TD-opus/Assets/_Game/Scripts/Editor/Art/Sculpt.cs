@@ -131,8 +131,11 @@ namespace TD.Editor
 
         int Add(Vector3 p, Vector3 n, Color c, BoneWeight w)
         {
+            // Vector3.normalized gives zero for the normals of tiny bevels, and the shader turns zero into white squares.
+            n = normalMatrix.MultiplyVector(n);
+            float length = n.magnitude;
             pos.Add(m.MultiplyPoint3x4(p));
-            normals.Add(normalMatrix.MultiplyVector(n).normalized);
+            normals.Add(length > 0 ? n / length : Vector3.up);
             colors.Add(c);
             look.Add(paintLook);
             weights.Add(w);
@@ -165,7 +168,7 @@ namespace TD.Editor
             Vector3 n = Vector3.zero, center = Vector3.zero;
             for (int i = 0; i < p.Length; i++)
             {
-                n += Vector3.Cross(p[i], p[(i + 1) % p.Length]);
+                n += Vector3.Cross(p[i] - p[0], p[(i + 1) % p.Length] - p[0]);
                 center += p[i] / p.Length;
             }
             if (Vector3.Dot(n, center - inside) < 0) n = -n;
@@ -173,6 +176,20 @@ namespace TD.Editor
             int first = pos.Count;
             foreach (Vector3 v in p) Add(v, n, c, Weight());
             for (int i = 1; i < p.Length - 1; i++) Triangle(first, first + i, first + i + 1);
+            return this;
+        }
+
+        /// <summary>Triangles of a ready model. The colors are already linear, alpha is the glow.</summary>
+        public Sculpt Raw(Vector3[] p, Vector3[] n, Color[] c, BoneWeight[] w, int[] tris)
+        {
+            isGlass = false;
+            int first = pos.Count;
+            for (int i = 0; i < p.Length; i++)
+            {
+                paintLook = new Vector4(c[i].a > 0 ? 0.3f : 0.2f, 0, 0, 0);
+                Add(p[i], n[i], c[i], w[i]);
+            }
+            for (int i = 0; i + 2 < tris.Length; i += 3) Triangle(first + tris[i], first + tris[i + 1], first + tris[i + 2]);
             return this;
         }
 
@@ -416,6 +433,72 @@ namespace TD.Editor
                 for (int i = 0; i < sides; i++) Add(points[j, i], n, C(end == 0 ? 0 : j - 1), W(j));
                 for (int i = 1; i < sides - 1; i++) Triangle(first, first + i, first + i + 1);
             }
+            return this;
+        }
+
+        /// <summary>
+        /// Low-poly skin over a net of points: rows go along the body, columns around it. Every facet is flat, like folded paper.
+        /// The rings give only bones and colors of the rows, the color belongs to the segment that starts at the row.
+        /// </summary>
+        public Sculpt Net(Vector3[,] p, Ring[] rows, bool closed = true, bool caps = false, Vector3? inside = null)
+        {
+            int n = p.GetLength(0), sides = p.GetLength(1), cells = closed ? sides : sides - 1;
+            var middle = new Vector3[n];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < sides; i++) middle[j] += p[j, i] / sides;
+            BoneWeight W(int j) => new BoneWeight { boneIndex0 = rows[j].bone, weight0 = 1 - rows[j].blend, boneIndex1 = rows[j].other, weight1 = rows[j].blend };
+            float side = 0;
+            for (int j = 0; j < n - 1; j++)
+                for (int i = 0; i < cells; i++)
+                {
+                    int next = (i + 1) % sides;
+                    Vector3 from = inside ?? (middle[j] + middle[j + 1]) * 0.5f;
+                    side += Vector3.Dot(Vector3.Cross(p[j + 1, next] - p[j, i], p[j + 1, i] - p[j, next]), (p[j, i] + p[j + 1, next]) * 0.5f - from);
+                }
+            Color was = paint;
+            void Facet(Vector3 normal, params (int j, int i)[] at)
+            {
+                if (normal.sqrMagnitude < 1e-14f) return;
+                Color c = Shade();
+                int first = pos.Count;
+                foreach ((int j, int i) in at) Add(p[j, i], side < 0 ? -normal : normal, c, W(j));
+                for (int k = 1; k < at.Length - 1; k++) Triangle(first, first + k, first + k + 1);
+            }
+            for (int j = 0; j < n - 1; j++)
+            {
+                paint = rows[j].color.HasValue ? Linear(rows[j].color.Value, was.a) : was;
+                for (int i = 0; i < cells; i++)
+                {
+                    int next = (i + 1) % sides;
+                    Vector3 a = p[j, i], b = p[j, next], c = p[j + 1, next], d = p[j + 1, i];
+                    Vector3 abc = Vector3.Cross(b - a, c - a), acd = Vector3.Cross(c - a, d - a);
+                    if (Vector3.Dot(abc.normalized, acd.normalized) > 0.9995f) { Facet(abc + acd, (j, i), (j, next), (j + 1, next), (j + 1, i)); continue; }
+                    // The fold goes along the diagonal that stands out.
+                    Vector3 from = inside ?? (middle[j] + middle[j + 1]) * 0.5f;
+                    if (((a + c) * 0.5f - from).sqrMagnitude >= ((b + d) * 0.5f - from).sqrMagnitude)
+                    {
+                        Facet(abc, (j, i), (j, next), (j + 1, next));
+                        Facet(acd, (j, i), (j + 1, next), (j + 1, i));
+                    }
+                    else
+                    {
+                        Facet(Vector3.Cross(b - a, d - a), (j, i), (j, next), (j + 1, i));
+                        Facet(Vector3.Cross(c - b, d - b), (j, next), (j + 1, next), (j + 1, i));
+                    }
+                }
+            }
+            if (caps)
+                for (int end = 0; end < 2; end++)
+                {
+                    int j = end == 0 ? 0 : n - 1;
+                    int k = end == 0 ? 0 : n - 2;
+                    paint = rows[k].color.HasValue ? Linear(rows[k].color.Value, was.a) : was;
+                    Color c = Shade();
+                    int first = pos.Count;
+                    for (int i = 0; i < sides; i++) Add(p[j, i], end == 0 ? middle[0] - middle[1] : middle[j] - middle[j - 1], c, W(j));
+                    for (int i = 1; i < sides - 1; i++) Triangle(first, first + i, first + i + 1);
+                }
+            paint = was;
             return this;
         }
 

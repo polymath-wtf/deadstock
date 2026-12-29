@@ -1,6 +1,8 @@
 # Сборка
 
-**v0.3.0, Windows x64** — локальный архив `TD-opus/Builds/Windows/Deadstock-v0.3.0-Windows-x64.zip`. Распаковать целиком и запустить `Deadstock.exe`. Версия в данных игры 0.3.0. Проверен запуск из распакованного архива. Сборка не опубликована.
+**v0.4.0, Windows x64** — локальный архив `TD-opus/Builds/Windows/Deadstock-v0.4.0-Windows-x64.zip`. Новые модели героя и орды, анимации, иконки. Распаковать целиком и запустить `Deadstock.exe`. Из распакованного архива проверены запуск и главное меню, матч в самой сборке не проверялся. Сборка не опубликована.
+
+v0.3.0 — предыдущий локальный архив, `Deadstock-v0.3.0-Windows-x64.zip`.
 
 [Deadstock v0.2.0 для Windows x64](https://github.com/polymath-wtf/deadstock/releases/tag/v0.2.0) доступна в GitHub Releases. Распакуй ZIP целиком и запусти `Deadstock.exe`. У сборки нет цифровой подписи, поэтому Windows может показать предупреждение.
 

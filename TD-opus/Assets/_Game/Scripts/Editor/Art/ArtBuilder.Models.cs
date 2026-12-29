@@ -54,5 +54,29 @@ namespace TD.Editor
             book.Finish();
             Debug.Log($"{list.Count} models, {book.Vertices} vertices");
         }
+
+        /// <summary>Only the hero and the clothes: the prefabs stay in place, so the library keeps its links.</summary>
+        [MenuItem("TD/Rebuild Art/Hero")]
+        public static void BuildHero()
+        {
+            ModelLibrary lib = Library();
+            var book = new ModelBook(lib.world, lib.glass);
+            book.Save("Characters/Hero", "hero", CharacterArt.Hero());
+            foreach (KeyValuePair<string, Func<Part>> k in CharacterArt.HeroWear) book.Save("Characters/Hero", "wear_" + k.Key, k.Value());
+            book.Finish();
+            Debug.Log($"Hero: {book.Vertices} vertices");
+        }
+
+        /// <summary>Only the horde and the mutations, in place like the hero.</summary>
+        [MenuItem("TD/Rebuild Art/Zombies")]
+        public static void BuildZombies()
+        {
+            ModelLibrary lib = Library();
+            var book = new ModelBook(lib.world, lib.glass);
+            foreach (ZombieType z in (ZombieType[])Enum.GetValues(typeof(ZombieType))) book.Save("Characters/Zombies", "zombie_" + z, CharacterArt.Zombie(z));
+            foreach (KeyValuePair<string, Func<Part>> k in CharacterArt.Mutations) book.Save("Characters/Zombies", "mutation_" + k.Key, k.Value());
+            book.Finish();
+            Debug.Log($"Horde: {book.Vertices} vertices");
+        }
     }
 }
