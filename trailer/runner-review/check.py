@@ -29,6 +29,10 @@ check_bind(0,(0,0,0))
 a = g["meshes"][0]["primitives"][0]["attributes"]
 p,n,c,j,w = (read(a[k]) for k in ("POSITION","NORMAL","COLOR_0","JOINTS_0","WEIGHTS_0"))
 assert len(p)==len(n)==len(c)==len(j)==len(w) and len(p)%3==0
+assert len(p)//3 == 2956
+assert not any(all(.6551 < p[i+t][1] < .7149 and abs(p[i+t][2])>.08 for t in range(3))
+               for i in range(0,len(p),3)), 'isolated print beneath number'
+assert all(n[i]==n[i+1]==n[i+2] for i in range(0,len(n),3))
 assert all(abs(sum(t)-1)<1e-5 and min(t)>=0 for t in w)
 assert all(abs(sum(x*x for x in t)-1)<1e-5 for t in n)
 assert {x for row in j for x in row} == set(range(15))

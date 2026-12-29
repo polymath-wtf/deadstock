@@ -79,15 +79,6 @@ for side in [-1,1]:
         digit((-2,y+6),(5,y),(43,y),(54,y+10),(46,y+17),(4,y+17))
     for y in [738,781]:
         digit((35,y),(54,y+2),(54,y+42),(35,y+44))
-    # Follow the actual triangulated hem instead of floating above it.
-    edge=rag[0 if side==1 else 8]
-    top=split(ring(0,715,0,106,85,.77))
-    u,v=top[0 if side==1 else 8],top[1 if side==1 else 9]
-    def tear(a,b,offset):
-        x,y,z=[p*a+q*b+r*(1-a-b) for p,q,r in zip(edge,u,v)]
-        return x,y,z+side*offset
-    face('863715',1,[tear(.51,.02,1),tear(.23,.55,1),tear(.19,.32,1)])
-    face(shade,1,[tear(.44,.12,1.5),tear(.26,.46,1.5),tear(.23,.31,1.5)])
 
 for k in [-1,1]:
     a=3 if k<0 else 6
