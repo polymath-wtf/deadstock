@@ -5,10 +5,10 @@ using Random = UnityEngine.Random;
 
 namespace TD.Presentation.Cinematic
 {
-    /// <summary>S06. One take in the grocery aisle: a swing, a dodge in slow motion with a hit after it, a smash.</summary>
+    /// <summary>S06. One take in the grocery aisle: a swing, a dodge in slow motion with a hit after it, a smash and a low swing that ends it.</summary>
     public sealed class ShotBat : CineShot
     {
-        const float First = 1, Chase = 3.62f, Smash = 4.42f, Stop = 0.07f;
+        const float First = 1, Chase = 3.62f, Smash = 4.42f, Golf = 4.95f, Stop = 0.07f;
         static readonly Vector3 stand = new Vector3(6.9f, 0, 18);
 
         CineActor hero, slow, runner, last;
@@ -18,8 +18,8 @@ namespace TD.Presentation.Cinematic
         public override void Defaults()
         {
             code = "S06";
-            length = 6;
-            stills = new[] { 0, 65, 106, 143 };
+            length = 6.5f;
+            stills = new[] { 0, 65, 106, 155 };
             hand = 0.4f;
             aperture = 0.008f;
             keys = new[]
@@ -30,8 +30,9 @@ namespace TD.Presentation.Cinematic
                 Cam(3.5f, V(9.4f, 0.6f, 18.7f), V(6.9f, 1, 17.6f), 22),
                 Cam(4.3f, V(9.4f, 0.6f, 17.4f), V(6.9f, 0.95f, 16.95f), 21),
                 Cam(4.65f, V(9.2f, 0.62f, 16.9f), V(6.9f, 0.92f, 16.95f), 21),
-                Cam(5.2f, V(8.2f, 0.85f, 15.6f), V(7, 1.05f, 17.7f), 28),
-                Cam(6, V(7.7f, 0.95f, 15.2f), V(6.95f, 1.15f, 17.8f), 32),
+                Cam(5.05f, V(9.1f, 0.68f, 16.5f), V(6.9f, 0.95f, 17.05f), 22),
+                Cam(5.7f, V(8.2f, 0.85f, 15.6f), V(7, 1.08f, 17.7f), 28),
+                Cam(6.5f, V(7.7f, 0.95f, 15.2f), V(6.95f, 1.15f, 17.8f), 32),
             };
             sunAngles = V(62, 24, 0);
             sunPower = 2.6f;
@@ -41,7 +42,7 @@ namespace TD.Presentation.Cinematic
 
         protected override float Speed(float t)
         {
-            foreach (float hit in new[] { First, Chase, Smash }) if (t >= hit && t < hit + Stop) return 0.06f;
+            foreach (float hit in new[] { First, Chase, Smash, Golf }) if (t >= hit && t < hit + Stop) return 0.06f;
             return Keys(t, 2.3f, 1, 2.45f, 0.25f, 3.45f, 0.25f, 3.58f, 1);
         }
 
@@ -90,7 +91,7 @@ namespace TD.Presentation.Cinematic
             }
             if (shelf != null) shelf.localRotation = Quaternion.Euler(0, shelf.localEulerAngles.y, Wobble(w - First - 0.2f, 24, 4) * 4);
             // Something big walks far away.
-            if (t > 5.1f && Every(0.42f))
+            if (t > 5.65f && Every(0.42f))
             {
                 s.trauma = Mathf.Max(s.trauma, 0.32f);
                 s.Sound("slam", 0.35f, 0.7f);
@@ -101,11 +102,11 @@ namespace TD.Presentation.Cinematic
         void Hero()
         {
             // He turns after the runner that flies over him and stays with his face to the street.
-            float yaw = Keys(t, 1.5f, 8, 2, 0, 3.2f, 20, Chase, 172, 6, 184);
-            Vector3 at = stand + V(0, 0, Keys(t, 0.5f, -0.25f, First, 0.25f, 1.7f, 0, 3.9f, 0, Smash, -0.35f, 5.2f, -0.1f));
+            float yaw = Keys(t, 1.5f, 8, 2, 0, 3.2f, 20, Chase, 172, 5.4f, 176, 6.2f, 184);
+            Vector3 at = stand + V(0, 0, Keys(t, 0.5f, -0.25f, First, 0.25f, 1.7f, 0, 3.9f, 0, Smash, -0.35f, Golf, -0.42f, 5.7f, -0.2f));
             hero.Walk(at, yaw, dt);
             Puppet p = hero.puppet;
-            HeroPose.Guard(p, 1 - Ease(t, 4.9f, 5.4f));
+            HeroPose.Guard(p, 1 - Ease(t, 5.3f, 5.7f));
             float duck = Hump(t, 2.02f, 2.4f, 3.5f);
             if (t < 1.7f) HeroPose.Swing(p, t - First, 0.45f, 0.5f);
             else if (t < 3.3f && duck > 0)
@@ -121,23 +122,32 @@ namespace TD.Presentation.Cinematic
                 p.Set(Puppet.HandR, 118, 0, 0, duck);
             }
             else if (t < 4) HeroPose.Swing(p, t - Chase, 0.34f, 0.3f);
-            else if (t < 5.3f) HeroPose.Smash(p, t - Smash, 0.36f, 0.8f);
-            bool both = t < 2 || (t > 3.4f && t < 5);
-            if (both) hero.Grab(true, () => bat.TransformPoint(0, 0, 0.13f), t < 2 ? 1 - Ease(t, 1.8f, 2) : 1 - Ease(t, 4.8f, 5));
-            float calm = Ease(t, 5, 5.5f), hear = Ease(t, 5.35f, 5.75f);
+            else if (t < Smash + 0.24f) HeroPose.Smash(p, t - Smash, 0.36f, 0.8f);
+            else if (t < 5.6f)
+            {
+                // Low and from the hip: the blow comes from the legs.
+                HeroPose.Swing(p, t - Golf, 0.28f, 0.55f);
+                float low = Hump(t, Golf - 0.26f, Golf - 0.08f, Golf + 0.16f);
+                p.Crouch(24 + 34 * low, 18);
+                p.Turn(Puppet.Spine, 20 * low, 0, 0);
+            }
+            bool both = t < 2 || (t > 3.4f && t < 5.4f);
+            if (both) hero.Grab(true, () => bat.TransformPoint(0, 0, 0.13f), t < 2 ? 1 - Ease(t, 1.8f, 2) : 1 - Ease(t, 5.15f, 5.4f));
+            float calm = Ease(t, 5.35f, 5.75f), hear = Ease(t, 5.75f, 6.25f);
             if (calm > 0)
             {
-                float breath = Mathf.Sin((t - 5) * 7) * 4;
-                p.Set(Puppet.Spine, Mathf.Lerp(16 + breath, -3, hear), 6, 0, calm);
-                p.Set(Puppet.Head, Mathf.Lerp(16, -4, hear), 58 * hear, 0, calm);
+                // Two breaths with the head down. Then he hears the steps: the chin goes up, the eyes go along the aisle.
+                float breath = Mathf.Sin((t - 5.3f) * 8) * 4 * (1 - 0.6f * hear);
+                p.Set(Puppet.Spine, Mathf.Lerp(16, 1, hear) + breath, Mathf.Lerp(6, -4, hear), 0, calm);
+                p.Set(Puppet.Head, Mathf.Lerp(20, -3, hear) - 0.5f * breath, Mathf.Lerp(4, -9, hear), 0, calm);
                 p.Set(Puppet.ArmR, 4, 0, 14, calm);
                 p.Set(Puppet.ForeR, -12, 0, 0, calm);
                 p.Set(Puppet.HandR, 52, 0, 0, calm);
                 p.Set(Puppet.ArmL, 2, 0, -14, calm);
                 p.Set(Puppet.ForeL, -18, 0, 0, calm);
             }
-            trace((t > First - 0.1f && t < First + 0.12f) || (t > Chase - 0.1f && t < Chase + 0.12f) || (t > Smash - 0.1f && t < Smash + 0.03f));
-            if (At(First - 0.12f) || At(Chase - 0.12f) || At(Smash - 0.12f)) s.Sound("hero/swing");
+            trace((t > First - 0.1f && t < First + 0.12f) || (t > Chase - 0.1f && t < Chase + 0.12f) || (t > Smash - 0.1f && t < Smash + 0.03f) || (t > Golf - 0.1f && t < Golf + 0.12f));
+            if (At(First - 0.12f) || At(Chase - 0.12f) || At(Smash - 0.12f) || At(Golf - 0.12f)) s.Sound("hero/swing");
             if (At(2.2f)) s.Sound("hero/dash");
         }
 
@@ -197,12 +207,19 @@ namespace TD.Presentation.Cinematic
                 last.Hit();
             }
             float since = t - Smash;
-            last.squash = since < 0 ? 1 : Mathf.Lerp(1, 0.52f, Line(since, 0, 0.05f)) + 0.48f * Ease(since, 0.2f, 0.34f);
-            if (At(Smash + 0.26f)) last.Throw(V(0.1f, 0.6f, 0.9f), false, 260);
+            last.squash = since < 0 ? 1 : Mathf.Lerp(1, 0.6f, Line(since, 0, 0.05f)) + 0.4f * Ease(since, 0.12f, 0.36f);
+            if (At(Golf))
+            {
+                s.Smack(last.Bone(Puppet.Spine, V(0, 0.1f, 0.1f)), V(0.3f, 0.8f, -1), 1.3f);
+                s.Sound("hit/flesh");
+                s.Sound("zombie/die", 0.7f);
+                last.Hit();
+                last.Throw(V(-0.5f, 5, -6.5f), true, 640, 1);
+            }
             last.Walk(Path(w, K(2.4f, 7.7f, 13.4f), K(3.4f, 7, 16.2f), K(4, 6.95f, 16.45f)), 0, dt);
             if (last.Thrown) return;
             last.puppet.Arms(-92, 6, 6, -20);
-            if (since > 0) { last.puppet.rate = 40; last.puppet.Crouch(40, 20); last.puppet.Arms(-20, 0, 60, -30); last.puppet.Set(Puppet.Head, 30); }
+            if (since > 0) { last.puppet.rate = 40; last.puppet.Crouch(62, 20); last.puppet.Set(Puppet.Spine, 26, 0, 9 * Mathf.Sin(t * 14)); last.puppet.Arms(-20, 0, 50, -30); last.puppet.Set(Puppet.Head, 24, 0, 16 * Mathf.Sin(t * 11)); }
         }
     }
 }

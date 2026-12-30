@@ -52,11 +52,12 @@ MatchConfig → контроллер стороны (Human / Bot / Remote) → C
 
 | Что | Где |
 |---|---|
-| Кадр: ключи камеры, свет, движение, звук | `Presentation/Cinematic/Shot*.cs`, общая основа `CineShot.cs`, порядок ведёт `CineDirector` |
+| Кадр: ключи камеры, свет, движение, звук | `Presentation/Cinematic/Shot*.cs`, общая основа `CineShot.cs`, у титров из букв — `CineTitle.cs`, порядок ведёт `CineDirector` |
 | Актёры, турель, плёнка | `CineActor`, `HeroPose`, `CineTurret`, `CineFilm` + `Art/Shaders/CineFilm.shader` |
-| Сборка сцены и реквизит | `Editor/Cinematic/TrailerSet.cs`, `Editor/Art/{CineArt,CharacterArt.Civil}.cs`, модели в `Prefabs/Cinema` |
+| Сборка сцены и реквизит | `Editor/Cinematic/TrailerSet.cs`, `Editor/Art/{CineArt,CineStreetArt,CharacterArt.Civil}.cs`, модели в `Prefabs/Cinema` |
 | Рендер в mp4 | `Editor/Cinematic/TrailerRenderer.cs`, меню `TD/Trailer`, `AgentScripts/film.sh` |
 | Запись настоящего матча с интерфейсом | `Editor/Cinematic/GameplayRecorder.cs`, `AgentScripts/live.sh`. Выходит до конца матча, наград нет |
+| Расставленные бои для записи | `Editor/Cinematic/GameplayStage.cs`, `AgentScripts/scene.sh`. Задаёт только начало, дальше обычные команды обеих сторон |
 | Монтаж и звук | `trailer/edit/make_trailer.py` |
 
 Как переснять кадр — в `trailer/trailer-context/trailer-unity.md`.

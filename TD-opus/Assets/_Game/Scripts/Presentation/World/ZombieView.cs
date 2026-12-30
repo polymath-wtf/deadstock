@@ -342,6 +342,9 @@ namespace TD.Presentation
             rock.localScale = Vector3.one * Mathf.Clamp01(Progress * 4);
         }
 
+        /// <summary>The trailer makes the colour of a possessed body and of rage weaker, so the model is seen.</summary>
+        public static float BodyTint { get; set; } = 1;
+
         void Paint(float time)
         {
             // Two drawn frames: a white figure, then an inked one.
@@ -350,8 +353,8 @@ namespace TD.Presentation
             if (hurt < 0.045f) c = new Color(1.3f, 1.25f, 1.15f, 1);
             else if (hurt < 0.09f) c = new Color(0.03f, 0.02f, 0.06f, 0.75f);
             else if (z.shieldLeft > 0 && z.Type == ZombieType.Tank) c = new Color(0.42f, 0.42f, 0.46f, 0.72f);
-            else if (z.rageLeft > 0) c = new Color(1.6f, 0.15f, 0.05f, 0.28f + Mathf.Sin(time * 9) * 0.12f);
-            else if (z.possessed) c = new Color(1.1f, 0.2f, 1.3f, 0.3f);
+            else if (z.rageLeft > 0) c = new Color(1.6f, 0.15f, 0.05f, (0.28f + Mathf.Sin(time * 9) * 0.12f) * BodyTint);
+            else if (z.possessed) c = new Color(1.1f, 0.2f, 1.3f, 0.3f * BodyTint);
             else if (z.slowLeft > 0) c = new Color(0.45f, 0.8f, 1.2f, 0.32f);
             else if (z.hasteLeft > 0) c = new Color(1.4f, 0.75f, 0.1f, 0.16f);
             puppet.Paint(c);

@@ -82,14 +82,14 @@ namespace TD.Presentation.Cinematic
         void Hero()
         {
             Puppet p = hero.puppet;
-            float bow = Hump(t, 2.12f, 2.42f, 2.95f), proud = Ease(t, 2.92f, 3.2f), alarm = Ease(t, 3.82f, 3.98f);
+            float bow = Hump(t, 2.12f, 2.42f, 2.95f), proud = Ease(t, 2.92f, 3.2f), breath = proud * Mathf.Sin((t - 3) * 3.2f);
             hero.Walk(V(1.68f + 0.06f * bow, 0, 9.36f - 0.1f * bow), Keys(t, 1.5f, 98, 1.9f, 128, 2.2f, 104, 2.8f, 104, 3.2f, 134), dt);
             p.rate = 20;
             // Looks at the turret, at the pockets, at the booklet, at the gap.
             float slap = Mathf.Max(Hump(t, 0.98f, 1.1f, 1.22f), Hump(t, 1.24f, 1.36f, 1.48f));
             p.Crouch(8 + 46 * bow, 8);
-            p.Set(Puppet.Spine, 12 * (1 - proud) + 22 * bow - 7 * proud, 0, 0);
-            p.Set(Puppet.Head, Keys(t, 0.5f, 10, 0.7f, -2, 1, 26, 1.5f, 26, 1.7f, 4, 2.1f, 10, 2.4f, 24, 2.9f, 6, 3.2f, -9, 3.84f, -9, 3.98f, 2), Keys(t, 1.62f, 0, 1.8f, 4, 2.08f, 4, 2.2f, -4, 3, 0, 3.84f, 6, 3.98f, 46), bow * -12);
+            p.Set(Puppet.Spine, 12 * (1 - proud) + 22 * bow - 7 * proud - 2 * breath, 0, 0);
+            p.Set(Puppet.Head, Keys(t, 0.5f, 10, 0.7f, -2, 1, 26, 1.5f, 26, 1.7f, 4, 2.1f, 10, 2.4f, 24, 2.9f, 6, 3.2f, -9), Keys(t, 1.62f, 0, 1.8f, 4, 2.08f, 4, 2.2f, -4, 3, 0, 3.8f, 6), bow * -12);
             p.Arms(-58, 0, 10, -36);
 
             // The left hand: on the pallet, away, back to stop the swing, then to the belt.
@@ -118,8 +118,8 @@ namespace TD.Presentation.Cinematic
             }
             if (At(1.1f) || At(1.36f)) s.Sound("hero/step", 0.9f, 1.3f);
             if (At(3.1f)) s.Sound("loot", 0.6f);
+            // He is proud to the last frame, only the ears of the viewer hear the horde.
             if (At(3.84f)) s.Sound("zombie/groan", 0.35f, 0.7f);
-            if (alarm > 0) p.Turn(Puppet.Spine, -4 * alarm, 0, 0);
             // A drop on the temple while the turret swings.
             if (At(0.78f) || At(1)) s.fx.Drops(hero.Bone(Puppet.Head, V(0.1f, 0.3f, 0.05f)), new Color(0.6f, 0.88f, 1, 0.95f), 2, 1.3f, V(-0.4f, 1.2f, -0.5f), 0.07f);
         }

@@ -22,7 +22,7 @@ namespace TD.Editor.Cinematic
         static readonly System.Type[] shots =
         {
             typeof(ShotStreet), typeof(ShotTools), typeof(ShotBench), typeof(ShotDiploma), typeof(ShotBreach),
-            typeof(ShotBat), typeof(ShotHorde), typeof(ShotRam), typeof(ShotLogo),
+            typeof(ShotBat), typeof(ShotHorde), typeof(ShotZombie), typeof(ShotLogo),
         };
         static Transform set;
         static Random random;
@@ -189,31 +189,61 @@ namespace TD.Editor.Cinematic
             else { Shelf(t, -1, -0.45f, 0, 2); Shelf(t, 1, -0.45f, 0, 2); }
         }
 
+        /// <summary>
+        /// Along x: walls at z = 0, a pavement, the road with two lanes, a far pavement and houses. Traffic is on the right:
+        /// the near lane goes to -x, the far one to +x. A crossing at the doors and one at the end of the store.
+        /// </summary>
         static void Street()
         {
+            const float curb = -CineStreetArt.Pavement, middle = curb - CineStreetArt.Road / 2, far = curb - CineStreetArt.Road, low = -CineStreetArt.Step;
+            const int crossing = -16;
             Transform street = Group("Street"), alley = Group("Alley");
-            for (int x = -46; x <= 18; x += 4)
-                for (int z = -18; z <= -2; z += 4) Put(street, Any("Ground", "abcd"), x, -0.02f, z, random.Next(4) * 90);
-            for (int i = 0; i < 6; i++) Put(street, Any("Building", "abc"), -30 + i * 8, 0, -18, 180);
-            Put(street, "Street_a", 10, 0, -5.4f, 180);
-            Put(street, "Street_a", -19, 0, -5.2f, 180);
-            Put(street, "Street_c", -13.5f, 0, -4.6f);
-            Put(street, "Street_c", 5, 0, -4.4f);
-            Put(street, "Street_e", -20, 0, -7.5f, 80);
-            Put(street, "Street_e", -9.5f, 0, -9, 100);
-            Put(street, "Street_d", 6, 0, -1.4f);
-            Put(street, "Street_b", -14.6f, 0, -1.2f);
+            for (int x = -40; x <= 24; x += 4)
+            {
+                bool walk = x == 0 || x == crossing;
+                Put(street, walk ? "pavement_ramp" : "pavement", x, 0, 0);
+                Put(street, walk ? "pavement_ramp" : "pavement", x, 0, far - CineStreetArt.Pavement, 180);
+                string road = walk ? "crossing" : x == crossing - 4 || x == -4 ? "stop_line" : x == crossing + 4 || x == 4 ? "stop_line" : x % 12 == 0 ? "road_patch" : "road";
+                Put(street, road, x, low, middle, x == crossing + 4 || x == 4 ? 180 : 0);
+            }
+            // The next street across the end of this one.
+            for (int z = -24; z <= 8; z += 4) Put(street, "road_plain", -46.2f, low, z, 90);
+            for (int i = 0; i < 9; i++) Put(street, "Building_" + "abcbacabc"[i], -38 + i * 8, 0, far - 5.2f, 180);
 
-            for (int x = -10; x <= -10; x += 4)
-                for (int z = 2; z <= 14; z += 4) Put(alley, Any("Ground", "abcd"), x, -0.02f, z);
+            // Everything stands in one line at the curb, with the back to the road, or at the walls.
+            foreach (float x in new[] { -34f, -26, -13.2f, 12 }) Put(street, "street_lamp", x, 0, curb + 0.5f, 0);
+            foreach (float x in new[] { -30f, -14, 8 }) Put(street, "street_lamp", x, 0, far - 0.5f, 180);
+            foreach (float x in new[] { -30f, -22, 8 }) Put(street, "Street_d", x, 0, curb + 1);
+            foreach (float x in new[] { -34f, -26, -21, 4.5f, 13 }) Put(street, "Street_d", x, 0, far - 1);
+            Put(street, "traffic_light", crossing - 2.3f, 0, curb + 0.45f, -90);
+            Put(street, "crossing_sign", crossing + 2.2f, 0, curb + 0.45f, 90);
+            Put(street, "traffic_light", crossing + 2.3f, 0, far - 0.45f, 90);
+            Put(street, "crossing_sign", 2.4f, 0, far - 0.45f, 180);
+            Put(street, "hydrant", -20.2f, 0, curb + 0.55f, 180);
+            Put(street, "bin_street", -15.9f, 0, -0.45f);
+            Put(street, "Street_c", -12.9f, 0, -0.62f);
+            Put(street, "news_box", -14.1f, 0, -0.4f);
+            Put(street, "bench_street", -17.5f, 0, -0.55f);
+            Put(street, "bench_street", -4, 0, far - 1.2f, 180);
+            Put(street, "news_box", 6.2f, 0, -0.45f);
+
+            Put(street, "car_red", -23.8f, low, curb - 1.25f, -90);
+            Put(street, "car_van", -29.6f, low, curb - 1.3f, -90);
+            Put(street, "car_teal", -35.4f, low, curb - 1.25f, -90);
+            Put(street, "car_teal", -25, low, far + 1.25f, 90);
+            Put(street, "car_red", -31.5f, low, far + 1.25f, 90);
+            Put(street, "car_van", 6.8f, low, far + 1.3f, 90);
+            Put(street, "car_red", -6.4f, low, far + 1.25f, 90);
+
+            for (int z = 2; z <= 14; z += 4) Put(alley, Any("Ground", "abcd"), -10, -0.02f, z);
             for (int z = 2; z <= 14; z += 4) Put(alley, "wall", -8.1f, 0, z, 90);
-            Put(alley, "Building_b", -16, 0, 4);
-            Put(alley, "Building_a", -24, 0, 4);
-            Put(alley, "Building_c", -32, 0, 4);
+            Put(alley, "Building_b", -16, 0, 3);
+            Put(alley, "Building_a", -24, 0, 3);
+            Put(alley, "Building_c", -32, 0, 3);
+            Put(alley, "Building_b", -40, 0, 3);
             Put(alley, "Building_c", -10, 0, 18);
-            Put(alley, "Building_a", -46, 0, -4, -90);
-            Put(alley, "Building_b", -46, 0, -12, -90);
-            Put(alley, "Crate_2_b", -9, 0, 6, 80);
+            foreach (int z in new[] { -21, -13, -5, 3 }) Put(alley, "Building_" + (z % 2 == 0 ? "a" : z < -6 ? "b" : "c"), -52, 0, z, -90);
+            Put(alley, "Crate_2_b", -9.2f, 0, 6, 80);
         }
     }
 }

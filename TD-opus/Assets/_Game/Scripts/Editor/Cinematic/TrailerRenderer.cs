@@ -18,7 +18,7 @@ namespace TD.Editor.Cinematic
     public static class TrailerRenderer
     {
         const string Out = "../trailer/3d-footage", DraftOut = "AgentBackup/cine/draft";
-        static readonly string[] names = { "F", "M", "M2", "L" };
+        static readonly string[] names = { "F", "M", "M2", "M3" };
         static readonly Queue<(string code, bool draft)> queue = new Queue<(string, bool)>();
         static readonly List<Process> pipes = new List<Process>();
         static byte[] page;

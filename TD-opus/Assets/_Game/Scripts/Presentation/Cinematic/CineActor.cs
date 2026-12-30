@@ -19,6 +19,8 @@ namespace TD.Presentation.Cinematic
         bool placed;
         Func<Vector3> leftTo, rightTo;
         float leftWeight, rightWeight;
+        Quaternion blow;
+        float blowWeight;
 
         // Doll
         public bool Thrown { get; private set; }
@@ -159,6 +161,13 @@ namespace TD.Presentation.Cinematic
             else { rightTo = target; rightWeight = weight; }
         }
 
+        /// <summary>The right fist points its thing along a line of the world, for a blow. For this step only.</summary>
+        public void Strike(Vector3 along, float weight)
+        {
+            blow = Quaternion.LookRotation(along, Vector3.up);
+            blowWeight = weight;
+        }
+
         // Two bones and a target. The arm keeps the side of its elbow from the pose.
         void Reach(int upper, Vector3 target, float weight)
         {
@@ -183,6 +192,12 @@ namespace TD.Presentation.Cinematic
             if (rightTo != null) Reach(Puppet.ArmR, rightTo(), rightWeight);
             if (leftTo != null) Reach(Puppet.ArmL, leftTo(), leftWeight);
             leftTo = rightTo = null;
+            if (blowWeight > 0)
+            {
+                Transform hand = puppet.bones[Puppet.HandR];
+                hand.rotation = Quaternion.Slerp(hand.rotation, blow, blowWeight);
+            }
+            blowWeight = 0;
             body.localScale = new Vector3(size * (1 + (1 - squash) * 0.45f), size * squash, size * (1 + (1 - squash) * 0.45f));
             hitAge += dt;
             puppet.Paint(hitAge < FlashSeconds ? new Color(1.3f, 1.25f, 1.15f, 1) : hitAge < FlashSeconds * 1.8f ? new Color(0.03f, 0.02f, 0.06f, 0.75f) : default);

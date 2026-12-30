@@ -5,17 +5,17 @@ using Random = UnityEngine.Random;
 
 namespace TD.Presentation.Cinematic
 {
-    /// <summary>S05. Over the shoulder of the turret: the doors fall, the horde pours in, the runner is stopped at the lens.</summary>
+    /// <summary>S05. Over the shoulder of the turret: the doors fall, walkers pour in and the turret takes them one by one, but there are more and more.</summary>
     public sealed class ShotBreach : CineShot
     {
-        const float Burst = 0.46f;
+        const float Burst = 0.46f, First = 0.7f, Pause = 0.14f, Rate = 0.08f;
+        const int All = 19;
 
-        sealed class Guest { public CineActor a; public float start, dies; public Vector4[] way; public int hits; }
+        sealed class Guest { public CineActor a; public float start, dies; public Vector4[] way; }
 
         CineTurret turret;
         Transform left, right;
         readonly List<Guest> guests = new List<Guest>();
-        CineActor runner;
 
         public override void Defaults()
         {
@@ -28,7 +28,7 @@ namespace TD.Presentation.Cinematic
             {
                 Cam(0, V(1.95f, 1.75f, 11.7f), V(1.4f, 1.42f, 5), 38, 7),
                 Cam(1.6f, V(1.92f, 1.73f, 11.6f), V(1.38f, 1.4f, 5), 38, 6),
-                Cam(3, V(1.88f, 1.66f, 11.5f), V(1.42f, 1.46f, 5), 35, 3),
+                Cam(3, V(1.88f, 1.66f, 11.5f), V(1.15f, 1.32f, 5), 40, 5),
             };
             sunAngles = V(24, 12, 0);
             sunPower = 3.2f;
@@ -48,32 +48,28 @@ namespace TD.Presentation.Cinematic
             left = s.Find("door_l");
             right = s.Find("door_r");
             guests.Clear();
-            // Rows at the glass. The first three fall on the threshold, the others climb over them.
-            Add(20, 0.2f, 0.9f, -0.55f, 3.4f);
-            Add(21, 0.25f, 1.12f, 0.6f, 3.9f);
-            Add(22, 0.32f, 1.5f, 0, 4.7f);
-            Add(23, 0.45f, 2.02f, -0.85f, 5);
-            Add(24, 0.6f, 2.32f, 0.5f, 5.2f);
-            Add(25, 0.75f, 9, -0.4f, 5.4f);
-            Add(26, 0.95f, 9, 0.9f, 5.2f);
-            Add(27, 1.2f, 9, 0.2f, 5.4f);
-            Add(28, 1.4f, 9, -0.9f, 5.6f);
-            runner = s.Zombie("Runner", 7);
+            // Rows at the glass, three in each. The last of them still climb over the heap when the shot ends.
+            float[] lanes = { -0.55f, 0.6f, 0, -0.85f, 0.5f, -0.2f, 0.9f, -0.5f, 0.3f };
+            for (int i = 0; i < All; i++)
+            {
+                int row = Mathf.Min(i / 3, 4);
+                float dies = First + Pause * i;
+                Add(20 + i, row, Mathf.Max(0.2f + 0.1f * row + 0.04f * (i % 3), dies - 0.6f - 0.17f * row - 0.02f * i), dies, lanes[i % lanes.Length]);
+            }
             s.Spot(V(2.6f, 3.7f, 9), V(0.2f, 0.9f, 2.5f), new Color(1, 0.86f, 0.68f), 40, 62, 13, false);
             s.Motes(V(0.5f, 1.8f, 5), V(6, 3, 8), 260, 14);
         }
 
-        void Add(int seed, float start, float dies, float lane, float far)
+        void Add(int seed, int row, float start, float dies, float lane)
         {
-            float wait = -0.42f - 0.62f * ((seed - 20) / 3), end = start + (far * 1.45f - wait) / 3.2f;
-            guests.Add(new Guest { a = s.Zombie("Walking", seed), start = start, dies = dies, way = new[] { K(start, lane, wait), K(start + 0.35f, lane * 0.92f, wait + 0.75f), K(end, lane * 1.6f, far * 1.45f) } });
+            float wait = -0.42f - 0.62f * row, end = start + (8 - wait) / (row == 0 ? 4 : 5.2f);
+            guests.Add(new Guest { a = s.Zombie("Walking", seed), start = start, dies = dies, way = new[] { K(start, lane, wait), K(start + 0.28f, lane * 0.92f, wait + 0.85f), K(end, lane * 1.7f, 8) } });
         }
 
         protected override void Act()
         {
             Doors();
             foreach (Guest g in guests) Walker(g);
-            Runner();
             Turret();
             // Beams of the sun over the heads.
             for (int i = 0; i < 4; i++)
@@ -121,7 +117,7 @@ namespace TD.Presentation.Cinematic
                 s.Sound("hit/flesh", 0.8f);
                 s.Sound("zombie/die", 0.6f);
                 g.a.Hit();
-                g.a.Throw(V(Random.Range(-0.8f, 0.8f), 2.6f, -1.6f), true, 420);
+                g.a.Throw(V(Random.Range(-1.2f, 1.2f), 2.2f, -1.1f), true, 620);
             }
             g.a.Walk(at, 0, dt);
             if (g.a.Thrown) return;
@@ -132,45 +128,18 @@ namespace TD.Presentation.Cinematic
             p.Set(Puppet.Spine, t < Burst ? 8 : 20, 8 * Mathf.Sin(t * 5 + g.start * 7));
         }
 
-        void Runner()
-        {
-            const float jump = 1.98f, air = 2.42f, end = 2.86f;
-            Vector3 at = Path(t, K(1.2f, 0.6f, -3.4f), K(1.62f, 0.45f, -0.4f), K(jump, 0.6f, 2.5f), K(air, 1, 6.4f), K(end, 1.32f, 9.35f));
-            if (At(1.55f)) s.Sound("zombie/screech");
-            if (At(end))
-            {
-                s.Smack(runner.Bone(Puppet.Spine, V(0, 0.15f, 0.1f)), V(-0.2f, 0.3f, -1), 0.55f);
-                s.Sound("hit/flesh");
-                runner.Hit();
-                runner.Throw(V(-0.4f, 1.8f, -2.2f), true, 420);
-            }
-            runner.Walk(at, 6, dt);
-            if (runner.Thrown) return;
-            Puppet p = runner.puppet;
-            // One leap over the fallen ones, a step, one more to the lens.
-            float first = Line(t, jump - 0.24f, air - 0.14f), second = Line(t, air, end + 0.12f), up = 2.6f * first * (1 - first) + 2.9f * second * (1 - second * 0.62f) * 0.9f;
-            if (up <= 0) return;
-            p.rate = 30;
-            p.Set(Puppet.Spine, 26);
-            p.Set(Puppet.Head, -30);
-            p.Arms(-138, 4, 24, -12);
-            p.Leg(Puppet.LegL, -44, 80, -8);
-            p.Leg(Puppet.LegR, 20, 40, 8);
-            runner.Hang(at + V(0, runner.HipHeight + up, 0), Quaternion.Euler(16, 6, 0));
-        }
-
         void Turret()
         {
             Vector3 aim = V(0, 1.3f, 0);
             foreach (Guest g in guests) if (t < g.dies + 0.06f) { aim = g.a.Bone(Puppet.Spine, V(0, 0.15f, 0)); break; }
-            if (t > 2.36f) aim = runner.Bone(Puppet.Spine, V(0, 0.1f, 0));
             turret.Stand(ShotDiploma.Place, 0, 0.35f * Wobble(t, 40, 0.2f));
-            turret.Look(aim, dt, 22);
+            turret.Look(aim, dt, 34);
             turret.Step(dt);
-            // Short bursts: three or four nails before every fall.
-            foreach (Guest g in guests)
-                for (int i = 0; i < 3; i++) if (g.dies < 5 && At(g.dies - 0.17f + i * 0.085f)) turret.Fire(aim + Random.insideUnitSphere * 0.12f);
-            for (int i = 0; i < 6; i++) if (At(2.45f + i * 0.08f)) turret.Fire(aim + Random.insideUnitSphere * 0.1f);
+            // It does not stop: two nails for everyone.
+            if (t < First - 0.16f || t > First + Pause * All || !Every(Rate)) return;
+            Vector3 hit = aim + Random.insideUnitSphere * 0.14f;
+            turret.Fire(hit);
+            s.fx.Sparks(hit, new Color(1, 0.85f, 0.5f), 4, 3, 0.035f, 0.25f, V(0, 1, -1.5f));
         }
     }
 }

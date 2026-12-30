@@ -4,21 +4,20 @@ using static TD.Presentation.Cinematic.Cine;
 
 namespace TD.Presentation.Cinematic
 {
-    /// <summary>S07. A wall of zombies in the aisle, an idea, a cart with two gas bottles. Ends where S08 begins.</summary>
-    public sealed class ShotHorde : CineShot
+    /// <summary>S07. One take: a wall of zombies in the aisle, an idea, a cart with two gas bottles, a ride into the horde and a blast.</summary>
+    public sealed partial class ShotHorde : CineShot
     {
-        const float X = -8.2f, Taped = 1.75f, Hop = 2.18f;
+        const float X = -8.2f, Taped = 1.75f, Go = 2.5f, Hop = Go + Seat;
 
         CineActor hero, special;
-        Transform bat, cart, gas, tape;
+        Transform bat, plain, cart, tape;
         readonly Transform[] bottles = new Transform[2];
-        readonly List<(CineActor a, Vector3 at, float speed)> horde = new List<(CineActor, Vector3, float)>();
 
         public override void Defaults()
         {
             code = "S07";
-            length = 2.5f;
-            stills = new[] { 0, 36, 59 };
+            length = 7.5f;
+            stills = new[] { 0, 36, 96, 142, 179 };
             hand = 0.45f;
             aperture = 0.007f;
             keys = new[]
@@ -27,7 +26,15 @@ namespace TD.Presentation.Cinematic
                 Cam(0.8f, V(-7.3f, 1.55f, 5.9f), V(-8.15f, 1.16f, 14), 32),
                 Cam(1.25f, V(-6.5f, 0.98f, 7.5f), V(-8.1f, 0.75f, 10.6f), 24),
                 Cam(1.9f, V(-6.42f, 0.8f, 7.75f), V(-7.9f, 0.8f, 10.6f), 23),
+                // The camera rides behind the cart on its right side, so the nose of the cart points to the right of the picture.
                 Cam(2.5f, V(-6.45f, 0.95f, 7.9f), V(-7.7f, 0.98f, 10.6f), 23),
+                Cam(3.2f, V(-6.4f, 0.9f, 11.2f), V(-7.65f, 0.95f, 13.9f), 23),
+                Cam(4, V(-6.4f, 0.86f, 17.1f), V(-7.6f, 0.95f, 19.8f), 23),
+                Cam(4.8f, V(-6.5f, 0.8f, 22.2f), V(-7.8f, 1, 25.2f), 23),
+                Cam(5.6f, V(-6.8f, 0.7f, 23.8f), V(-8.2f, 1.1f, 27.6f), 22),
+                Cam(6.5f, V(-7.2f, 0.68f, 24.5f), V(-8.2f, 1.35f, 28), 22),
+                Cam(7.2f, V(-7.75f, 0.78f, 25.3f), V(-8.45f, 1.22f, 28), 24),
+                Cam(7.5f, V(-7.8f, 0.8f, 25.4f), V(-8.45f, 1.22f, 28), 24),
             };
             sunAngles = V(40, 38, 0);
             ambient = 0.85f;
@@ -40,35 +47,18 @@ namespace TD.Presentation.Cinematic
             hero = s.Actor("hero", Gait.Hero, 1);
             bat = s.Make("weapon/spiked_bat");
             HeroPose.InHand(hero, bat);
-            cart = s.Make("cart", V(X, 0, 10));
-            gas = s.Make("cart_gas", V(X, 0, 10));
-            gas.gameObject.SetActive(false);
-            gas.Find("FireL").localScale = gas.Find("FireR").localScale = Vector3.one * 0.001f;
+            plain = s.Make("cart", V(X, 0, 10));
             for (int i = 0; i < 2; i++) bottles[i] = s.Make("gas", V(-9.75f, 0, 10.9f + i * 0.45f), 90);
             tape = s.Make("tape");
             tape.gameObject.SetActive(false);
-            horde.Clear();
-            string[] kinds = { "Walking", "Walking", "Runner", "Walking", "Tank", "Walking", "Runner", "Walking", "Walking", "Special", "Walking", "Tank", "Walking", "Runner", "Walking", "Walking" };
-            for (int i = 0; i < kinds.Length; i++)
-            {
-                int row = i / 4, column = i % 4;
-                Add(kinds[i], 30 + i, V(-9.5f + column * 0.86f + (row % 2) * 0.24f, 0, 14.5f + row * 1.3f + (column * 7 % 3) * 0.35f));
-            }
-            special = horde[9].a;
-            Add("Boss", 60, V(-7.6f, 0, 21.4f));
+            SetupRam();
+            special = crowd[4].a;
         }
-
-        void Add(string kind, int seed, Vector3 at) => horde.Add((s.Zombie(kind, seed), at, kind == "Runner" ? 0.7f : 0.55f));
 
         protected override void Act()
         {
-            foreach ((CineActor a, Vector3 at, float speed) in horde)
-            {
-                float phase = at.x * 3 + at.z;
-                a.Walk(at - V(-0.05f * Mathf.Sin(t * 3 + phase), 0, t * speed), 180, dt);
-                a.puppet.Arms(-84 + 10 * Mathf.Sin(t * 5 + phase), 5, 12, -18);
-                a.puppet.Turn(Puppet.Spine, 6, 7 * Mathf.Sin(t * 4 + phase), 0);
-            }
+            Ram();
+            if (t >= Go) return;
             if (At(0.05f)) { s.Sound("zombie/roar"); s.Sound("boss_wave", 0.6f); }
             // Heavy steps.
             if (Every(0.42f)) { s.trauma = Mathf.Max(s.trauma, 0.2f); s.Sound("slam", 0.35f, 0.7f); }
@@ -77,15 +67,16 @@ namespace TD.Presentation.Cinematic
                 Vector3 p = special.Bone(Puppet.Spine, V(0, 0.3f, 0));
                 s.fx.Lightning(p, p + Random.insideUnitSphere * 0.7f, new Color(0.6f, 0.9f, 1, 1), 0.05f, 0.1f);
             }
-            Cart();
-            Hero();
+            Bottles();
+            if (t < Hop) Idea();
         }
 
-        void Cart()
+        // The cart shakes when a thing falls into it.
+        float Jolt => Wobble(t - 1, 32, 9) + Wobble(t - 1.3f, 32, 9) + Wobble(t - Taped, 34, 9) + Wobble(t - 2.02f, 34, 9);
+
+        void Bottles()
         {
-            Vector3 at = Path(t, K(1.9f, X, 10), K(2.05f, X, 10), K(2.5f, X, 10.15f), K(2.9f, X, 11.7f));
-            float jolt = Wobble(t - 1, 32, 9) + Wobble(t - 1.3f, 32, 9) + Wobble(t - Taped, 34, 9) + Wobble(t - 2.02f, 34, 9);
-            foreach (Transform c in new[] { cart, gas }) c.SetPositionAndRotation(at + V(0, 0.02f * Mathf.Abs(jolt), 0), Quaternion.Euler(0, 0, 2.6f * jolt));
+            plain.SetPositionAndRotation(cart.position, cart.rotation);
             for (int i = 0; i < 2; i++)
             {
                 float take = 0.74f + i * 0.31f, land = 1 + i * 0.3f, side = i == 0 ? -1 : 1;
@@ -117,38 +108,26 @@ namespace TD.Presentation.Cinematic
             if (At(1.4f)) s.Sound("hero/swing", 0.7f, 0.8f);
             if (At(Taped))
             {
-                cart.gameObject.SetActive(false);
+                plain.gameObject.SetActive(false);
                 foreach (Transform b in bottles) b.gameObject.SetActive(false);
-                gas.gameObject.SetActive(true);
-                s.Smack(gas.TransformPoint(V(0.3f, 0.5f, 0)), V(0, 1, 0), 0.55f);
+                s.Smack(cart.TransformPoint(V(0.3f, 0.5f, 0)), V(0, 1, 0), 0.55f);
                 s.Sound("tower/upgrade");
             }
-            if (At(2.02f)) { s.Smack(gas.TransformPoint(V(0.4f, 0.4f, -0.7f)), V(0.3f, 0.4f, -1), 0.2f); s.Sound("gas"); s.Sound("hit/metal", 0.8f, 1.2f); }
+            if (At(2.02f)) { s.Smack(cart.TransformPoint(V(0.4f, 0.4f, -0.7f)), V(0.3f, 0.4f, -1), 0.2f); s.Sound("gas"); s.Sound("hit/metal", 0.8f, 1.2f); }
             if (t < 2.02f) return;
             foreach (float side in new[] { -0.43f, 0.43f })
             {
-                Vector3 valve = gas.TransformPoint(V(side, 0.27f, -0.72f));
+                Vector3 valve = cart.TransformPoint(V(side, 0.27f, -0.72f));
                 if (Every(0.016f)) s.fx.Smoke(valve + V(0, 0, -0.1f), new Color(0.95f, 0.97f, 1, 0.55f), 1, 0.08f, 0.13f, 0.3f, 0.1f);
                 if (t > 2.3f && Every(0.03f)) s.fx.Sparks(valve, new Color(1, 0.7f, 0.25f), 2, 2.5f, 0.012f, 0.3f, V(0, 0.8f, -3));
                 if (t > 2.42f) s.fx.Now(FxShape.Dot, valve + V(0, 0, -0.15f), new Color(1, 0.6f, 0.2f, 0.7f), 0.5f);
             }
         }
 
-        void Hero()
+        void Idea()
         {
             Puppet p = hero.puppet;
             if (At(0.52f)) { HeroPose.OnBack(hero, bat); s.Sound("hero/swing", 0.6f, 0.9f); }
-            if (t >= Hop)
-            {
-                // The same jump on the board as at the start of S08.
-                float late = t - 2.5f, hop = Ease(late, -0.32f, -0.02f);
-                Vector3 seat = gas.TransformPoint(V(0, 0.17f, -0.72f));
-                hero.Walk(Vector3.Lerp(seat + V(0.1f, -0.17f, -0.55f), seat, hop) + V(0, Hump(late, -0.32f, -0.16f, 0) * 0.3f, 0), 0, dt);
-                HeroPose.Ride(p, 34 + 26 * Hump(late, -0.05f, 0.1f, 0.5f), 26 + 14 * Hump(late, 0, 0.15f, 0.7f), 10);
-                hero.Grab(true, () => gas.TransformPoint(V(-0.2f, 1.13f, -0.6f)), Ease(t, Hop, Hop + 0.1f));
-                hero.Grab(false, () => gas.TransformPoint(V(0.2f, 1.13f, -0.6f)), Ease(t, Hop, Hop + 0.1f));
-                return;
-            }
             Vector3 at = Path(t, K(-0.5f, -8.6f, 7.7f), K(0.05f, -8.55f, 8.35f), K(0.3f, -8.6f, 8.1f), K(0.5f, -8.7f, 8.2f), K(0.74f, -9.25f, 9.6f), K(1.36f, -9.2f, 9.75f), K(1.8f, -8.9f, 9.1f), K(2, -8.2f, 8.75f), K(Hop, X + 0.1f, 8.75f));
             hero.Walk(at, Keys(t, 0.3f, 6, 0.5f, -12, 0.74f, 14, 1, 60, 1.36f, 62, 1.8f, 100, 2, 14, Hop, 0), dt);
             // Oh. Shoulders fall, then a look to the left: bottles!
@@ -176,7 +155,7 @@ namespace TD.Presentation.Cinematic
             float slap = Hump(t, 1.86f, 2.02f, 2.16f);
             if (slap <= 0) return;
             p.Set(Puppet.Spine, 30, 0, 0, slap);
-            hero.Grab(false, () => gas.TransformPoint(V(0.42f, 0.42f + 0.6f * (1 - Line(t, 1.95f, 2.02f)), -0.7f)), slap);
+            hero.Grab(false, () => cart.TransformPoint(V(0.42f, 0.42f + 0.6f * (1 - Line(t, 1.95f, 2.02f)), -0.7f)), slap);
         }
     }
 }

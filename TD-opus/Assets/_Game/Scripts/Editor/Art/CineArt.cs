@@ -31,7 +31,13 @@ namespace TD.Editor
                 p.Value(part);
                 book.Save(Folder, p.Key, part);
             }
-            foreach (char c in "DEASTOCK") book.Save(Folder, "letter_" + c, Letter(c));
+            foreach (KeyValuePair<string, Action<Part>> p in CineStreetArt.Props)
+            {
+                var part = new Part(p.Key);
+                p.Value(part);
+                book.Save(Folder, p.Key, part);
+            }
+            foreach (char c in "DEASTOCKPLYZMBI") book.Save(Folder, "letter_" + c, Letter(c));
             book.Finish();
             Debug.Log("Trailer props: " + book.Vertices + " vertices");
         }
@@ -41,6 +47,8 @@ namespace TD.Editor
             // ---- In hands: along +z like the weapons of the game
             ["hammer"] = p => p.s.Paint(Rust, 0.4f).Tube(V(0, 0, -0.12f), V(0, 0, 0.1f), 0.022f, 0.02f, 8).Paint(Wood, 0.2f).Tube(V(0, 0, 0.08f), V(0, 0, 0.3f), 0.016f, -1, 7)
                 .Paint(Steel, 0.7f, 0.7f).Box(0, 0.01f, 0.32f, 0.05f, 0.12f, 0.055f, 0.012f).Tube(V(0, 0.06f, 0.32f), V(0, 0.115f, 0.32f), 0.032f, 0.036f, 10).Wedge(V(0, -0.14f, 0.32f), new Vector2(0.06f, 0.014f), new Vector2(0.045f, 0.045f), 0.1f),
+            // Points forward. Pins the bat in S03.
+            ["nail"] = p => p.s.Paint(Hex(0x555C66), 0.75f, 0.6f).Tube(V(0, 0, 0), V(0, 0, 0.36f), 0.02f, 0.018f, 8).Tube(V(0, 0, 0.36f), V(0, 0, 0.44f), 0.018f, 0.002f, 8).Tube(V(0, 0, -0.025f), V(0, 0, 0), 0.062f, 0.066f, 12),
             ["planks"] = p =>
             {
                 for (int i = 0; i < 3; i++) p.s.Paint(i == 1 ? Pale : Wood, 0.15f).Push(V(i * 0.012f - 0.012f, i * 0.045f, i * 0.05f), V(0, i * 3 - 3, 0)).Box(0, 0, 0, 0.17f, 0.038f, 1.15f, 0.006f).Pop();

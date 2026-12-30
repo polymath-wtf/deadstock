@@ -5,60 +5,38 @@ using Random = UnityEngine.Random;
 
 namespace TD.Presentation.Cinematic
 {
-    /// <summary>S08. The gas cart rams the horde: two riders on its nose, a jump in slow motion, a blast and three shelves like dominoes.</summary>
-    public sealed class ShotRam : CineShot
+    /// <summary>
+    /// The second half of S07, without a cut: two riders on the nose of the cart, a jump in slow motion, the Director on the nose, a blast and three shelves like dominoes.
+    /// Here "ride" and "run" are the times of the edit and of the world from the start of the cart.
+    /// </summary>
+    public sealed partial class ShotHorde
     {
-        const float Jump = 2.5f, Blast = 3.3f;
-        const float X = -8.2f;
+        const float Blast = 3.3f, Seat = -0.32f, Pace = 0.55f, Meet = 2.62f, Nose = 1.45f;
 
         sealed class Victim { public CineActor a; public float at; public Vector3 from, push; public bool back; }
 
-        CineActor hero, boss;
-        Transform cart, bat, fireL, fireR;
+        CineActor boss;
+        Transform fireL, fireR;
         readonly CineActor[] riders = new CineActor[2];
         readonly List<Victim> crowd = new List<Victim>();
         readonly List<CineActor> tail = new List<CineActor>();
         readonly Transform[] dominoes = new Transform[3];
         Light jets, blaze, face;
 
-        public override void Defaults()
-        {
-            code = "S08";
-            length = 5;
-            stills = new[] { 0, 36, 82, 119 };
-            hand = 0.5f;
-            aperture = 0.006f;
-            // The camera rides behind the cart on its right side, so the nose of the cart points to the right of the picture.
-            keys = new[]
-            {
-                Cam(0, V(-6.45f, 0.95f, 7.9f), V(-7.7f, 0.98f, 10.6f), 23),
-                Cam(0.7f, V(-6.4f, 0.9f, 11.2f), V(-7.65f, 0.95f, 13.9f), 23),
-                Cam(1.5f, V(-6.4f, 0.86f, 17.1f), V(-7.6f, 0.95f, 19.8f), 23),
-                Cam(2.3f, V(-6.5f, 0.8f, 22.2f), V(-7.8f, 1, 25.2f), 23),
-                Cam(3.1f, V(-6.8f, 0.7f, 23.8f), V(-8.2f, 1.1f, 27.6f), 22),
-                Cam(4, V(-7.2f, 0.68f, 24.5f), V(-8.2f, 1.35f, 28), 22),
-                Cam(4.7f, V(-7.75f, 0.78f, 25.3f), V(-8.45f, 1.22f, 28), 24),
-                Cam(5, V(-7.8f, 0.8f, 25.4f), V(-8.45f, 1.22f, 28), 24),
-            };
-            sunAngles = V(40, 38, 0);
-            ambient = 0.85f;
-            lampPower = 0.6f;
-            hidden = new[] { "Street", "Alley", "Fight" };
-        }
+        float ride => t - Go;
+        float run => w - Go;
 
-        protected override float Speed(float t) => Keys(t, 2.42f, 1, 2.55f, 0.35f, 3.05f, 0.35f, 3.18f, 1);
+        protected override float Speed(float t) => Keys(t - Go, 2.42f, 1, 2.55f, 0.35f, 3.05f, 0.35f, 3.18f, 1);
 
-        Vector3 CartAt(float w) => Path(w, K(-0.5f, X, 10), K(0, X, 10.15f), K(0.4f, X, 11.7f), K(1, X, 15.9f), K(1.7f, X, 20.9f), K(2.5f, X, 26.2f), K(2.93f, X, 30));
+        Vector3 CartAt(float at) => Path(at, K(-0.5f, X, 10), K(0, X, 10.15f), K(0.4f, X, 11.7f), K(1, X, 15.9f), K(1.7f, X, 20.9f), K(2.5f, X, 26.2f), K(2.93f, X, 30));
 
-        protected override void Setup()
+        void SetupRam()
         {
             crowd.Clear();
             cart = s.Make("cart_gas", CartAt(-0.5f));
+            cart.gameObject.SetActive(false);
             fireL = cart.Find("FireL");
             fireR = cart.Find("FireR");
-            hero = s.Actor("hero", Gait.Hero, 1);
-            bat = s.Make("weapon/spiked_bat");
-            HeroPose.OnBack(hero, bat);
             for (int i = 0; i < 2; i++) riders[i] = s.Zombie("Walking", 2 + i * 3);
             Add("Runner", 4, 1.2f, -0.95f, V(-6, 4.2f, 4.5f), true);
             Add("Tank", 5, 1.4f, 0.95f, V(3.2f, 4.2f, 11), true);
@@ -67,24 +45,22 @@ namespace TD.Presentation.Cinematic
             Add("Special", 8, 1.95f, -0.8f, V(-4, 5.2f, 9.5f), true);
             Add("Walking", 9, 2.1f, 0.8f, V(3.2f, 5.5f, 9), false);
             Add("Runner", 10, 2.3f, -0.2f, V(-0.6f, 7, 7), true);
-            // The crowd between them, so the aisle is as full as at the end of S07.
+            // The crowd between them.
             for (int i = 0; i < 10; i++)
             {
                 float side = i % 2 == 0 ? 1 : -1;
                 Add(i == 3 || i == 6 ? "Runner" : "Walking", 40 + i, 0.55f + i * 0.17f, side * (0.95f + 0.12f * (i % 3)), V(side * (2.6f + i % 3), 4.4f + i % 4 * 0.6f, 8 + i % 3 * 1.5f), i % 3 != 0);
             }
-            // The rest of the horde waits at the end: two for the nose of the cart, the others for the blast.
-            Add("Walking", 12, 2.62f, 0.1f, V(-3, 6, 7), true);
-            Add("Walking", 13, 2.8f, -0.3f, V(3, 6.5f, 5), false);
+            // The rest waits at the end by the walls, mostly on the left: the middle belongs to the Director.
             tail.Clear();
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
             {
-                CineActor a = s.Zombie(i == 1 ? "Tank" : i == 4 ? "Runner" : "Walking", 20 + i);
+                CineActor a = s.Zombie(i == 2 ? "Runner" : "Walking", 20 + i);
                 a.walls = new Vector2(-9.8f, -6.2f);
                 tail.Add(a);
             }
             boss = s.Zombie("Boss", 11);
-            boss.walls = new Vector2(-9, -5.6f);
+            boss.walls = new Vector2(-9.4f, -6.6f);
             for (int i = 0; i < 3; i++) dominoes[i] = s.Find("domino" + (i + 1));
             jets = Point(new Color(1, 0.55f, 0.2f), 5);
             // A soft light from our side, so the face is not a black hole against the fire.
@@ -117,29 +93,31 @@ namespace TD.Presentation.Cinematic
             crowd.Add(new Victim { a = a, at = at, from = CartAt(at) + V(side, 0, 0.75f), push = push, back = back });
         }
 
-        protected override void Act()
+        void Ram()
         {
             Cart();
-            Hero();
+            if (ride >= Seat) Rider();
             Riders();
             foreach (Victim v in crowd) Hit(v);
             Tail();
             Explosion();
             Dominoes();
+            Director();
         }
 
         void Cart()
         {
-            float roar = Ease(w, 0, 0.25f), after = t - Blast;
-            Vector3 at = CartAt(w);
+            float roar = Ease(run, 0, 0.25f), after = ride - Blast;
+            Vector3 at = CartAt(run);
             float rattle = roar * 0.012f;
-            cart.SetPositionAndRotation(at + V(Noise(w * 17, 1) * rattle, Mathf.Abs(Noise(w * 19, 2)) * rattle, 0), Quaternion.Euler(-5 * Hump(w, 0, 0.2f, 0.8f), (17 + Noise(w * 2.2f, 3) * 9) * Hump(w, 0.05f, 0.5f, 2.9f), Noise(w * 13, 4) * 1.4f * roar));
-            cart.gameObject.SetActive(after < 0);
-            float flicker = 0.85f + 0.3f * Mathf.PerlinNoise(w * 23, 3);
+            float jolt = ride < 0 ? Jolt : 0;
+            cart.SetPositionAndRotation(at + V(Noise(run * 17, 1) * rattle, 0.02f * Mathf.Abs(jolt) + Mathf.Abs(Noise(run * 19, 2)) * rattle, 0), Quaternion.Euler(-5 * Hump(run, 0, 0.2f, 0.8f), (17 + Noise(run * 2.2f, 3) * 9) * Hump(run, 0.05f, 0.5f, 2.9f), Noise(run * 13, 4) * 1.4f * roar + 2.6f * jolt));
+            cart.gameObject.SetActive(t >= Taped && after < 0);
+            float flicker = 0.85f + 0.3f * Mathf.PerlinNoise(run * 23, 3);
             fireL.localScale = fireR.localScale = new Vector3(1, 1, roar * flicker) + new Vector3(0.001f, 0.001f, 0.001f);
             jets.transform.position = at + V(0.2f, 0.25f, -2.1f);
             jets.intensity = after < 0 ? 3.4f * roar * flicker : 0;
-            if (At(-0.02f)) { s.Sound("skill/rocket_cart"); s.Sound("fire"); s.trauma = 0.4f; }
+            if (At(Go + -0.02f)) { s.Sound("skill/rocket_cart"); s.Sound("fire"); s.trauma = 0.4f; }
             if (after >= 0 || roar <= 0) return;
             foreach (Transform f in new[] { fireL, fireR })
             {
@@ -155,29 +133,30 @@ namespace TD.Presentation.Cinematic
             s.trauma = Mathf.Max(s.trauma, 0.24f * roar);
         }
 
-        void Hero()
+        void Rider()
         {
             Puppet p = hero.puppet;
-            float push = 2.5f, land = push + 0.36f, away = w - push;
+            float push = 2.5f, land = push + 0.36f, away = run - push;
             if (away < 0)
             {
                 // Both boots land on the board, then he sinks behind the handle.
-                float hop = Ease(t, -0.32f, -0.02f);
+                float hop = Ease(ride, -0.32f, -0.02f);
                 Vector3 seat = cart.TransformPoint(V(0, 0.17f, -0.72f));
-                hero.Walk(Vector3.Lerp(seat + V(0.1f, -0.17f, -0.55f), seat, hop) + V(0, Hump(t, -0.32f, -0.16f, 0) * 0.3f, 0), 0, dt);
-                float deep = 34 + 26 * Hump(t, -0.05f, 0.1f, 0.5f) + 10 * Noise(w * 5, 6) + 34 * Ease(t, 2.28f, 2.46f);
-                HeroPose.Ride(p, deep, 26 + 14 * Hump(t, 0, 0.15f, 0.7f), 10);
+                hero.Walk(Vector3.Lerp(seat + V(0.1f, -0.17f, -0.55f), seat, hop) + V(0, Hump(ride, -0.32f, -0.16f, 0) * 0.3f, 0), 0, dt);
+                float deep = 34 + 26 * Hump(ride, -0.05f, 0.1f, 0.5f) + 10 * Noise(run * 5, 6) + 34 * Ease(ride, 2.28f, 2.46f);
+                HeroPose.Ride(p, deep, 26 + 14 * Hump(ride, 0, 0.15f, 0.7f), 10);
                 Transform c = cart;
-                hero.Grab(true, () => c.TransformPoint(V(-0.2f, 1.13f, -0.6f)));
-                hero.Grab(false, () => c.TransformPoint(V(0.2f, 1.13f, -0.6f)));
+                float hold = Ease(ride, Seat, Seat + 0.1f);
+                hero.Grab(true, () => c.TransformPoint(V(-0.2f, 1.13f, -0.6f)), hold);
+                hero.Grab(false, () => c.TransformPoint(V(0.2f, 1.13f, -0.6f)), hold);
                 return;
             }
-            if (AtWorld(push)) { s.Sound("hero/dash"); s.fx.Smoke(cart.position + V(0, 0.3f, -0.8f), new Color(0.8f, 0.75f, 0.7f, 0.5f), 5, 0.3f, 0.4f, 0.5f, 0.3f); }
-            Vector3 way = Path(w, K(push, X, 25.5f), K(land, -9, 26.7f), K(land + 0.4f, -9.05f, 27.3f), K(land + 0.75f, -9, 27.4f));
-            if (w < land + 0.42f)
+            if (AtWorld(Go + push)) { s.Sound("hero/dash"); s.fx.Smoke(cart.position + V(0, 0.3f, -0.8f), new Color(0.8f, 0.75f, 0.7f, 0.5f), 5, 0.3f, 0.4f, 0.5f, 0.3f); }
+            Vector3 way = Path(run, K(push, X, 25.5f), K(land, -9, 26.7f), K(land + 0.4f, -9.05f, 27.3f), K(land + 0.75f, -9, 27.4f));
+            if (run < land + 0.42f)
             {
                 hero.Walk(way, -20, dt);
-                float roll = Ease(w, land - 0.04f, land + 0.42f), air = Line(away, 0, 0.36f), y = Mathf.Lerp(0.95f, 0.42f, air) + 0.55f * 4 * air * (1 - air);
+                float roll = Ease(run, land - 0.04f, land + 0.42f), air = Line(away, 0, 0.36f), y = Mathf.Lerp(0.95f, 0.42f, air) + 0.55f * 4 * air * (1 - air);
                 if (roll <= 0)
                 {
                     p.rate = 30;
@@ -190,22 +169,32 @@ namespace TD.Presentation.Cinematic
                 }
                 else HeroPose.Ball(p);
                 hero.Hang(way + V(0, y, 0), Quaternion.Euler(0, -20, 0) * Quaternion.Euler(Mathf.Lerp(18 * air, 360, roll), 0, -14 * (1 - roll)));
-                if (AtWorld(land)) { s.Sound("hero/step", 1); s.fx.Smoke(way, new Color(0.85f, 0.78f, 0.7f, 0.6f), 8, 0.4f, 0.5f, 0.6f, 0.4f); }
+                if (AtWorld(Go + land)) { s.Sound("hero/step", 1); s.fx.Smoke(way, new Color(0.85f, 0.78f, 0.7f, 0.6f), 8, 0.4f, 0.5f, 0.6f, 0.4f); }
                 return;
             }
-            // Gets up against the fire: from a knee to the full height, a look over the shoulder to us.
-            float up = Ease(t, 3.95f, 4.55f), turn = Ease(t, 4.15f, 4.75f), fix = Ease(t, 4.5f, 4.72f);
-            hero.Walk(way, Mathf.Lerp(-20, 158, turn), dt);
+            // Gets up against the fire: from a knee to the full height, takes the bat from the back, puts it on the shoulder and looks far to the right, proud of himself.
+            float up = Ease(ride, 3.95f, 4.55f), turn = Ease(ride, 4.12f, 4.66f), take = Ease(ride, 4, 4.24f), swing = Ease(ride, 4.24f, 4.7f), proud = Ease(ride, 4.4f, 4.76f), breath = proud * Mathf.Sin((ride - 4.6f) * 3.2f);
+            hero.Walk(way, Mathf.Lerp(-20, 130, turn), dt);
             p.rate = 14;
+            p.Set(Puppet.Hips, 0);
             p.Crouch(74 * (1 - up) + 6, 10);
-            p.Set(Puppet.Spine, Mathf.Lerp(42, 4, up), 0, 0);
-            p.Set(Puppet.Head, Mathf.Lerp(18, -4, up), 14 * turn);
+            p.Set(Puppet.Spine, Mathf.Lerp(42, 4, up) - 12 * proud - 2 * breath, 0, 0);
+            p.Set(Puppet.Head, Mathf.Lerp(18, -4, up) - 6 * proud, -4 * proud);
             p.Set(Puppet.ArmL, Mathf.Lerp(-58, -14, up), 10, -12);
             p.Set(Puppet.ForeL, -36);
             p.Set(Puppet.ArmR, Mathf.Lerp(-40, -4, up), 0, 16);
             p.Set(Puppet.ForeR, -26);
-            if (fix > 0) hero.Grab(false, () => hero.Bone(Puppet.Head, V(0.13f, 0.27f, 0.16f)), fix);
-            if (t > 3.9f && Every(0.05f)) s.fx.Smoke(hero.Bone(Puppet.Head, V(0, 0.4f, -0.05f)), new Color(0.3f, 0.28f, 0.28f, 0.4f), 1, 0.05f, 0.14f, 0.6f, 0.9f);
+            // The left fist rests on the belt.
+            hero.Grab(true, () => hero.Bone(Puppet.Hips, V(-0.25f, 0.1f, 0.03f)), proud);
+            p.Set(Puppet.HandL, 0, 60, 0, proud);
+            if (At(Go + 4.24f)) { HeroPose.InHand(hero, bat); s.Sound("hero/swing", 0.7f, 0.9f); }
+            if (At(Go + 4.7f)) s.Sound("hit/wood", 0.7f, 1.2f);
+            // The right one goes from the handle behind the hip, around the side, to the chest.
+            Vector3 fist = swing < 0.5f ? Vector3.Lerp(V(0.36f, 0, -0.26f), V(0.56f, 0.12f, 0.1f), swing * 2) : Vector3.Lerp(V(0.56f, 0.12f, 0.1f), V(0.2f, 0.22f, 0.22f), swing * 2 - 1);
+            hero.Grab(false, () => hero.Bone(Puppet.Spine, fist), take);
+            Vector3 along = swing < 0.5f ? Vector3.Slerp(V(-0.55f, 0.83f, 0), V(0.62f, 0.78f, 0.1f), swing * 2) : Vector3.Slerp(V(0.62f, 0.78f, 0.1f), V(0.2f, 0.6f, -0.76f), swing * 2 - 1);
+            if (ride >= 4.24f) hero.Strike(Quaternion.Euler(8 * Wobble(ride - 4.7f, 17, 7), hero.yaw, 0) * along, 1);
+            if (ride > 3.9f && Every(0.05f)) s.fx.Smoke(hero.Bone(Puppet.Head, V(0, 0.4f, -0.05f)), new Color(0.3f, 0.28f, 0.28f, 0.4f), 1, 0.05f, 0.14f, 0.6f, 0.9f);
         }
 
         void Riders()
@@ -215,23 +204,23 @@ namespace TD.Presentation.Cinematic
                 CineActor a = riders[i];
                 float hit = 0.6f + i * 0.3f, side = i == 0 ? -0.2f : 0.36f;
                 Vector3 meet = CartAt(hit) + V(side * 1.2f, 0, 1.15f);
-                if (AtWorld(hit))
+                if (AtWorld(Go + hit))
                 {
                     s.Smack(meet + V(0, 1, -0.2f), V(0, 0.4f, 1), 1);
                     s.Sound("hit/flesh");
                     s.Sound(i == 0 ? "zombie/groan" : "zombie/growl", 0.8f);
                     a.Hit();
                 }
-                if (t >= Blast)
+                if (ride >= Blast)
                 {
-                    if (At(Blast)) a.Throw(V(i == 0 ? -2.6f : 3, 7.2f + i, -4.6f - i), i == 0, 620, 1);
+                    if (At(Go + Blast)) a.Throw(V(i == 0 ? -2.6f : 3, 7.2f + i, -4.6f - i), i == 0, 620, 1);
                     a.Walk(meet, 180, dt);
                     continue;
                 }
-                a.Walk(w < hit ? meet + V(0, 0, (hit - w) * 1.2f) : meet, 180, dt);
+                a.Walk(run < hit ? meet + V(0, 0, (hit - run) * Pace) : meet, 180, dt);
                 Puppet p = a.puppet;
-                if (w < hit) { p.Arms(-92, 6, 8, -16); continue; }
-                float fold = Ease(w, hit, hit + 0.12f), kick = Mathf.Sin(w * 19 + i * 2);
+                if (run < hit) { p.Arms(-90 + 8 * Mathf.Sin(run * 5 + i), 6, 8, -16); continue; }
+                float fold = Ease(run, hit, hit + 0.12f), kick = Mathf.Sin(run * 19 + i * 2);
                 p.rate = 34;
                 p.Set(Puppet.Spine, 34 + kick * 3, i == 0 ? 10 : -8, kick * 3);
                 p.Set(Puppet.Head, -58 + kick * 6, i == 0 ? -14 : 16, kick * 7);
@@ -248,15 +237,17 @@ namespace TD.Presentation.Cinematic
 
         void Hit(Victim v)
         {
-            if (AtWorld(v.at))
+            if (AtWorld(Go + v.at))
             {
                 s.Smack(v.from + V(0, 0.9f, 0), v.push.normalized, 1);
                 s.Sound("hit/flesh", 0.8f);
                 v.a.Hit();
                 v.a.Throw(v.push, v.back, 560, v.back ? 0 : 1);
             }
-            v.a.Walk(v.from + V(0, 0, (v.at - w) * 1.1f), 180, dt);
-            if (!v.a.Thrown) v.a.puppet.Arms(-88, 6, 10, -20);
+            v.a.Walk(v.from + V(0, 0, (v.at - run) * Pace), 180, dt);
+            if (v.a.Thrown) return;
+            v.a.puppet.Arms(-86 + 9 * Mathf.Sin(run * 5 + v.at * 9), 6, 10, -20);
+            v.a.puppet.Turn(Puppet.Spine, 6, 7 * Mathf.Sin(run * 4 + v.at * 7), 0);
         }
 
         void Tail()
@@ -264,19 +255,19 @@ namespace TD.Presentation.Cinematic
             for (int i = 0; i < tail.Count; i++)
             {
                 CineActor a = tail[i];
-                float side = i % 2 == 0 ? -1 : 1;
-                Vector3 at = V(X + side * (1.15f + 0.35f * (i / 2 % 2)), 0, 28.6f + i * 0.42f - 0.55f * w);
-                if (At(Blast + 0.03f)) { a.Throw(i == 1 ? V(1.5f, 4.5f, 5) : V(side * 2.4f, 6 + i % 3, -4 + i % 3 * 2.2f), i % 2 == 0, 600, 1); }
+                float side = i < 3 ? -1 : 1;
+                Vector3 at = V(X + side * (1.25f + 0.2f * (i % 2)), 0, 29.2f + i * 0.75f - 0.55f * run);
+                if (At(Go + Blast + 0.03f)) { a.Throw(V(side * 2.4f, 6 + i % 3, -4 + i % 3 * 2.2f), i % 2 == 0, 600, 1); }
                 a.Walk(at, 180 + side * 8, dt);
-                if (!a.Thrown) a.puppet.Arms(-84 + 8 * Mathf.Sin(w * 5 + i), 6, 10, -20);
+                if (!a.Thrown) a.puppet.Arms(-84 + 8 * Mathf.Sin(run * 5 + i), 6, 10, -20);
             }
         }
 
         void Explosion()
         {
-            float after = t - Blast;
+            float after = ride - Blast;
             Vector3 p = V(X, 1.1f, 30.6f);
-            if (At(Blast))
+            if (At(Go + Blast))
             {
                 s.trauma = 1;
                 s.Sound("boom");
@@ -294,12 +285,12 @@ namespace TD.Presentation.Cinematic
                     s.Toss(part, i == 0 ? V(0.6f, 4.4f, -7.5f) : V(Random.Range(-3f, 3), Random.Range(4f, 8), Random.Range(-7f, -2)), Random.Range(300, 900), i == 0 ? 0.09f : 0.08f);
                 }
             }
-            if (At(Blast + 0.14f)) s.Fireball(p + V(-0.7f, 1.3f, -0.3f), 1.3f);
-            if (At(Blast + 0.24f)) s.Fireball(p + V(0.9f, 0.9f, 0.4f), 1.4f);
+            if (At(Go + Blast + 0.14f)) s.Fireball(p + V(-0.7f, 1.3f, -0.3f), 1.3f);
+            if (At(Go + Blast + 0.24f)) s.Fireball(p + V(0.9f, 0.9f, 0.4f), 1.4f);
             blaze.transform.position = p + V(0, 1.6f, -0.8f);
-            blaze.intensity = after < 0 ? 0 : (60 * Mathf.Exp(-after * 5) + 16) * (0.85f + 0.3f * Mathf.PerlinNoise(t * 11, 5));
-            if (At(Blast + 0.42f)) s.fx.Smoke(p + V(0, 1.6f, 0), new Color(0.17f, 0.12f, 0.12f, 0.75f), 14, 1.9f, 1.7f, 1.7f, 0.9f);
-            face.intensity = 7 * Ease(t, 3.9f, 4.5f);
+            blaze.intensity = after < 0 ? 0 : (60 * Mathf.Exp(-after * 5) + 16) * (0.85f + 0.3f * Mathf.PerlinNoise(ride * 11, 5));
+            if (At(Go + Blast + 0.42f)) s.fx.Smoke(p + V(0, 1.6f, 0), new Color(0.17f, 0.12f, 0.12f, 0.75f), 14, 1.9f, 1.7f, 1.7f, 0.9f);
+            face.intensity = 7 * Ease(ride, 3.9f, 4.5f);
             if (after < 0.1f) return;
             if (Every(0.02f))
             {
@@ -310,9 +301,9 @@ namespace TD.Presentation.Cinematic
             if (Every(0.06f)) s.fx.Sparks(V(X + Random.Range(-2, 2f), 0.8f, 31), new Color(1, 0.65f, 0.25f), 2, 1.5f, 0.05f, 1.4f, V(0, 2.4f, -0.8f));
         }
 
-        static float Drop(float t, float a, float b, float from, float to)
+        static float Drop(float at, float a, float b, float from, float to)
         {
-            float k = Line(t, a, b);
+            float k = Line(at, a, b);
             return Mathf.Lerp(from, to, k * k);
         }
 
@@ -320,28 +311,55 @@ namespace TD.Presentation.Cinematic
         {
             float[] angles =
             {
-                Drop(t, Blast, 3.62f, 0, 48) + Drop(t, 3.75f, 4.35f, 0, 20),
-                Drop(t, 3.6f, 3.98f, 0, 42) + Drop(t, 4.05f, 4.5f, 0, 32),
-                Drop(t, 3.96f, 4.42f, 0, 86),
+                Drop(ride, Blast, 3.62f, 0, 48) + Drop(ride, 3.75f, 4.35f, 0, 20),
+                Drop(ride, 3.6f, 3.98f, 0, 42) + Drop(ride, 4.05f, 4.5f, 0, 32),
+                Drop(ride, 3.96f, 4.42f, 0, 86),
             };
             for (int i = 0; i < 3; i++) dominoes[i].localRotation = Quaternion.Euler(angles[i], 0, 0);
             for (int i = 0; i < 3; i++)
-                if (At(i == 0 ? 3.62f : i == 1 ? 3.98f : 4.42f))
+                if (At(Go + i == 0 ? 3.62f : i == 1 ? 3.98f : 4.42f))
                 {
                     s.trauma = Mathf.Max(s.trauma, 0.7f);
                     s.Sound(i == 2 ? "slam" : "wood_break");
                     s.Tins(V(X, 1.8f, 32.6f + i * 2), V(0, 2, -2.5f), 14, 1);
                     s.fx.Smoke(V(X, 0.4f, 33 + i * 2), new Color(0.75f, 0.62f, 0.5f, 0.6f), 12, 1.6f, 1.3f, 1.3f, 0.8f);
                 }
-            // The Director stands beside the first shelf and meets the blast with his chest.
-            if (At(1.7f)) s.Sound("boss_wave", 0.6f);
-            if (At(Blast + 0.04f)) { boss.Hit(); boss.Throw(V(0.2f, 5.4f, 1.8f), true, 300); }
-            boss.Walk(V(-6.2f, 0, 31.5f - 0.35f * w), 186, dt);
+        }
+
+        /// <summary>The Director stands in the way with open arms. The cart takes him on the nose and drives on until the blast.</summary>
+        void Director()
+        {
+            if (At(Go + 1.5f)) s.Sound("boss_wave", 0.6f);
+            Vector3 meet = CartAt(Meet) + V(0, 0, Nose);
+            float hit = Ease(run, Meet, Meet + 0.05f);
+            if (AtWorld(Go + Meet))
+            {
+                s.Smack(meet + V(0, 1.1f, -0.5f), V(0, 0.5f, -0.6f), 1.3f);
+                s.Sound("slam", 1.2f);
+                s.Sound("crash", 0.8f);
+                s.Sound("zombie/roar", 1, 0.8f);
+                s.trauma = 0.9f;
+                boss.Hit();
+            }
+            if (At(Go + Blast + 0.03f)) boss.Throw(V(1.1f, 7, -1.6f), false, 420, 1);
+            boss.Walk(run < Meet ? meet + V(0, 0, 0.5f * (Meet - run)) : CartAt(run) + V(0, 0, Nose), 180, dt);
             if (boss.Thrown) return;
-            float roar = Ease(t, 1.6f, 1.9f);
-            boss.puppet.Arms(-30 * roar, 0, 20 + 65 * roar, -30);
-            boss.puppet.Set(Puppet.Spine, -16, 0, 0, roar);
-            boss.puppet.Set(Puppet.Head, -36, 0, 0, roar);
+            Puppet p = boss.puppet;
+            float roar = Ease(ride, 1.3f, 1.6f) * (1 - hit);
+            p.Arms(-40, 0, 72, -34, roar);
+            p.Set(Puppet.Spine, -14, 0, 0, roar);
+            p.Set(Puppet.Head, -20, 0, 0, roar);
+            if (hit <= 0) return;
+            // Folds over the planks, the heels scratch the floor.
+            float kick = Mathf.Sin(run * 40);
+            p.rate = 36;
+            p.Set(Puppet.Hips, 0, 0, 0, hit);
+            p.Set(Puppet.Spine, 30 + 4 * kick, 0, 4 * kick, hit);
+            p.Set(Puppet.Head, -40, 0, 8 * kick, hit);
+            p.Arms(-84, 0, 34 + 6 * kick, -24, hit);
+            p.Leg(Puppet.LegL, -30, 22, -14);
+            p.Leg(Puppet.LegR, -38, 14, 14);
+            if (Every(0.012f)) foreach (int foot in new[] { Puppet.FootL, Puppet.FootR }) s.fx.Smoke(boss.Bone(foot), new Color(0.85f, 0.78f, 0.7f, 0.5f), 1, 0.12f, 0.3f, 0.4f, 0.3f);
         }
     }
 }

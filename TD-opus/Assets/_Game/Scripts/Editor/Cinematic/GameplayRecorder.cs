@@ -27,7 +27,9 @@ namespace TD.Editor.Cinematic
         [Serializable]
         public sealed class Take
         {
-            public string name = "take", theme = "retro", melee = "spiked_bat";
+            public string name = "take", theme = "retro", melee = "spiked_bat", ranged = "bow";
+            /// <summary>A staged fight from GameplayStage. Empty: bots play from the first wave.</summary>
+            public string scene = "";
             public bool horde;
             public int seed = 7, wave = 2;
             /// <summary>Second of the wave to start from, and how long to film.</summary>
@@ -38,6 +40,9 @@ namespace TD.Editor.Cinematic
             public float zoom = 2;
             /// <summary>From the hero or the possessed zombie to the camera. The game has 19.</summary>
             public float distance = 14.5f;
+            /// <summary>Seconds of the glide to the point where the scene ends, see GameplayStage.Eye.</summary>
+            public float glide = 2;
+            public float shake = 1;
         }
 
         static MatchRunner runner;
@@ -64,15 +69,18 @@ namespace TD.Editor.Cinematic
             app.Play(take.horde ? ControllerKind.Bot : ControllerKind.Human, take.horde ? ControllerKind.Human : ControllerKind.Bot, take.seed);
             app.Profile.theme = theme;
             app.Match.extraPrep = 0;
-            app.Match.heroLoadout = new HeroLoadout { melee = take.melee, skillCaps = new[] { 3, 3, 3 } };
-            app.Match.hordeLoadout = new HordeLoadout { typeCaps = new[] { 2, 2, 2, 2 } };
+            app.Match.heroLoadout = new HeroLoadout { melee = take.melee, ranged = take.ranged, skillCaps = new[] { 3, 3, 3 } };
+            app.Match.hordeLoadout = new HordeLoadout { typeCaps = string.IsNullOrEmpty(take.scene) ? new[] { 2, 2, 2, 2 } : new[] { 1, 1, 1, 1 } };
             yield return null;
             yield return null;
 
             runner = Object.FindAnyObjectByType<MatchRunner>();
             var rig = Object.FindAnyObjectByType<CameraRig>();
             MatchSim m = runner.Sim;
-            if (take.horde) m.hordeController = new HordeBot(new HordeSenses(m), new CommandPort(m, Side.Zombie), take.seed * 31 + 1);
+            ZombieView.BodyTint = string.IsNullOrEmpty(take.scene) ? 1 : 0.35f;
+            bool staged = !string.IsNullOrEmpty(take.scene);
+            if (staged) GameplayStage.Open(m);
+            else if (take.horde) m.hordeController = new HordeBot(new HordeSenses(m), new CommandPort(m, Side.Zombie), take.seed * 31 + 1);
             else m.heroController = new HeroBot(new HeroSenses(m), new CommandPort(m, Side.Hero), take.seed * 31);
 
             var lens = new SerializedObject(rig);
@@ -90,12 +98,20 @@ namespace TD.Editor.Cinematic
 
             Time.captureDeltaTime = 1f / Rate;
             pace = 8;
-            while (!m.Ended && !(m.waves.WaveNumber >= take.wave && m.waves.Phase == MatchPhase.Wave && m.waves.WaveTime >= take.from))
+            while (!m.Ended && !(staged ? GameplayStage.Skip(take.wave, take.from) : m.waves.WaveNumber >= take.wave && m.waves.Phase == MatchPhase.Wave && m.waves.WaveTime >= take.from))
             {
                 if (take.horde) Look(m, rig, take);
                 yield return null;
             }
             pace = 1;
+            if (staged && !m.Ended)
+            {
+                GameplayStage.Set(take.scene);
+                // The match stands still until the banner of the wave is gone and the camera is over the hero.
+                pace = 0;
+                for (float until = Time.unscaledTime + 8; Time.unscaledTime < until;) yield return null;
+                pace = 1;
+            }
             if (m.Ended) { PlayerLoop.SetPlayerLoop(was); Finish("match ended early"); app.OpenMenu(); yield break; }
 
             Directory.CreateDirectory(Out);
@@ -105,16 +121,28 @@ namespace TD.Editor.Cinematic
             byte[] bytes = null;
             var port = new CommandPort(m, Side.Zombie);
             var end = new WaitForEndOfFrame();
-            float start = m.Time;
+            float start = m.Time, glide = 0;
+            Vector2 eye = default;
+            var path = new System.Text.StringBuilder();
+            rig.FilmStep = 1f / Rate;
+            rig.FilmShake = take.shake;
             for (int f = 0; f < take.length * Rate && !m.Ended; f++)
             {
-                if (take.horde)
+                if (take.horde && !staged)
                 {
                     if (take.possess < 0 && m.possession.Body != null) m.possession.Release();
                     if (take.possess >= 0 && f == Mathf.RoundToInt(take.possess * Rate)) Enter(m, port);
                     Look(m, rig, take);
                 }
+                if (staged && GameplayStage.Eye != null)
+                {
+                    // The hero runs on, the camera does not: one even glide to the last thing to see.
+                    if (glide <= 0) eye = rig.Focus;
+                    glide += 1f / Rate;
+                    rig.FilmLook = Vector2.Lerp(eye, GameplayStage.Eye.Value, Mathf.SmoothStep(0, 1, glide / take.glide));
+                }
                 yield return end;
+                path.AppendLine(FormattableString.Invariant($"{f} hero {m.hero.pos.x:0.00} {m.hero.pos.y:0.00} aim {m.hero.aim.x:0.00} {m.hero.aim.y:0.00} eye {rig.Focus.x:0.00} {rig.Focus.y:0.00} hp {m.hero.hp:0}"));
                 ScreenCapture.CaptureScreenshotIntoRenderTexture(shot);
                 RenderTexture.active = shot;
                 page.ReadPixels(new Rect(0, 0, page.width, page.height), 0, 0);
@@ -124,6 +152,10 @@ namespace TD.Editor.Cinematic
                 data.CopyTo(bytes);
                 pipe.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
             }
+            File.WriteAllText($"{Out}/{take.name}.path.txt", path.ToString());
+            rig.FilmStep = 0;
+            rig.FilmShake = 1;
+            rig.FilmLook = null;
             pipe.StandardInput.Close();
             pipe.WaitForExit(60000);
             PlayerLoop.SetPlayerLoop(was);
@@ -142,6 +174,7 @@ namespace TD.Editor.Cinematic
         static void Finish(string report)
         {
             Time.captureDeltaTime = 0;
+            ZombieView.BodyTint = 1;
             Report = report;
             Busy = false;
         }

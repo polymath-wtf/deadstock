@@ -8,16 +8,16 @@
 
 | Файл | Что это | Где нужен |
 |---|---|---|
-| [concept-art-hero.png](../refs/concept-art-hero.png) | Инженер, 4 вида + испуг и раздумье | S01–S04, S06–S08 |
-| [concept-art-walker.png](../refs/concept-art-walker.png) | Ходок, кепка прямо и набок | S01, S05–S08 |
-| [concept-art-runner.png](../refs/concept-art-runner.png) | Бегун №13 | S01, S05–S08 |
-| [concept-art-heavy.png](../refs/concept-art-heavy.png) | Громила | S07, S08 |
+| [concept-art-hero.png](../refs/concept-art-hero.png) | Инженер, 4 вида + испуг и раздумье | S01–S04, S06, S07 |
+| [concept-art-walker.png](../refs/concept-art-walker.png) | Ходок, кепка прямо и набок | S01, S05–S07 |
+| [concept-art-runner.png](../refs/concept-art-runner.png) | Бегун №13 | S01, S06, S07 |
+| [concept-art-heavy.png](../refs/concept-art-heavy.png) | Громила | S07 |
 | [concept-art-electrician.png](../refs/concept-art-electrician.png) | Проводник | S07 |
-| [concept-art-boss.png](../refs/concept-art-boss.png) | Директор | S07, S08 |
+| [concept-art-boss.png](../refs/concept-art-boss.png) | Директор | S07 |
 | [shop.png](../refs/shop.png) | Улица и фасад | S01 |
 | [nail.png](../refs/nail.png) | Ручной гвоздомёт | S02, S03 |
 | [nailgun.png](../refs/nailgun.png) | Турель, снизу справа пустая тренога | S03–S05 |
-| [bat.png](../refs/bat.png) | Слева гладкая бита, справа с гвоздями | S02–S04, S06–S08 |
+| [bat.png](../refs/bat.png) | Слева гладкая бита, справа с гвоздями | S02–S04, S06, S07 |
 | [hammer.png](../refs/hammer.png) | Доски с молотком | S02, S03 |
 | [diplom.png](../refs/diplom.png) | Диплом | S04, S05 |
 | [telega.png](../refs/telega.png) | Старая тележка с ракетами | Только для сборки `gas-cart.png` |
@@ -165,7 +165,7 @@ One horizontal 16:9 location plate in the store of Image 2: a freestanding heavy
 
 ### R06D · длинный ряд с холодильниками
 
-Для S07 и S08. Готово: используем [v1 s18.png](<../shots/v0/v1 s18.png>), [v1 s20.png](<../shots/v0/v1 s20.png>) и [v1 s21.png](<../shots/v0/v1 s21.png>). Холодильники слева, оранжевые стеллажи справа, в конце поперёк стоит полка с жёлтой рамой.
+Для S07. Готово: используем [v1 s18.png](<../shots/v0/v1 s18.png>), [v1 s20.png](<../shots/v0/v1 s20.png>) и [v1 s21.png](<../shots/v0/v1 s21.png>). Холодильники слева, оранжевые стеллажи справа, в конце поперёк стоит полка с жёлтой рамой.
 
 ## Инструменты и реквизит
 
@@ -243,7 +243,7 @@ One 16:9 horizontal comparison sheet. Two full side views at exactly the same sc
 
 ### R18 · газовая тележка → `gas-cart.png`
 
-Для S07 и S08. Вход: 1 — [telega.png](../refs/telega.png). 2 — [v1 s21.png](<../shots/v0/v1 s21.png>), посадка героя и подножка.
+Для S07. Вход: 1 — [telega.png](../refs/telega.png). 2 — [v1 s21.png](<../shots/v0/v1 s21.png>), посадка героя и подножка.
 
 ```text
 One horizontal 16:9 prop sheet on flat neutral grey, stylized 3D game art with clean ink outlines. LEFT half: the plain cart from the left half of Image 1, and beside it a waist-high open wire rack holding three identical red gas cylinders with rounded shoulders, brass valves and small steel handwheels. RIGHT half: the same cart converted by hand. Two of those red gas cylinders lie horizontally, low, one along each side of the lower frame at wheel height, strapped with wide yellow tape, brass valves pointing BACKWARD past the handle end. At the front a rough ram of two short planks with a row of steel nails. The red handle and the flat rear footboard of Image 2 stay free for a standing rider. Show the converted cart twice: side view facing right, and rear-left three-quarter view as in Image 2. No rocket pods, fins, fire, people or lettering.

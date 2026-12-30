@@ -17,16 +17,15 @@
 
 | Кадр | Длина | Кадров | F | M | M2 | L | Листы по важности |
 |---|---:|---:|---:|---:|---:|---:|---|
-| S01 | 3,5 с | 84 | 0 | 34 | | 83 | `concept-art-hero` · `concept-art-runner` · `concept-art-walker` · `civilians` · `shop` |
+| S01 | 3,75 с | 90 | 0 | 44 | | 89 | `concept-art-hero` · `concept-art-runner` · `concept-art-walker` · `civilians` · `shop` |
 | S02 | 3,0 с | 72 | 0 | 43 | | 71 | `concept-art-hero` · `bat` · `nail` · `hammer` · `hall-rack` |
-| S03 | 2,5 с | 60 | 0 | 31 | | 59 | `concept-art-hero` · `nailgun` · `bat` · `hammer` · `bench` |
+| S03 | 3,2 с | 77 | 0 | 20 | 48 | 76 | `concept-art-hero` · `nailgun` · `bat` · `hammer` · `bench` |
 | S04 | 4,5 с | 108 | 0 | 46 | 62 | 107 | `concept-art-hero` · `nailgun` · `diplom` · `bat` |
-| S05 | 3,0 с | 72 | 0 | 14 | | 71 | `nailgun` · `concept-art-walker` · `concept-art-runner` · `hall-doors` |
-| S06 | 6,0 с | 144 | 0 | 65 | 106 | 143 | `concept-art-hero` · `concept-art-runner` · `concept-art-walker` · `bat` · `hall-grocery` |
-| S07 | 2,5 с | 60 | 0 | 36 | | 59 | `concept-art-hero` · `gas-cart` · `concept-art-boss` · `concept-art-heavy` · `concept-art-electrician` · `concept-art-walker` |
-| S08 | 5,0 с | 120 | 0 | 36 | 82 | 119 | `concept-art-hero` · `gas-cart` · `concept-art-walker` · `concept-art-boss` · `bat` |
-| S09 | 2,0 с | 48 | 0 | 16 | | 47 | Кадр логотипа из Unity. Проще взять логотип без стилизации |
-| S10 | 16,9 с | 406 | — | — | | — | Не стилизуем: живая игра с интерфейсом |
+| S05 | 3,0 с | 72 | 0 | 14 | | 71 | `nailgun` · `concept-art-walker` · `hall-doors` |
+| S06 | 6,5 с | 156 | 0 | 65 | 106 | 155 | `concept-art-hero` · `concept-art-runner` · `concept-art-walker` · `bat` · `hall-grocery` |
+| S07 | 7,5 с | 180 | 0 | 36 | 96, 142 | 179 | `concept-art-hero` · `gas-cart` · `concept-art-walker` · `concept-art-boss` · `concept-art-heavy` · `bat` |
+| S09 | 2,3 с | 55 | 0 | 16 | | 54 | Кадр логотипа из Unity. Проще взять логотип без стилизации |
+| S10 | 25,3 с | 608 | — | — | | — | Не стилизуем: живая игра с интерфейсом и вставка S08 |
 
 ## Общая часть
 
@@ -38,7 +37,7 @@ Restyle the source clip. Keep its camera path, timing, action, silhouettes and o
 
 ### S01 · улица
 ```text
-The engineer strolls toward the camera with a relaxed smile. At 0.5 s a runner bolts from the street behind him and tackles the man in cream, his paper bag bursts; a walker grabs the woman in lavender. At 0.9 s the engineer looks back and recoils; at 1.4 s he turns to the camera, shoots one finger up with a delighted face and a glowing light bulb pops above his head: an idea. A second walker notices him. At 2.4 s he sprints right and shoves the glass doors open while the camera swings after him; a green hand reaches in from the left edge, too late.
+Sunny street corner with a real sidewalk, curb, marked road, crosswalk and parked cars. The engineer walks toward camera. At 0.5 s a runner with bib 13 knocks the man in the cream shirt down, at 0.7 s a walker grabs the woman in lavender; both attacks stay clearly readable side by side behind him. The engineer turns back to them and jumps high in fright, facing them the whole time. He lands at 1.4 s and in the same flowing move, without any pause, turns to us with one arm up at 1.6 s as a glowing light bulb pops above his head. At 2.4 s he sprints to the glass doors on the right.
 ```
 
 ### S02 · стеллаж
@@ -48,37 +47,32 @@ Side tracking shot moving right with the engineer, who runs along an orange tool
 
 ### S03 · верстак
 ```text
-View across the workbench, slow push in. Two hammer blows at 0.3 and 0.7 s with orange sparks, and the turret stands assembled at left. He drags the bat in front of him and strikes once at 1.3 s: a star-shaped flash, crooked nails pop out of the bat. At 1.8 s he swings it onto his shoulder and grins.
+View across the workbench, slow push in. The orange nailer lies on the tripod, two hammer blows at 0.3 and 0.7 s with sparks turn it into a finished turret. Then three quick blows at 1.5, 1.8 and 2.0 s drive nails into the bat on the bench. At 2.3 s he lifts the spiked bat onto his shoulder and stands proud, hammer in the other fist.
 ```
 
 ### S04 · диплом
 ```text
-Slow quarter-orbit. He sets the turret on the shelf and lets go; at 0.7 s it tips and wobbles. He catches it with one hand and pats his pockets, more and more nervous, then at 1.9 s pulls out a small burgundy booklet and holds it to the camera; its gold word stays sharp and unchanged. At 2.6 s he slides it under the short support, the turret stands level. He puts his hands on his hips and says one short proud line. The turret turns its barrel by itself toward the camera, his smile fades.
+Slow quarter-orbit. He sets the turret on the shelf and lets go; at 0.7 s it tips and wobbles. He catches it with one hand and pats his pockets, more and more nervous, then at 1.9 s pulls out a small burgundy booklet and holds it to the camera; its gold word stays sharp and unchanged. At 2.6 s he slides it under the short support, the turret stands level. He puts his hands on his hips and says one short proud line. The turret turns its barrel by itself. He keeps looking proudly to the right until the end and never turns back to the left.
 ```
 
 ### S05 · прорыв
 ```text
-Over-the-turret shot of the glass doors, handheld shake. Dark silhouettes pound on the glass, one heavy blow, at 0.5 s both doors fly off their hinges and glass sprays inward. The horde pours through the sunlight. The turret fires short bursts with crisp yellow flashes, walkers topple over each other. From 1.8 s a much faster runner leaps over the fallen ones, races at the camera and is knocked down in mid-air right in front of the lens at the end.
+Over-the-turret shot of the glass doors, handheld shake. Dark silhouettes pound on the glass, one heavy blow, at 0.5 s both doors fly off their hinges and glass sprays inward. The horde pours through the sunlight. The turret fires short bursts with crisp yellow flashes, walkers topple over each other. Only slow walkers come in; they fall closer and closer to the camera, the last one right in front of the lens. The heap grows, but at the end a few walkers are still climbing over it.
 ```
 
 ### S06 · бита
 ```text
-One uncut fight, low camera circling the engineer. A slow heavy walker shambles in, he spins and bats it into a shelf at 1.0 s, tins rain down. At 1.8 s a runner crosses the whole aisle in a second and leaps: time slows to a crawl, claws pass over his ducked head, dust hangs in the air. Speed snaps back at 3.6 s and the bat catches the runner from behind. At 4.4 s an overhead smash flattens the last walker. He straightens, breathes out, the tins on the shelves tremble and he slowly looks toward a low rumble.
+One uncut fight, low camera circling the engineer. A slow heavy walker shambles in, he spins and bats it into a shelf at 1.0 s, tins rain down. At 1.8 s a runner crosses the whole aisle in a second and leaps: time slows to a crawl, claws pass over his ducked head, dust hangs in the air. Speed snaps back at 3.6 s and the bat catches the runner from behind. At 4.4 s an overhead smash flattens the last walker. A short low swing ends it. He straightens, breathes out and calmly looks along the aisle toward a low rumble.
 ```
 
-### S07 · толпа и тележка
+### S07 · толпа, тележка и таран
 ```text
-From behind the engineer: the whole far end of the aisle is filled by the marching horde, the crowned director towering in the middle, cyan sparks around the electrician. He lowers the bat, looks at a shopping cart and red gas cylinders beside him. At 1.0 s the camera drops to the cart: cylinders slam into place, yellow tape whips around them, he hits the valve at 2.2 s, gas hisses and a spark catches. His face goes from fear to a mad grin.
-```
-
-### S08 · таран
-```text
-One uncut chase, low camera behind and left of the cart. He jumps on, two jets of fire roar from the gas cylinders, the cart launches into the horde. From 0.6 s two walkers stick to its front and ride along with round surprised eyes, a runner bounces into the refrigerators, the purple brute spins away. At 2.5 s slow motion: he leaps off to the left and rolls, the cart flies on. Full speed at 3.3 s: it hits the shelf, a huge stylized fireball bursts, three shelves topple one onto another and bury the horde with the director. The camera stops with the engineer, who gets up against the fire and straightens his goggles.
+One uncut take. From behind the engineer: the far end of the aisle is filled by marching walkers, the crowned director towering behind them. He looks at a shopping cart; from 1.0 s two red gas cylinders slam into place, tape whips around them, he hits the valve, gas hisses and a spark catches. At 2.5 s he jumps on, two jets of fire roar and the cart launches into the horde: walkers stick to its front, others fly aside. At 5.0 s slow motion: he leaps off, the cart rams the crowned director in the centre of the aisle and carries him on its nose. Full speed at 5.8 s: a huge stylized fireball, bodies and shelves topple. At the end he rises against the fire, swings the spiked bat onto his shoulder, rests a fist at his belt, chest out, and proudly looks up to the right. No enemy is left standing.
 ```
 
 ### S09 · логотип
 ```text
-Dark smoke lit by fire fills the frame. The block letters of DEADSTOCK slam in one after another and settle by 0.8 s; each hit pushes the smoke away. A thin spark runs along the edges. The word stays perfectly still, sharp and correctly spelled until the end.
+Dark smoke lit by fire. The block letters of DEADSTOCK fly out of the lens one after another and settle by 0.8 s. At 0.96 s a spiked bat slams into the last letter K and stays there. The word stays perfectly still, sharp and correctly spelled until the end.
 ```
 
 ## Проверка результата
@@ -87,5 +81,5 @@ Dark smoke lit by fire fills the frame. The block letters of DEADSTOCK slam in o
 - [ ] Бита одна: гладкая до S03, с гвоздями после.
 - [ ] У ходоков красные кепки и фартуки, у бегуна номер 13 спереди.
 - [ ] «ДИПЛОМ» читается в S04 минимум 12 кадров. Поплыл — вернуть корочку из футажа маской.
-- [ ] Замедление в S06 и S08 на месте, модель его не «выровняла».
+- [ ] Замедление в S06 и S07 на месте, модель его не «выровняла».
 - [ ] На тележке баллоны, а не ракеты.
