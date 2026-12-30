@@ -9,6 +9,9 @@ namespace TD.Presentation
     public sealed class AudioView
     {
         const float StepLength = 1.35f;
+        // Short waves would otherwise repeat just the opening of the 128-second score.
+        static readonly float[] WaveEntrySeconds = { 0, 32, 56, 88 };
+        const float BossEntrySeconds = 24;
 
         readonly MatchSim m;
         readonly MatchView view;
@@ -32,7 +35,9 @@ namespace TD.Presentation
         void Music()
         {
             WaveSystem w = m.waves;
-            GameSound.PlayMusic(m.Ended ? null : w.InBreak ? "music/calm" : w.Final ? "music/boss" : "music/fight");
+            if (m.Ended) GameSound.PlayMusic(null);
+            else if (w.InBreak) GameSound.PlayMusic("music/calm");
+            else GameSound.PlayMusic("music/fight", w.Final ? BossEntrySeconds : WaveEntrySeconds[w.Index % WaveEntrySeconds.Length]);
         }
 
         public void Frame(float dt, Vector2 ear, bool paused)
@@ -113,7 +118,7 @@ namespace TD.Presentation
                 case MatchEventType.Lightning: GameSound.PlayAt("zap", e.to, 0.55f); break;
                 case MatchEventType.Blast: case MatchEventType.CartCrashed: GameSound.PlayAt("boom", e.from); break;
 
-                case MatchEventType.GeneratorHurt: GameSound.PlayAt("hit/metal", e.from, 0.6f); break;
+                case MatchEventType.GeneratorHurt: GameSound.PlayAt("generator/hit", e.from, 0.6f); break;
                 case MatchEventType.ShelfHurt: GameSound.PlayAt("hit/metal", e.from, 0.8f, 0.14f); break;
                 case MatchEventType.ShelfToppled: GameSound.PlayAt("crash", e.from); break;
                 case MatchEventType.RubbleCleared: GameSound.PlayAt("wood_break", e.from, 0.5f); break;

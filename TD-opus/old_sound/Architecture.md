@@ -1,0 +1,67 @@
+# Архитектура
+
+## Матч
+
+```
+MatchConfig → контроллер стороны (Human / Bot / Remote) → Command → MatchSim проверяет и меняет состояние → MatchEvent → картинка, звук, UI
+```
+
+- `MatchSim` это обычный C# без GameObject. Шаг 30 раз в секунду, вся случайность из сида. Одинаковый сид и команды дают одинаковый матч.
+- Бот и человек шлют одинаковые команды и получают одинаковые отказы. Боту доступно только то, что знает его сторона (`HeroSeen`, следы, шум).
+- В правилах боя нет проверок «это PVP». `Remote` появится как ещё один контроллер.
+- Бот против бота: обычный матч, на нём держатся тесты и баланс.
+
+## Сборки
+
+| Сборка | Что внутри | Зависит от |
+|---|---|---|
+| `TD.Shared` | Rng, геометрия, сторона, `ISaveStorage` | |
+| `TD.Entities` | состояние и данные героя, зомби, башен, магазина | Shared |
+| `TD.Features` | правила: бой, стройка, волны, орда, боты, генератор карт, прогрессия, крафт | Shared, Entities |
+| `TD.Infrastructure` | локальные сохранения | Shared |
+| `TD.Presentation` | мир, модели, камера, ввод, UI | Shared, Entities, Features |
+| `TD.App` | сцены и сборка всего вместе | все |
+| `TD.Editor` | создание данных, моделей, иконок и сцен, прогон баланса | все |
+
+Правила не знают про картинку. `MatchView` читает состояние, плавно рисует между двумя шагами и слушает `OnEvent`.
+
+## Данные и сцены
+
+- Все числа лежат в `Assets/_Game/Data`. Меняй их в инспекторе.
+- `TD/Reset Data To Defaults` возвращает исходные значения и **стирает правки в этих ассетах**.
+- `TD/Rebuild Scenes` пересоздаёт Boot, MainMenu и Match. В сценах только точки входа.
+
+## Модели, иконки, звук
+
+Чужих ассетов нет, всё делает код.
+
+| Что | Чем | Куда |
+|---|---|---|
+| Модели | `TD/Rebuild Art` (`Editor/Art/*Art.cs`) | `Prefabs`, `Art` |
+| Только герой и его снаряжение | `TD/Rebuild Art/Hero` (`Editor/Art/CharacterArt.Hero.cs`), потом `Icons` | `Prefabs/Characters/Hero`, `Art/Characters/Hero` |
+| Только зомби и мутации | GLB в `Tools/Models`, `TD/Rebuild Art/Zombies` (`Editor/Art/Glb.cs`, мутации — `CharacterArt.cs`), потом `Icons` | `Prefabs/Characters/Zombies`, `Art/Characters/Zombies` |
+| Стили магазина | `Editor/Art/{Retro,Cyber,Eco}Style.cs` | `Data/LevelThemes` |
+| Иконки | `TD/Rebuild Art/Icons`, снимки самих моделей | `Art/UI/Icons` |
+| Звуки и музыка | `node Tools/build_sounds.mjs`, `node Tools/build_music.mjs`, потом `TD/Rebuild Art/Sounds` | `Audio` |
+
+`ModelLibrary` хранит всё по имени: `weapon/katana`, `tower/tesla/2`, `hero/step`. Правила знают только id. Чтобы поставить свою модель или звук, замени ссылку в `ModelLibrary`. Второй вариант звука это `имя_2.wav`.
+
+## Трейлер
+
+Отдельная сцена `Scenes/Trailer.unity`, в игру не входит. Матча там нет: кадры поставлены кодом на моделях и эффектах игры.
+
+| Что | Где |
+|---|---|
+| Кадр: ключи камеры, свет, движение, звук | `Presentation/Cinematic/Shot*.cs`, общая основа `CineShot.cs`, у титров из букв — `CineTitle.cs`, порядок ведёт `CineDirector` |
+| Актёры, турель, плёнка | `CineActor`, `HeroPose`, `CineTurret`, `CineFilm` + `Art/Shaders/CineFilm.shader` |
+| Сборка сцены и реквизит | `Editor/Cinematic/TrailerSet.cs`, `Editor/Art/{CineArt,CineStreetArt,CharacterArt.Civil}.cs`, модели в `Prefabs/Cinema` |
+| Рендер в mp4 | `Editor/Cinematic/TrailerRenderer.cs`, меню `TD/Trailer`, `AgentScripts/film.sh` |
+| Запись настоящего матча с интерфейсом | `Editor/Cinematic/GameplayRecorder.cs`, `AgentScripts/live.sh`. Выходит до конца матча, наград нет |
+| Расставленные бои для записи | `Editor/Cinematic/GameplayStage.cs`, `AgentScripts/scene.sh`. Задаёт только начало, дальше обычные команды обеих сторон |
+| Монтаж и звук | `trailer/edit/make_trailer.py` |
+
+Как переснять кадр — в `trailer/trailer-context/trailer-unity.md`.
+
+## Стили
+
+Стиль магазина меняет только вид: размеры и правила клеток одни и те же.

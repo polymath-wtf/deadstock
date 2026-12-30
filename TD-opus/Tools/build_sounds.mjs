@@ -1,8 +1,16 @@
-// Makes every sound effect of the game: node Tools/build_sounds.mjs [folder] [prefix]
-// A file "hero/step_2.wav" becomes the sound "hero/step#2", the game picks one of the variants.
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { between, crackle, drive, filter, finish, gain, hit, make, midi, mix, noise, osc, reseed, reverb, rnd, save, shape, sum, throat } from './synth.mjs';
 
 const folder = process.argv[2] || 'Assets/_Game/Audio', prefix = process.argv[3] || '';
+const production = relative(folder, fileURLToPath(new URL('../Assets/_Game/Audio/', import.meta.url))) === '';
+const recorded = new Set([
+  'tower/nail', 'zap', 'tower/freeze', 'hero/saw',
+  'zombie/groan', 'zombie/growl', 'zombie/screech', 'crash',
+  'power_down', 'power_up', 'hit/flesh', 'hero/step',
+  'zombie/die', 'hero/bow', 'hero/swing', 'zombie/attack',
+  'hero/dash', 'tower/build', 'loot', 'generator/hit'
+]);
 const sounds = {};
 /** A sound with a number of variants. The recipe gets the number of the variant. */
 const add = (id, variants, recipe, peak = 0.9) => { sounds[id] = { variants, recipe, peak }; };
@@ -115,7 +123,7 @@ add('tower/hijack', 1, () => reverb(sum(...[0, 0.08, 0.16, 0.24, 0.32].map((at, 
 
 let made = 0;
 Object.entries(sounds).forEach(([id, { variants, recipe, peak }], index) => {
-  if (!id.startsWith(prefix)) return;
+  if (!id.startsWith(prefix) || (production && recorded.has(id))) return;
   for (let v = 0; v < variants; v++) {
     reseed(index * 17 + v + 1);
     save(`${folder}/${id}${v > 0 ? '_' + (v + 1) : ''}.wav`, [finish(recipe(v), peak)]);

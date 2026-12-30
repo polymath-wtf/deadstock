@@ -11,7 +11,6 @@ namespace TD.Editor
     {
         const string Audio = Root + "/Audio";
 
-        /// <summary>Registers every wav made by Tools/build_sounds.mjs and build_music.mjs. "hero/step_2" is the second variant of "hero/step".</summary>
         [MenuItem("TD/Rebuild Art/Sounds")]
         public static int BuildSounds()
         {

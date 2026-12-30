@@ -23,7 +23,7 @@ namespace TD.App
                 onChanged = game.Save,
                 onReset = game.ResetProfile
             };
-            GameSound.PlayMusic("music/menu");
+            GameSound.PlayMusic("music/calm");
         }
 
         void Update()

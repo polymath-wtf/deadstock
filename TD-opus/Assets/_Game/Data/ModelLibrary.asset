@@ -522,6 +522,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 956926a0fbe7ad443a847ecbbd925ef2, type: 3}
   - id: crash#2
     clip: {fileID: 8300000, guid: cca699059446ee0439fb4f34ba57c55b, type: 3}
+  - id: crash#3
+    clip: {fileID: 8300000, guid: b66522a82879de843ab0a1e64f6533bf, type: 3}
   - id: emp
     clip: {fileID: 8300000, guid: eec33a3817b9ea14e8481d51af5aaf33, type: 3}
   - id: fire
@@ -542,8 +544,16 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 5e835d90d07b7ba498e02303c1eca78d, type: 3}
   - id: power_down
     clip: {fileID: 8300000, guid: 575a5148eb8fb114284998b84ffcc57c, type: 3}
+  - id: power_down#2
+    clip: {fileID: 8300000, guid: 19cb45b5501bb8649a2d6c97a40100d4, type: 3}
+  - id: power_down#3
+    clip: {fileID: 8300000, guid: 309e0d60bd3054d4389192eafa4b9675, type: 3}
   - id: power_up
     clip: {fileID: 8300000, guid: e0a522fc7b7597643a2d84c781484f3d, type: 3}
+  - id: power_up#2
+    clip: {fileID: 8300000, guid: 00dea719dce22604fadaf2d954b2c5cc, type: 3}
+  - id: power_up#3
+    clip: {fileID: 8300000, guid: 2f9bb954d49083749b60a4524b78946f, type: 3}
   - id: rare
     clip: {fileID: 8300000, guid: 8a4bda668f2f92444a1935b636a18e9c, type: 3}
   - id: release
@@ -570,8 +580,12 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 2c11d3b6cb6df5547928e77d62bbee70, type: 3}
   - id: zap#3
     clip: {fileID: 8300000, guid: 0e64f67ffc604ad4588c4e8f48556267, type: 3}
-  - id: zap#4
-    clip: {fileID: 8300000, guid: 62425dd1c06769841a74188409aff459, type: 3}
+  - id: generator/hit
+    clip: {fileID: 8300000, guid: 3bd6a0f0a451bc34c958bc3907595cc2, type: 3}
+  - id: generator/hit#2
+    clip: {fileID: 8300000, guid: 634f7e3ce19d17b46b76d16500b7988b, type: 3}
+  - id: generator/hit#3
+    clip: {fileID: 8300000, guid: 28fdaed84c1c1504bb785500aebf3e95, type: 3}
   - id: hero/bow
     clip: {fileID: 8300000, guid: dc98322775c49294c8a558eeb0a970ea, type: 3}
   - id: hero/bow#2
@@ -582,6 +596,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 3c97ef17d2ac80944b40b7ca777c2dea, type: 3}
   - id: hero/dash#2
     clip: {fileID: 8300000, guid: 4aebc6b8ddc918948bf4eaaa4a182d4b, type: 3}
+  - id: hero/dash#3
+    clip: {fileID: 8300000, guid: 9f79c311c9f635c409ebcb1a5418da68, type: 3}
   - id: hero/heal
     clip: {fileID: 8300000, guid: f798cac758aaecc4e85acc606e4bfee7, type: 3}
   - id: hero/hurt
@@ -594,14 +610,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 86373846e32a2d34c8b21a4527d780a1, type: 3}
   - id: hero/saw#2
     clip: {fileID: 8300000, guid: 6bf018b57bac17a4593d588c8ee008e9, type: 3}
+  - id: hero/saw#3
+    clip: {fileID: 8300000, guid: 055b276bd89cfe34cb37dd2ac17ad35e, type: 3}
   - id: hero/step
     clip: {fileID: 8300000, guid: 5c6a956a4e9d21a409b6dbbc69bbee29, type: 3}
   - id: hero/step#2
     clip: {fileID: 8300000, guid: 46ae0bb468de8ec4aa6d79ece95109e0, type: 3}
   - id: hero/step#3
     clip: {fileID: 8300000, guid: 1c283f00c27f3ac4dabc986b86125932, type: 3}
-  - id: hero/step#4
-    clip: {fileID: 8300000, guid: 8a6d82b7b24dab9499f264bd6f5933c5, type: 3}
   - id: hero/swing
     clip: {fileID: 8300000, guid: b9ea9ea10fa970f4294dc3e20e6cbc85, type: 3}
   - id: hero/swing#2
@@ -622,8 +638,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: faa5b972af598224d9720d94ed35cd9d, type: 3}
   - id: hit/flesh#3
     clip: {fileID: 8300000, guid: 7729d29cfd5d78b429cdfd4a4a2d5d49, type: 3}
-  - id: hit/flesh#4
-    clip: {fileID: 8300000, guid: 4e69cc8d265231a4fbf7717665d4390a, type: 3}
   - id: hit/metal
     clip: {fileID: 8300000, guid: 7f65189f0cd58e54eb1a989774463793, type: 3}
   - id: hit/metal#2
@@ -642,8 +656,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: af0ad34290c3a504ab497bfb9bf3b32a, type: 3}
   - id: music/fight
     clip: {fileID: 8300000, guid: 9bca91867200dda42bf70101528571b8, type: 3}
-  - id: music/menu
-    clip: {fileID: 8300000, guid: ae81386bb19701b47be2edf48a69229f, type: 3}
   - id: skill/repair
     clip: {fileID: 8300000, guid: 15dfc6943c65b5d4daab09ab316e2305, type: 3}
   - id: skill/rocket_cart
@@ -654,10 +666,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 138db2e8da424f94893eee545955c9a4, type: 3}
   - id: tower/build#2
     clip: {fileID: 8300000, guid: 329863e379b483640b83b83aa1451390, type: 3}
+  - id: tower/build#3
+    clip: {fileID: 8300000, guid: ebc83478bb271f448a901786e508d078, type: 3}
   - id: tower/freeze
     clip: {fileID: 8300000, guid: 219be9c554b77f749b12007cecdb5e5d, type: 3}
   - id: tower/freeze#2
     clip: {fileID: 8300000, guid: 60aef00dfb9ed8641a1743b2f3aef806, type: 3}
+  - id: tower/freeze#3
+    clip: {fileID: 8300000, guid: 52aa2f1869c67af41a17b7b3c728325f, type: 3}
   - id: tower/hijack
     clip: {fileID: 8300000, guid: d206b70e619ca0f47968b43793d00619, type: 3}
   - id: tower/nail
@@ -696,16 +712,12 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: b44cb454976e034409b6db6fc9251670, type: 3}
   - id: zombie/attack#3
     clip: {fileID: 8300000, guid: 4b0c6931d19e9884b80c419205992492, type: 3}
-  - id: zombie/attack#4
-    clip: {fileID: 8300000, guid: deee7322d47e30648857327ada68e803, type: 3}
   - id: zombie/die
     clip: {fileID: 8300000, guid: e2ef419eabff2d8409acb471d04817b2, type: 3}
   - id: zombie/die#2
     clip: {fileID: 8300000, guid: 2a4dd476239500145b14b2ab285e235f, type: 3}
   - id: zombie/die#3
     clip: {fileID: 8300000, guid: 68456db65e46db94882f36f1a40f00c2, type: 3}
-  - id: zombie/die#4
-    clip: {fileID: 8300000, guid: 55ca693f04ff4944ab677978d6d46ed7, type: 3}
   - id: zombie/die_big
     clip: {fileID: 8300000, guid: b82fb13440d0ea24e93567fe72e1f06a, type: 3}
   - id: zombie/die_big#2
@@ -716,10 +728,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: aa724384b71960c47a6385ed84f55da6, type: 3}
   - id: zombie/groan#3
     clip: {fileID: 8300000, guid: 176d7d850d18fe04ea5605e6a844d687, type: 3}
-  - id: zombie/groan#4
-    clip: {fileID: 8300000, guid: c0627820cd6f3244b915ae794eb5e852, type: 3}
-  - id: zombie/groan#5
-    clip: {fileID: 8300000, guid: ff7c2771dba3c2f4e9980547e9915022, type: 3}
   - id: zombie/growl
     clip: {fileID: 8300000, guid: 48f19a8b48faba2438953fe2c0fea662, type: 3}
   - id: zombie/growl#2
@@ -736,3 +744,5 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 9c7db1e15b9c29944808c3c633d405bf, type: 3}
   - id: zombie/screech#2
     clip: {fileID: 8300000, guid: c6aa24203e0522d4aae9959ecf8e540d, type: 3}
+  - id: zombie/screech#3
+    clip: {fileID: 8300000, guid: 2442c59e80118464da4dbc6d39b32d25, type: 3}

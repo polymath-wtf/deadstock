@@ -1,8 +1,11 @@
-// Writes the music of the game: node Tools/build_music.mjs [folder]
-// Four loops without a seam: everything that sounds past the end is added to the beginning.
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SR, crackle, drive, filter, finish, hit, make, midi, noise, osc, reseed, reverb, rnd, save, shape } from './synth.mjs';
 
-const folder = process.argv[2] || 'Assets/_Game/Audio';
+const folder = process.argv[2] || 'AgentBackup/GeneratedMusic';
+if (relative(folder, fileURLToPath(new URL('../Assets/_Game/Audio/', import.meta.url))) === '') {
+  throw new Error('Choose a separate output folder to preserve the recorded soundtrack.');
+}
 
 /** A loop of a number of bars. Parts put sounds on beats, left and right are apart. */
 function track(id, bpm, bars, peak, compose, room = 1.2, wet = 0.35) {

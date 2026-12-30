@@ -14,7 +14,7 @@ namespace TD.Presentation
 
         static readonly List<AudioSource> voices = new List<AudioSource>();
         static readonly Dictionary<string, float> playedAt = new Dictionary<string, float>();
-        static readonly Dictionary<string, int> variants = new Dictionary<string, int>();
+        static readonly Dictionary<string, (AudioClip[] clips, int last)> variants = new Dictionary<string, (AudioClip[], int)>();
         static ModelLibrary library;
         static AudioSource music, oldMusic;
         static string track;
@@ -88,7 +88,7 @@ namespace TD.Presentation
             float now = Time.unscaledTime;
             // Ten equal hits in one frame are one loud noise, not ten voices.
             if (playedAt.TryGetValue(id, out float last) && now - last < Repeat) return;
-            AudioClip clip = Clip(id);
+            AudioClip clip = PickClip(id);
             if (clip == null) return;
             playedAt[id] = now;
             AudioSource s = null;
@@ -106,28 +106,41 @@ namespace TD.Presentation
             s.Play();
         }
 
-        /// <summary>"hit" may have copies "hit#2", "hit#3". A random one is taken.</summary>
-        static AudioClip Clip(string id)
+        static AudioClip PickClip(string id)
         {
-            if (!variants.TryGetValue(id, out int n))
+            if (!variants.TryGetValue(id, out var bank))
             {
-                n = library.SoundOf(id) != null ? 1 : 0;
-                while (n > 0 && library.SoundOf($"{id}#{n + 1}") != null) n++;
-                variants[id] = n;
+                var clips = new List<AudioClip>();
+                AudioClip clip = library.SoundOf(id);
+                while (clip != null)
+                {
+                    clips.Add(clip);
+                    clip = library.SoundOf($"{id}#{clips.Count + 1}");
+                }
+                bank = (clips.ToArray(), -1);
+                variants[id] = bank;
             }
-            int k = Random.Range(1, n + 1);
-            return n == 0 ? null : library.SoundOf(k == 1 ? id : $"{id}#{k}");
+
+            int count = bank.clips.Length;
+            if (count < 2) return count == 0 ? null : bank.clips[0];
+
+            int index = Random.Range(0, bank.last < 0 ? count : count - 1);
+            if (bank.last >= 0 && index >= bank.last) index++;
+            variants[id] = (bank.clips, index);
+            return bank.clips[index];
         }
 
         /// <summary>Changes the music with a short fade. Null is silence.</summary>
-        public static void PlayMusic(string id)
+        public static void PlayMusic(string id, float startSeconds = 0)
         {
             if (library == null || track == id) return;
             track = id;
             (music, oldMusic) = (oldMusic, music);
             music.clip = id != null ? library.SoundOf(id) : null;
             music.volume = 0;
-            if (music.clip != null) music.Play();
+            if (music.clip == null) return;
+            music.time = startSeconds < music.clip.length ? startSeconds : 0;
+            music.Play();
         }
 
         /// <summary>Every frame. Quiet makes the music step back, for the pause and the blackout.</summary>
