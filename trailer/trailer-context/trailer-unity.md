@@ -45,7 +45,7 @@
 | `frames/S01_F.png`, `_M`, `_M2`, `_L` | Кадры для ref2img, номера из таблицы раскадровки. Без размытия движения |
 | `S01.sounds.txt` | Звуки кадра: секунда, имя, громкость, высота |
 | `S10_katana.mp4`, `_cart`, `_defence`, `_body`, `_boss` | Записи живой игры целиком. Какой кусок взят, указано в `LIVE` в `make_trailer.py` |
-| `deadstock-trailer.mp4` | Финальный монтаж |
+| `deadstock-trailer-v1-final.mp4` | Финальный монтаж. Звук пересобирает `make_trailer.py sound`, пишет в `deadstock-trailer-v1-scream4.mp4` |
 
 ## Карта магазина
 

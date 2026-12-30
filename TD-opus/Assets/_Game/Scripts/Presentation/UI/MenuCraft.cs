@@ -40,7 +40,7 @@ namespace TD.Presentation
                 all++;
                 if (CraftingSystem.Done(p, o)) done++;
             }
-            Head(left, hero ? "Верстак" : "Лаборатория", $"{(hero ? "Собрано чертежей" : "Выведено мутаций")}: {done} из {all}");
+            Head(left, hero ? "Верстак" : "Лаборатория", hero ? Lang.F($"Собрано чертежей: {done} из {all}") : Lang.F($"Выведено мутаций: {done} из {all}"));
             if (hero)
             {
                 Recipes(left, "Ближний бой", s, o => o.weapon != null && !o.weapon.ranged);
@@ -79,7 +79,7 @@ namespace TD.Presentation
                 Ui.Icon(b, Picture(r), "recipe-pic");
                 Ui.Area(b, "recipe-line");
                 if (can == CommandResult.Invalid) Ui.Icon(b, "ui/check", "recipe-mark");
-                else if (can == CommandResult.NotAllowed) Ui.Text(b, "ур. " + r.accountLevel, "recipe-state");
+                else if (can == CommandResult.NotAllowed) Ui.Text(b, Lang.F($"ур. {r.accountLevel}"), "recipe-state");
                 else if (can == CommandResult.Ok) Ui.Text(b, s == Side.Hero ? "собрать" : "вывести", "recipe-state");
                 else
                 {
@@ -113,18 +113,18 @@ namespace TD.Presentation
             Ui.Area(sheet, "blueprint-line");
             VisualElement top = Ui.Area(sheet, "row between");
             Ui.Text(top, Kind(r), "blueprint-kind");
-            Ui.Text(top, "№ " + (Array.IndexOf(db.recipes, r) + 1).ToString("00"), "blueprint-kind");
+            Ui.Text(top, $"№ {Array.IndexOf(db.recipes, r) + 1:00}", "blueprint-kind");
             Ui.Text(sheet, r.ResultName, "blueprint-name");
             Ui.Text(sheet, r.ResultText, "blueprint-text");
             if (r.weapon != null)
             {
                 WeaponDef worn = db.Weapon(r.weapon.ranged ? p.hero.ranged : p.hero.melee);
                 WeaponStats(sheet, r.weapon, worn != r.weapon ? worn : null);
-                if (worn != r.weapon) Ui.Text(sheet, "Сравнение с тем, что надето: " + worn.displayName, "small blueprint-dim");
+                if (worn != r.weapon) Ui.Text(sheet, Lang.F($"Сравнение с тем, что надето: {worn.displayName}"), "small blueprint-dim");
             }
             else if (r.gear != null) Effects(sheet, r.gear);
             else Effects(sheet, r.mutation);
-            Ui.Text(sheet, $"В наборе стоит {r.ResultPower} силы", "small blueprint-dim");
+            Ui.Text(sheet, Lang.F($"В наборе стоит {r.ResultPower} силы"), "small blueprint-dim");
             Ui.Icon(Ui.Area(sheet, "grow blueprint-room"), Picture(r), "blueprint-pic");
 
             bool done = CraftingSystem.Done(p, r);
@@ -132,7 +132,7 @@ namespace TD.Presentation
             {
                 Ui.Text(sheet, "Нужно", "shelf-name");
                 VisualElement line = Ui.Area(sheet, "row wrap needs");
-                Need(line, Coin(r.side), p.Currency(r.side), r.currency).Tip(() => (hero ? "Лом" : "Мозги", hero ? "Дают матчи за героя." : "Дают матчи за орду."));
+                Need(line, Coin(r.side), p.Currency(r.side), r.currency).Tip(() => (Texts.Money(r.side), hero ? "Дают матчи за героя." : "Дают матчи за орду."));
                 foreach (ItemCount i in r.items)
                 {
                     ItemDef item = i.item;
@@ -151,7 +151,7 @@ namespace TD.Presentation
         }
 
         string Kind(RecipeDef r) => r.weapon != null ? r.weapon.ranged ? "чертёж · дальний бой" : "чертёж · ближний бой"
-            : r.gear != null ? "чертёж · одежда" : "образец · " + db.Zombie(r.mutation.target).displayName;
+            : r.gear != null ? "чертёж · одежда" : Lang.F($"образец · {db.Zombie(r.mutation.target).displayName}");
 
         static VisualElement Need(VisualElement parent, string icon, int have, int need)
         {
@@ -166,11 +166,11 @@ namespace TD.Presentation
         string Missing(RecipeDef r)
         {
             if (CraftingSystem.Done(p, r)) return "";
-            if (MetaRules.Level(db, p, r.side) < r.accountLevel) return $"Откроется на {r.accountLevel}-м уровне аккаунта";
+            if (MetaRules.Level(db, p, r.side) < r.accountLevel) return Lang.F($"Откроется на {r.accountLevel}-м уровне аккаунта");
             var list = new List<string>();
-            if (p.Currency(r.side) < r.currency) list.Add($"{Texts.Currency(r.side)} ×{r.currency - p.Currency(r.side)}");
-            foreach (ItemCount i in r.items) if (p.Count(i.item.id) < i.count) list.Add($"{i.item.displayName} ×{i.count - p.Count(i.item.id)}");
-            return list.Count > 0 ? "Не хватает: " + string.Join(", ", list) : "Всё есть, можно собирать";
+            if (p.Currency(r.side) < r.currency) list.Add(Lang.F($"{Texts.Currency(r.side)} ×{r.currency - p.Currency(r.side)}"));
+            foreach (ItemCount i in r.items) if (p.Count(i.item.id) < i.count) list.Add(Lang.F($"{i.item.displayName} ×{i.count - p.Count(i.item.id)}"));
+            return list.Count > 0 ? Lang.F($"Не хватает: {string.Join(", ", list)}") : "Всё есть, можно собирать";
         }
 
         void Make(RecipeDef r)
@@ -183,7 +183,7 @@ namespace TD.Presentation
             Ui.Sound?.Invoke(r.side == Side.Hero ? "tower/upgrade" : "rare");
             Changed();
             stage.Made();
-            Say((r.side == Side.Hero ? "Собрано: " : "Выведено: ") + r.ResultName, true);
+            Say(r.side == Side.Hero ? Lang.F($"Собрано: {r.ResultName}") : Lang.F($"Выведено: {r.ResultName}"), true);
         }
 
         bool Worn(RecipeDef r) => r.weapon != null ? (r.weapon.ranged ? p.hero.ranged : p.hero.melee) == r.weapon.id
@@ -200,7 +200,7 @@ namespace TD.Presentation
                     else if (r.weapon.ranged) l.ranged = r.weapon.id;
                     else l.melee = r.weapon.id;
                 });
-            if (ok) Say("В наборе: " + r.ResultName, true);
+            if (ok) Say(Lang.F($"В наборе: {r.ResultName}"), true);
         }
 
         void Storage(VisualElement parent, ItemKind kind)

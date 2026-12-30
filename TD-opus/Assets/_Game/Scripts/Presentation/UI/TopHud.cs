@@ -51,7 +51,7 @@ namespace TD.Presentation
         {
             gen.Show(!cardsOpen);
             WaveSystem w = m.waves;
-            wave.Set(w.Phase == MatchPhase.Wave && w.Final ? "ПОСЛЕДНЯЯ ВОЛНА" : w.Phase == MatchPhase.Wave ? $"ВОЛНА {w.WaveNumber}" : w.Phase == MatchPhase.Prep ? "ПОДГОТОВКА" : $"ПЕРЕРЫВ ПЕРЕД ВОЛНОЙ {w.WaveNumber}");
+            wave.Set(w.Phase == MatchPhase.Wave && w.Final ? "ПОСЛЕДНЯЯ ВОЛНА" : w.Phase == MatchPhase.Wave ? Lang.F($"ВОЛНА {w.WaveNumber}") : w.Phase == MatchPhase.Prep ? "ПОДГОТОВКА" : Lang.F($"ПЕРЕРЫВ ПЕРЕД ВОЛНОЙ {w.WaveNumber}"));
             clock.Set(w.Overtime ? "!!!" : Ui.Clock(w.TimeLeft));
             clock.EnableInClassList("hurry", w.Overtime || (w.InBreak && w.TimeLeft < 6));
             for (int i = 0; i < pips.Count; i++)
@@ -63,16 +63,16 @@ namespace TD.Presentation
             final.EnableInClassList("now", w.Phase == MatchPhase.Wave && w.Final);
 
             GeneratorState g = m.generator;
-            generator.Set(g.hp / g.maxHp, m.core.Out ? $"Без предохранителя   {g.hp:0}" : w.Overtime ? $"Генератор умирает   {g.hp:0}" : $"{g.hp:0} / {g.maxHp:0}");
+            generator.Set(g.hp / g.maxHp, m.core.Out ? Lang.F($"Без предохранителя   {g.hp:0}") : w.Overtime ? Lang.F($"Генератор умирает   {g.hp:0}") : $"{g.hp:0} / {g.maxHp:0}");
             ZombieState b = w.Boss;
             bossLine.Show(b != null);
-            if (b != null) boss.Set(b.hp / b.maxHp, $"{b.def.displayName}   {b.hp:0} / {b.maxHp:0}");
+            if (b != null) boss.Set(b.hp / b.maxHp, Lang.F($"{b.def.displayName}   {b.hp:0} / {b.maxHp:0}"));
 
             if (ready != null)
             {
                 ready.Show(w.InBreak && !cardsOpen);
                 bool done = w.IsReady(viewer);
-                ready.text = done ? "Ждём соперника" : w.Phase == MatchPhase.Prep ? "Начать первую волну  [Enter]" : "Начать волну  [Enter]";
+                ready.Set(done ? "Ждём соперника" : w.Phase == MatchPhase.Prep ? "Начать первую волну  [Enter]" : "Начать волну  [Enter]");
                 ready.SetEnabled(!done);
             }
 
@@ -103,7 +103,7 @@ namespace TD.Presentation
         public void Refresh()
         {
             open.Show(cards.Waiting && !cards.Open);
-            open.text = $"Карты: {run.Pending}  [G]";
+            open.Set(Lang.F($"Карты: {run.Pending}  [G]"));
 
             int sum = 0;
             foreach (RunCard c in run.cards) sum += c.level;
@@ -126,17 +126,17 @@ namespace TD.Presentation
             switch (c.kind)
             {
                 case CardKind.Star: return StarsOf(c);
-                case CardKind.Tune: return $"{c.tune.displayName}: {c.level} из {c.max}";
+                case CardKind.Tune: return Lang.F($"{c.tune.displayName}: {c.level} из {c.max}");
                 case CardKind.Passive:
-                    return $"{c.passive.description} {CardTexts.Passive(c.passive, c.level)}" + (c.level >= c.max && c.passive.perk != "" ? "\n" + c.passive.perk : "");
+                    return c.passive.description.T() + " " + CardTexts.Passive(c.passive, c.level) + (c.level >= c.max && c.passive.perk != "" ? "\n" + c.passive.perk.T() : "");
                 default: return c.skill.learnText;
             }
         }
 
         static string StarsOf(RunCard c)
         {
-            string text = $"Звёзд: {c.level} из {c.max}";
-            for (int i = 2; i <= c.level; i++) text += "\n" + (c.skill != null ? c.skill.StarText(i) : c.zombie.StarText(i));
+            string text = Lang.F($"Звёзд: {c.level} из {c.max}");
+            for (int i = 2; i <= c.level; i++) text += "\n" + (c.skill != null ? c.skill.StarText(i) : c.zombie.StarText(i)).T();
             return text;
         }
     }

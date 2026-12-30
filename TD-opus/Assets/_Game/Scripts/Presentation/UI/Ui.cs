@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace TD.Presentation
 {
-    /// <summary>Short helpers to build UI Toolkit trees from code. Looks are in Game.uss.</summary>
+    /// <summary>Short helpers to build UI Toolkit trees from code. Looks are in Game.uss. Texts are translated here, see Lang.</summary>
     public static class Ui
     {
         /// <summary>Where icons come from. Set by the entry point of a scene.</summary>
@@ -35,12 +35,12 @@ namespace TD.Presentation
         }
 
         public static Label Text(VisualElement parent, string text, string classes = "") =>
-            new Label(text) { pickingMode = PickingMode.Ignore }.With(parent, classes);
+            new Label(text.T()) { pickingMode = PickingMode.Ignore }.With(parent, classes);
 
         public static Button Button(VisualElement parent, string text, Action click, string classes = "")
         {
             // Not focusable: Space and Enter belong to the game, not to the last clicked button.
-            var b = new Button(() => { Sound?.Invoke("ui/click"); click(); }) { text = text, focusable = false };
+            var b = new Button(() => { Sound?.Invoke("ui/click"); click(); }) { text = text.T(), focusable = false };
             b.RemoveFromClassList(UnityEngine.UIElements.Button.ussClassName);
             b.RegisterCallback<PointerEnterEvent>(e => { if (b.enabledSelf) Sound?.Invoke("ui/hover"); });
             return b.With(parent, "btn " + classes);
@@ -66,7 +66,11 @@ namespace TD.Presentation
         }
 
         public static void Show(this VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-        public static void Set(this Label l, string text) { if (l.text != text) l.text = text; }
+        public static void Set(this TextElement e, string text)
+        {
+            text = text.T();
+            if (e.text != text) e.text = text;
+        }
 
         public static string Clock(float seconds)
         {

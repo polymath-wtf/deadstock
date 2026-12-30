@@ -396,6 +396,31 @@ namespace TD.Editor
             Add("ui/core", HeroGlow).Show("core", -10, 24, 14, 0, -0.3f, 0, 1);
             Add("ui/generator", Warm).Show("generator", 22, 210);
             Add("ui/theme_random", Violet).Draw(s => s.Glow(White, 0.4f).Cable(0.1f, 6, V(-0.28f, 0.24f, 0), V(-0.18f, 0.52f, 0), V(0.14f, 0.56f, 0), V(0.3f, 0.3f, 0), V(0.1f, 0.05f, 0), V(0, -0.18f, 0)).Ball(0, -0.47f, 0, 0.125f, 12, 8));
+            Add("ui/gear", HeroGlow).Draw(s => { s.Paint(Steel, 0.8f, 0.6f); for (int i = 0; i < 8; i++) s.Push(Vector3.zero, V(0, 0, i * 45)).Box(0, 0.5f, 0, 0.22f, 0.26f, 0.24f, 0.04f).Pop(); s.Push(Vector3.zero, V(-90, 0, 0)).Torus(Vector3.zero, 0.33f, 0.14f, 28, 9).Pop(); });
+            Add("ui/bots", HeroGlow).Draw(s =>
+            {
+                // Two robots of the two sides look at each other.
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    Color skin = k < 0 ? Gold : Hex(0xF05CB2);
+                    s.Push(V(k * 0.42f, -0.12f, 0), V(0, k * 32, 0)).Paint(skin, 0.6f, 0.2f).Box(0, 0, 0, 0.66f, 0.62f, 0.5f, 0.1f).Paint(Steel, 0.8f, 0.6f).Box(0, 0.4f, 0, 0.06f, 0.24f, 0.06f, 0.01f).Box(k * 0.36f, 0, 0, 0.1f, 0.24f, 0.24f, 0.03f);
+                    s.Paint(Dark, 0.5f).Box(0, 0.06f, -0.25f, 0.5f, 0.24f, 0.04f, 0.02f).Box(0, -0.18f, -0.25f, 0.34f, 0.07f, 0.04f, 0.01f).Glow(White, 0.8f).Mirror(e => s.Ball(e * 0.12f, 0.06f, -0.28f, 0.065f, 10, 7)).Glow(skin, 0.8f).Ball(0, 0.56f, 0, 0.09f, 10, 7).Pop();
+                }
+                Bolt(s, 0, 0.5f, 0.5f, White);
+            });
+            Color none = new Color(0, 0, 0, 0);
+            Add("ui/flag_ru", none).Draw(s => s.Paint(White, 0.2f).Box(0, 0.27f, 0, 1.2f, 0.27f, 0.06f, 0).Paint(Hex(0x1F4FC8), 0.2f).Box(0, 0, 0, 1.2f, 0.27f, 0.06f, 0).Paint(Hex(0xE02B2B), 0.2f).Box(0, -0.27f, 0, 1.2f, 0.27f, 0.06f, 0));
+            Add("ui/flag_en", none).Draw(s =>
+            {
+                void Diagonals(float z, float a, float b) => s.Push(V(0, 0, z), Vector3.zero)
+                    .Extrude(0.02f, 0, -0.6f, 0.4f, -0.6f, 0.4f - b, 0.6f - a, -0.4f, 0.6f, -0.4f, 0.6f, -0.4f + b, -0.6f + a, 0.4f)
+                    .Extrude(0.02f, 0, 0.6f, 0.4f, 0.6f - a, 0.4f, -0.6f, -0.4f + b, -0.6f, -0.4f, -0.6f + a, -0.4f, 0.6f, 0.4f - b).Pop();
+                s.Paint(Hex(0x1F3C9C), 0.2f).Box(0, 0, 0, 1.2f, 0.8f, 0.04f, 0).Paint(White, 0.2f);
+                Diagonals(-0.03f, 0.144f, 0.096f);
+                s.Paint(Hex(0xD8203A), 0.2f);
+                Diagonals(-0.05f, 0.054f, 0.036f);
+                s.Paint(White, 0.2f).Box(0, 0, -0.07f, 0.28f, 0.8f, 0.02f, 0).Box(0, 0, -0.07f, 1.2f, 0.28f, 0.02f, 0).Paint(Hex(0xD8203A), 0.2f).Box(0, 0, -0.09f, 0.16f, 0.8f, 0.02f, 0).Box(0, 0, -0.09f, 1.2f, 0.16f, 0.02f, 0);
+            });
             // Orders of the horde.
             Add("order/Hunt", RedGlow).Draw(s => { s.Push(Vector3.zero, V(-90, 0, 0)).Glow(Hex(0xFF4A3A), 0.7f).Torus(Vector3.zero, 0.46f, 0.055f, 28, 6).Torus(Vector3.zero, 0.2f, 0.04f, 20, 6).Pop(); for (int i = 0; i < 4; i++) s.Push(Vector3.zero, V(0, 0, i * 90)).Box(0, 0.5f, 0, 0.07f, 0.34f, 0.1f, 0.02f).Pop(); });
             Add("order/Siege", Warm).Draw(Bricks);

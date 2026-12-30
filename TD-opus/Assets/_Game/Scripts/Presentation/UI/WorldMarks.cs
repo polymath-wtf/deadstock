@@ -154,7 +154,7 @@ namespace TD.Presentation
             }
             TowerState t = heroInput?.HoverTower;
             if (t == null) return;
-            Mark tower = Put(t.pos, t.onPillar ? StoreView.PillarHeight + 1.4f : t.Flat ? 1.2f : 2.8f, $"tower/{t.def.kind}/{t.level}", t.MaxLevel ? $"{t.def.displayName}: лучшая версия" : $"{t.def.displayName}: уровень {t.level}", warm);
+            Mark tower = Put(t.pos, t.onPillar ? StoreView.PillarHeight + 1.4f : t.Flat ? 1.2f : 2.8f, $"tower/{t.def.kind}/{t.level}", t.MaxLevel ? Lang.F($"{t.def.displayName}: лучшая версия") : Lang.F($"{t.def.displayName}: уровень {t.level}"), warm);
             if (!t.MaxLevel) Bar(tower, t.xp / t.XpNeeded);
         }
 
@@ -166,7 +166,7 @@ namespace TD.Presentation
             if (!attacked && !fresh && !m.waves.InBreak) return;
             string name = Texts.Entrance(e.kind);
             bool urgent = attacked || fresh;
-            Mark mark = Put(e.pos, 1.8f, "ui/skull", attacked ? e.boards > 0 ? name + ": ломают!" : name + ": прорвались!" : fresh ? "Откроется: " + name : name, urgent ? alarm : calm, urgent);
+            Mark mark = Put(e.pos, 1.8f, "ui/skull", attacked ? e.boards > 0 ? Lang.F($"{name}: ломают!") : Lang.F($"{name}: прорвались!") : fresh ? Lang.F($"Откроется: {name}") : name, urgent ? alarm : calm, urgent);
             if (attacked && e.boards > 0) Bar(mark, e.boards / e.maxBoards);
             if (!urgent || mark.pushed < 30) return;
             mark.arrow.Show(true);
@@ -192,7 +192,7 @@ namespace TD.Presentation
                 }
                 for (; k < mark.packs.childCount; k++) mark.packs[k].Show(false);
                 mark.packs.Show(true);
-                if (line > LineShown) mark.text.Set($"{Texts.Entrance(e.kind)} · {Texts.Hordes(line)}");
+                if (line > LineShown) mark.text.Set(Lang.F($"{Texts.Entrance(e.kind)} · {Texts.Hordes(line)}"));
                 if (line > 0 && !m.waves.InBreak) Bar(mark, 1 - m.horde.DoorCooldown(i) / m.horde.DoorInterval);
             }
             foreach (PackState p in m.horde.packs)
@@ -223,7 +223,8 @@ namespace TD.Presentation
             {
                 // A point behind the camera is mirrored, so it always goes to the lower edge.
                 if (rig.Camera.WorldToViewportPoint(world).z < 0) point = s = new Vector2(area.width - s.x, area.height * 2);
-                float x = Mathf.Clamp(s.x, 90, area.width - 90);
+                float half = mark.text.parent.layout.width / 2 + 8, edge = half > 90 ? half : 90;
+                float x = Mathf.Clamp(s.x, edge, area.width - edge);
                 // The clock and the bars take the middle of the upper edge.
                 float top = Mathf.Abs(x - area.width / 2) < ClockHalf ? 265 : 150;
                 if (heroInput != null && x < 400)

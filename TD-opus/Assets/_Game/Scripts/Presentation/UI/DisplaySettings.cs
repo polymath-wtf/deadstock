@@ -9,8 +9,11 @@ namespace TD.Presentation
     {
         const string ModeKey = "td.screen.windowed", HeightKey = "td.screen.height";
         static readonly int[] Heights = { 0, 720, 1080, 1280, 1440 };
-        static bool Windowed => PlayerPrefs.GetInt(ModeKey) == 1;
-        static int Height => PlayerPrefs.GetInt(HeightKey);
+        /// <summary>The first start: a window. A smaller monitor gets the largest window that fits.</summary>
+        public const bool DefaultWindowed = true;
+        public const int DefaultHeight = 1280;
+        static bool Windowed => PlayerPrefs.GetInt(ModeKey, DefaultWindowed ? 1 : 0) == 1;
+        static int Height => PlayerPrefs.GetInt(HeightKey, DefaultHeight);
 
         static Vector2Int Desktop()
         {

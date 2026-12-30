@@ -69,6 +69,24 @@ namespace TD.Tests.EditMode
             Assert.AreEqual(new[] { 2, 1, 3 }, p.hero.skillCaps);
         }
 
+        [TestCase("", "retro")]
+        [TestCase("eco", "eco")]
+        public void ThirdSave_ReplacesOnlyTheDefaultStyle(string before, string after)
+        {
+            var memory = new MemoryStorage();
+            memory.Save("profile", UnityEngine.JsonUtility.ToJson(new PlayerProfile { version = 3, theme = before }));
+            Assert.AreEqual(after, new ProfileStore(memory).Load().theme);
+            Assert.AreEqual("retro", new PlayerProfile().theme);
+        }
+
+        [Test]
+        public void ChosenRandomStyle_SurvivesSaveAndLoad()
+        {
+            var store = new ProfileStore(new MemoryStorage());
+            store.Save(new PlayerProfile { theme = "" });
+            Assert.AreEqual("", store.Load().theme);
+        }
+
         [Test]
         public void BrokenSave_IsKeptAside()
         {

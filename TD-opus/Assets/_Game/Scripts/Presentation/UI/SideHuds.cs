@@ -48,7 +48,7 @@ namespace TD.Presentation
             {
                 int k = i;
                 var slot = new UiSlot(line, skillKeys[i]);
-                slot.root.Tip(() => (h.def.skills[k].displayName, $"{h.def.skills[k].description}\nОткат {h.skill[k].cooldown * h.cooldownMult:0.#} с"));
+                slot.root.Tip(() => (h.def.skills[k].displayName, Lang.F($"{h.def.skills[k].description}\nОткат {h.skill[k].cooldown * h.cooldownMult:0.#} с")));
                 skills.Add(slot);
             }
             Ui.Area(line, "hud-split");
@@ -67,7 +67,7 @@ namespace TD.Presentation
             HeroState h = m.hero;
             hp.Set(h.hp / h.maxHp, $"HP   {Mathf.CeilToInt(h.hp)} / {h.maxHp:0}");
             hp.Color(h.hp < h.maxHp * 0.3f ? dying : healthy);
-            dash.Set(1 - h.DashWait / h.dashFull, h.DashWait > 0 ? $"Рывок через {h.DashWait:0.0} с" : "Рывок готов");
+            dash.Set(1 - h.DashWait / h.dashFull, h.DashWait > 0 ? Lang.F($"Рывок через {h.DashWait:0.0} с") : "Рывок готов");
             parts.Set(h.parts.ToString("0"));
             melee.Cooldown(h.meleeCd, h.melee.cooldown, false);
             ranged.Cooldown(h.rangedCd, h.ranged.cooldown, false);
@@ -168,7 +168,7 @@ namespace TD.Presentation
                     if (z == null || k >= z.def.abilities.Length) return ("", "");
                     SkillDef d = z.def.abilities[k];
                     string mode = d.Passive ? "Автоматически" : skillKeys[k];
-                    return (d.displayName + " · " + mode, d.description + (z.learned[k] ? "\n" + Texts.SkillEffect(d, z.ability[k]) : "\nНавык открывается картой в перерыве."));
+                    return (Lang.F($"{d.displayName} · {mode}"), d.description.T() + "\n" + (z.learned[k] ? Texts.SkillEffect(d, z.ability[k]) : "Навык открывается картой в перерыве.".T()));
                 });
                 skills.Add(slot);
             }
@@ -179,14 +179,14 @@ namespace TD.Presentation
         {
             var run = m.hordeProgress;
             int star = run.Stars(d.id);
-            string info = Texts.Role(d.type) + "\nНавыки · автоматически";
+            string info = Texts.Role(d.type).T() + "\n" + "Навыки · автоматически".T();
             for (int i = 0; i < d.abilities.Length; i++)
             {
                 SkillDef skill = d.abilities[i];
-                info += "\n" + skill.displayName + ": " + (i == 0 || run.Learned(skill)
-                    ? Texts.SkillEffect(skill, run.Skill(skill, star)) : "нужна карта");
+                info += "\n" + skill.displayName.T() + ": " + (i == 0 || run.Learned(skill)
+                    ? Texts.SkillEffect(skill, run.Skill(skill, star)) : "нужна карта".T());
             }
-            return ($"{d.displayName} · {star}★", info + "\nОтвет: " + Texts.Counter(d.type));
+            return (Lang.F($"{d.displayName} · {star}★"), info + "\n" + Lang.F($"Ответ: {Texts.Counter(d.type)}"));
         }
 
         ZombieDef Card(int i) => m.db.Zombie(m.horde.Deck[i]);
@@ -209,8 +209,9 @@ namespace TD.Presentation
         {
             bodyPic.Pic("zombie/" + z.def.id);
             bodyName.Set(z.def.displayName);
-            bodyHint.Set("WASD идти · ЛКМ удар · " + (z.Type == ZombieType.Boss
-                ? "Предохранитель уносят другие зомби" : "Предохранитель подбирается автоматически") + " · Tab выйти");
+            bodyHint.Set(z.Type == ZombieType.Boss
+                ? "WASD идти · ЛКМ удар · Предохранитель уносят другие зомби · Tab выйти"
+                : "WASD идти · ЛКМ удар · Предохранитель подбирается автоматически · Tab выйти");
             if (shownStar != z.star)
             {
                 shownStar = z.star;
@@ -234,7 +235,7 @@ namespace TD.Presentation
             packs.Set(horde.PacksLeft.ToString());
             bool counting = !m.waves.InBreak && horde.PacksLeft > 0;
             packsWord.EnableInClassList("alert", counting && horde.ReserveLeft < 6);
-            packsWord.Set(counting ? $"Выход\nчерез {Mathf.CeilToInt(horde.ReserveLeft)} с" : Texts.HordeWord(horde.PacksLeft) + "\nв запасе");
+            packsWord.Set(counting ? Lang.F($"Выход\nчерез {Mathf.CeilToInt(horde.ReserveLeft)} с") : Lang.F($"{Texts.HordeWord(horde.PacksLeft)}\nв запасе"));
             for (int i = 0; i < planned.Count; i++)
             {
                 planned[i].root.Show(i < horde.planned.Count);

@@ -12,7 +12,7 @@
     --green: rgb(126, 226, 120);
     --cyan: rgb(96, 220, 240);
     --accent: rgb(255, 201, 49);
-    white-space: pre; flex-grow: 1; color: var(--paper); font-size: 16px;
+    white-space: pre; flex-grow: 1; color: var(--paper); font-size: 16px; -unity-font-definition: url("Rubik.ttf");
 }
 .root.horde, .horde { --accent: rgb(240, 92, 178); }
 
@@ -402,14 +402,27 @@
 .style-line { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-width: 2px; border-radius: 8px; border-color: rgb(80, 86, 106); }
 .style.on .style-line { border-width: 4px; border-color: var(--accent); }
 .style-name { position: absolute; left: 0; right: 0; bottom: 0; font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center; padding: 2px; margin: 0; background-color: rgba(10, 11, 15, 0.78); }
-.go { width: 554px; height: 92px; margin-top: 20px; overflow: hidden; align-items: center; justify-content: center; -unity-slice-left: 21; -unity-slice-right: 21; -unity-slice-top: 21; -unity-slice-bottom: 21; background-image: url("Kit/cut.png"); -unity-background-image-tint-color: var(--accent); transition-property: scale, -unity-background-image-tint-color; transition-duration: 0.12s; }
+.start-line { margin-top: 20px; }
+.bots { width: 92px; height: 92px; margin-right: 10px; align-items: center; justify-content: center; -unity-slice-left: 21; -unity-slice-right: 21; -unity-slice-top: 21; -unity-slice-bottom: 21; background-image: url("Kit/cut.png"); -unity-background-image-tint-color: rgb(50, 55, 70); transition-property: scale, -unity-background-image-tint-color; transition-duration: 0.12s; }
+.bots:hover { scale: 1.05; -unity-background-image-tint-color: rgb(78, 85, 106); }
+.bots-pic { width: 74px; height: 74px; }
+.go { width: 452px; height: 92px; overflow: hidden; align-items: center; justify-content: center; -unity-slice-left: 21; -unity-slice-right: 21; -unity-slice-top: 21; -unity-slice-bottom: 21; background-image: url("Kit/cut.png"); -unity-background-image-tint-color: var(--accent); transition-property: scale, -unity-background-image-tint-color; transition-duration: 0.12s; }
 .go:hover { scale: 1.025; -unity-background-image-tint-color: var(--paper); }
 .go:active { scale: 0.98; }
 .go-text { font-size: 38px; -unity-font-definition: url("Shift.ttf"); color: var(--ink); margin: 0; padding: 0; letter-spacing: 2px; }
 .go-sub { font-size: 14px; color: rgb(50, 42, 20); margin: 0; padding: 0; }
 .horde .go-sub { color: rgb(60, 12, 40); }
 .go-shine { position: absolute; left: 4px; right: 4px; top: 4px; height: 40%; background-image: url("Kit/sheen.png"); opacity: 0.35; }
-.home-more { margin-top: 10px; }
+.gear { width: 58px; height: 58px; margin-left: 8px; align-items: center; justify-content: center; -unity-slice-left: 21; -unity-slice-right: 21; -unity-slice-top: 21; -unity-slice-bottom: 21; -unity-slice-scale: 0.7px; background-image: url("Kit/cut.png"); -unity-background-image-tint-color: rgba(24, 26, 35, 0.94); transition-property: rotate, -unity-background-image-tint-color; transition-duration: 0.15s; }
+.gear:hover { -unity-background-image-tint-color: rgb(58, 63, 82); }
+.gear > .icon { transition-property: rotate; transition-duration: 0.25s; }
+.gear:hover > .icon { rotate: 45deg; }
+.language { margin: 8px 0 4px 0; }
+.flag { flex-direction: row; align-items: center; padding: 4px 8px 4px 14px; border-radius: 6px; background-color: rgb(38, 42, 54); transition-property: background-color; transition-duration: 0.1s; }
+.flag:hover { background-color: rgb(70, 77, 97); }
+.flag-pic { width: 48px; height: 36px; margin-left: 10px; }
+.leave > .btn { flex-basis: 0; }
+.leave > .main { margin-left: 8px; }
 .seed-field { width: 110px; }
 .seed-field > .unity-base-field__input { background-color: rgb(38, 42, 54); color: var(--paper); border-width: 1px; border-color: rgb(80, 86, 106); padding: 5px 8px; }
 .btn.danger { -unity-background-image-tint-color: rgb(150, 40, 30); }

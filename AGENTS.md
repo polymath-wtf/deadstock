@@ -65,6 +65,7 @@ MatchConfig → MatchFactory → контроллер стороны → Command
 | Карточки в забеге / мета, сила сборок, награды / рецепты | `Features/WaveProgression/RunProgress.cs`; `Features/MetaProgression/{Loadout,MetaRules,PlayerProfile}.cs`; `Features/Crafting/` |
 | Хранилище профиля | `Shared/ISaveStorage.cs`, `Infrastructure/Save/LocalSaveStorage.cs`; `ProfileStore` внутри `PlayerProfile.cs` |
 | Клавиши, HUD, меню, обучение | `Presentation/Input/`; `Presentation/UI/` (`MainMenu`, `MenuHero`, `MenuHorde`, `MenuCraft`, `MatchHud`, `UpgradePanel`, `Tutorial`) |
+| Язык, перевод | `Presentation/UI/Lang.cs`, `Presentation/UI/English.cs`; правила — `Docs/Architecture.md`, «Язык и шрифты» |
 | Мир, VFX, камера, звук | `Presentation/World/` (`MatchView`, `StoreView`, `*View`, `MatchFx`, `CameraRig`, `ModelLibrary`) |
 | Данные и генераторы ассетов | `Editor/DefaultContentBuilder.cs`, `Features/Match/{GameDatabase,BalanceDef}.cs`; `Editor/Art/`, `Editor/SceneBuilder.cs` |
 | Измерение баланса | `Editor/BalanceRunner.cs`; `Features/Match/WaveLog.cs` — источники урона и статистика по волнам |
@@ -72,7 +73,7 @@ MatchConfig → MatchFactory → контроллер стороны → Command
 
 Остальные каталоги:
 - `TD-opus/Assets/_Game/{Data,Art,Audio,Prefabs,Scenes,Settings}/` — игровые ресурсы. Сцены `Boot`, `MainMenu`, `Match`; обычный вход — Boot. `Trailer` — только для съёмки ролика. `Data/GameDatabase.asset` связывает определения, `Data/ModelLibrary.asset` — визуальные/звуковые ресурсы по id.
-- `TD-opus/Assets/_Game/Tests/EditMode/` — `MatchTests`, `MetaTests`, `StarTests`.
+- `TD-opus/Assets/_Game/Tests/EditMode/` — `MatchTests`, `MetaTests`, `StarTests`, `LangTests`.
 - `TD-opus/AgentScripts/` — обёртки Unity CLI и сценарии проверки; `TD-opus/Tools/` — генераторы ресурсов. Старые патчи не запускай как «шаги установки».
 - `TD-opus/BalanceReports/` — результаты серий; `TD-opus/AgentBackup/` — резервные копии и служебные файлы. Вложенный `AgentBackup/lab/` — старый архив, не рабочий проект. Без просьбы не удалять.
 - `Library/`, `Temp/`, `Logs/`, `obj/` — служебные каталоги Unity: не читать и не править как исходники.

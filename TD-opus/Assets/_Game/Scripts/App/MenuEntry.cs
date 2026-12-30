@@ -23,6 +23,9 @@ namespace TD.App
                 onChanged = game.Save,
                 onReset = game.ResetProfile
             };
+#if !UNITY_WEBGL
+            menu.onQuit = game.Quit;
+#endif
             GameSound.PlayMusic("music/calm");
         }
 

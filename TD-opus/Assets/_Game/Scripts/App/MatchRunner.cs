@@ -122,7 +122,7 @@ namespace TD.App
         }
 
         string Stats() =>
-            $"Магазин {Sim.config.seed}, скорость ×{Speed}\nТик {tickMs:0.00} мс, кадр {Time.smoothDeltaTime * 1000:0.0} мс\n" +
-            $"Зомби {Sim.zombies.Count}, башен {Sim.towers.Count}\nОчки силы: герой {Sim.config.heroLoadout.Power(game.Db)}, орда {Sim.config.hordeLoadout.Power(game.Db)}";
+            Lang.F($"Магазин {Sim.config.seed}, скорость ×{Speed}\nТик {tickMs:0.00} мс, кадр {Time.smoothDeltaTime * 1000:0.0} мс\n") +
+            Lang.F($"Зомби {Sim.zombies.Count}, башен {Sim.towers.Count}\nОчки силы: герой {Sim.config.heroLoadout.Power(game.Db)}, орда {Sim.config.hordeLoadout.Power(game.Db)}");
     }
 }

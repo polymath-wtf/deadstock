@@ -74,8 +74,8 @@ namespace TD.Presentation
                 shown.Clear();
                 return;
             }
-            sub.Set($"До волны {Ui.Clock(m.waves.TimeLeft)}. Оставшиеся карты выберет случай");
-            title.Set($"УРОВЕНЬ {run.Level}. ВЫБЕРИ КАРТУ {run.PicksThisBreak - run.Pending + 1}/{run.PicksThisBreak}");
+            sub.Set(Lang.F($"До волны {Ui.Clock(m.waves.TimeLeft)}. Оставшиеся карты выберет случай"));
+            title.Set(Lang.F($"УРОВЕНЬ {run.Level}. ВЫБЕРИ КАРТУ {run.PicksThisBreak - run.Pending + 1}/{run.PicksThisBreak}"));
             if (!swapped && Same()) return;
             Deal();
         }
@@ -151,17 +151,17 @@ namespace TD.Presentation
 
         public static string About(RunProgress run, RunCard c)
         {
-            if (c.kind == CardKind.Tune) return c.zombie != null ? $"{c.zombie.displayName}. {c.skill.description}" : c.skill.description;
+            if (c.kind == CardKind.Tune) return c.zombie != null ? Lang.F($"{c.zombie.displayName}. {c.skill.description}") : c.skill.description;
             if (c.kind == CardKind.Star)
             {
                 if (c.skill != null) return c.skill.StarText(c.level + 1);
-                string text = c.zombie.StarText(c.level + 1);
+                string text = c.zombie.StarText(c.level + 1).T();
                 foreach (var skill in c.zombie.abilities)
                 {
                     if (!run.Learned(skill)) continue;
                     string before = Strength(skill, run.Skill(skill, c.level));
                     string after = Strength(skill, run.Skill(skill, c.level + 1));
-                    if (before != after) text += $"\n{skill.displayName}: {before} → {after}";
+                    if (before != after) text += Lang.F($"\n{skill.displayName}: {before} → {after}");
                 }
                 return text;
             }
@@ -200,9 +200,9 @@ namespace TD.Presentation
         static string Strength(SkillDef skill, SkillStar s) => skill.kind switch
         {
             SkillKind.ShieldWall => $"{s.power:0%}",
-            SkillKind.Hijack => $"{TowerSystem.HijackedDamage(100, s.power):0.#}%",
-            SkillKind.ToxicDeath => $"{s.power:0.#}/с",
-            SkillKind.Throw or SkillKind.Zap or SkillKind.Ram or SkillKind.Pounce => $"{s.power:0.#}",
+            SkillKind.Hijack => Lang.F($"{TowerSystem.HijackedDamage(100, s.power):0.#}%"),
+            SkillKind.ToxicDeath => Lang.F($"{s.power:0.#}/с"),
+            SkillKind.Throw or SkillKind.Zap or SkillKind.Ram or SkillKind.Pounce => Lang.F($"{s.power:0.#}"),
             _ => ""
         };
 
@@ -210,8 +210,8 @@ namespace TD.Presentation
         {
             SkillStar s = run.Skill(c.skill, run.Stars(c.zombie.id));
             string power = Strength(c.skill, s);
-            string rate = s.cooldown > 0 ? $"Раз в {s.cooldown:0.#} с" : "При гибели";
-            return power == "" ? rate : $"Урон {power} · {rate}";
+            string rate = s.cooldown > 0 ? Lang.F($"Раз в {s.cooldown:0.#} с") : "При гибели".T();
+            return power == "" ? rate : Lang.F($"Урон {power} · {rate}");
         }
 
         // The tuning adds up, so the next value is counted from the clean number, the others stay as they are.
@@ -235,9 +235,9 @@ namespace TD.Presentation
             switch (d.stat)
             {
                 case StatKind.Parties: return "+" + Texts.Hordes(Mathf.RoundToInt(v));
-                case StatKind.Regen: return $"+{v:0.#} в секунду";
+                case StatKind.Regen: return Lang.F($"+{v:0.#} в секунду");
                 case StatKind.SkillCooldown: return "−" + Percent(1 - 1 / (1 + v));
-                default: return d.Plain ? $"+{v:0} здоровья" : "+" + Percent(v);
+                default: return d.Plain ? Lang.F($"+{v:0} здоровья") : "+" + Percent(v);
             }
         }
 

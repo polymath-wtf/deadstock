@@ -55,7 +55,7 @@ namespace TD.Presentation
             Ui.Icon(Ui.Area(b, "face type-face"), "zombie/" + d.id);
             var body = Ui.Area(b, "grow");
             Ui.Text(body, d.displayName, "f type-name");
-            Ui.Text(body, $"База: ×{d.packSize} · Сила: {d.cardPower}", "small");
+            Ui.Text(body, Lang.F($"База: ×{d.packSize} · Сила: {d.cardPower}"), "small");
             var line = Ui.Area(body, "row");
             Ui.Stars(line, p.horde.typeCaps[type], StarTrack.MaxStars);
             if (p.horde.mutations[type] != "") Ui.Icon(line, "mutation/" + p.horde.mutations[type], "i24 type-mut");
@@ -95,7 +95,6 @@ namespace TD.Presentation
             });
             b.RegisterCallback<PointerCaptureOutEvent>(e => { if (moving == place && e.pointerId == pointer) CancelDeckDrag(); });
             b.RegisterCallback<PointerCancelEvent>(e => { if (moving == place && e.pointerId == pointer) CancelDeckDrag(); });
-            b.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.Escape) CancelDeckDrag(); });
         }
 
         int PreviewSlot(Vector2 position)
@@ -107,7 +106,7 @@ namespace TD.Presentation
             bool valid = target >= 0 && target != moving;
             for (int n = 0; n < slots.Length; n++)
                 slots[n].EnableInClassList("target", valid && n == target);
-            deckHint.Set(valid ? $"Обмен: {moving + 1} и {target + 1}   ·   Esc отмена" : "Тащи на слот 1–4 · Esc отмена");
+            deckHint.Set(valid ? Lang.F($"Обмен: {moving + 1} и {target + 1}   ·   Esc отмена") : "Тащи на слот 1–4 · Esc отмена");
             return target;
         }
 
@@ -125,8 +124,13 @@ namespace TD.Presentation
 
         public void Frame()
         {
-            if (moving >= 0 && (!Application.isFocused || Pc.Ready && (Pc.Down(Key.Escape) || Pc.Right.wasPressedThisFrame)))
-                CancelDeckDrag();
+            bool escape = Pc.Ready && Pc.Down(Key.Escape);
+            // One press does one thing: it drops a held card, and only without it opens the settings.
+            if (moving >= 0)
+            {
+                if (escape || !Application.isFocused || Pc.Ready && Pc.Right.wasPressedThisFrame) CancelDeckDrag();
+            }
+            else if (escape) ToggleOptions();
         }
 
         void TypePane(VisualElement right, int i)
@@ -138,7 +142,7 @@ namespace TD.Presentation
             Ui.Text(right, "Предел звёзд · старт с 1★", "shelf-name");
             StarPath(right, Side.Zombie, d.id, d.track, star, n => StatSigns.Of(d, n), false, n => TryHorde(l => l.typeCaps[i] = n), d.StarText);
 
-            Ui.Text(right, "Мутация · " + (worn != null ? worn.displayName : "нет"), "shelf-name");
+            Ui.Text(right, Lang.F($"Мутация · {(worn != null ? worn.displayName : "нет")}"), "shelf-name");
             var line = Ui.Area(right, "row wrap");
             Tile(line, "ui/cross", p.horde.mutations[i] == "", true, 0, () => TryHorde(l => l.mutations[i] = ""))
                 .Tip(() => ("Без мутации", "Базовый зомби, сила не нужна."));
@@ -149,7 +153,7 @@ namespace TD.Presentation
                 {
                     if (p.Owns(mutation)) TryHorde(l => l.mutations[i] = mutation.id);
                     else ToRecipe(Side.Zombie, mutation.id);
-                }).Tip(() => (mutation.displayName, mutation.description + Locked(p.Owns(mutation))));
+                }).Tip(() => (mutation.displayName, mutation.description.T() + Locked(p.Owns(mutation))));
             }
             Ui.Text(right, "Навыки · автоматически", "shelf-name");
             for (int k = 0; k < d.abilities.Length; k++)
@@ -166,7 +170,7 @@ namespace TD.Presentation
                 SkillDef d = Boss.abilities[i];
                 int cap = p.horde.bossCaps[i];
                 var box = Ui.Area(right, "skillpath");
-                Ability(box, d, cap, "QER"[k] + " в теле");
+                Ability(box, d, cap, Lang.F($"{"QER"[k]} в теле"));
                 StarPath(box, Side.Zombie, d.id, d.track, cap, n => StatSigns.Of(d.kind, d.At(n)), true,
                     n => TryHorde(l => l.bossCaps[k] = n), d.StarText);
             }
@@ -179,7 +183,7 @@ namespace TD.Presentation
             var text = Ui.Area(head, "grow");
             Ui.Text(text, d.displayName, "pane-title");
             Ui.Text(text, Texts.Role(d.type), "f");
-            Ui.Text(parent, "Ответ: " + Texts.Counter(d.type), "counter");
+            Ui.Text(parent, Lang.F($"Ответ: {Texts.Counter(d.type)}"), "counter");
             var row = Ui.Area(parent, "row");
             var at = d.At(star);
             Metric(row, "HP", d.maxHp * at.hp, worn != null ? worn.hpMult : 1);
@@ -189,9 +193,9 @@ namespace TD.Presentation
 
         static void Metric(VisualElement row, string label, float value, float mult)
         {
-            var box = Ui.Box(row, "metric").Tip(() => (label, $"На выбранном пределе без мутации: {value:0.##}"));
+            var box = Ui.Box(row, "metric").Tip(() => (label, Lang.F($"На выбранном пределе без мутации: {value:0.##}")));
             Ui.Text(box, label, "small");
-            Ui.Text(box, $"{value * mult:0.##}", "metric-value " + (mult > 1 ? "good" : mult < 1 ? "bad" : ""));
+            Ui.Text(box, Lang.F($"{value * mult:0.##}"), "metric-value " + (mult > 1 ? "good" : mult < 1 ? "bad" : ""));
         }
 
         static void Ability(VisualElement parent, SkillDef d, int star, string label)

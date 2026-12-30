@@ -228,7 +228,7 @@ namespace TD.Presentation
             WaveSystem w = m.waves;
             bool commander = view.View == Viewpoint.Commander;
             if (w.Phase == MatchPhase.Wave && w.Final) Banner("ДИРЕКТОР ИДЁТ", commander ? "Директор вырвет предохранитель" : "Убей Директора и защити предохранитель");
-            else if (w.Phase == MatchPhase.Wave) Banner($"ВОЛНА {w.WaveNumber}", "");
+            else if (w.Phase == MatchPhase.Wave) Banner(Lang.F($"ВОЛНА {w.WaveNumber}"), "");
             else if (w.Phase == MatchPhase.Prep) Banner("ГОТОВЬСЯ", commander ? "Расставь орды по входам" : "Обыщи магазин и построй башни");
             else Banner("ПЕРЕРЫВ", "Выбери карты и готовься");
             if (w.Phase == MatchPhase.Wave && control != null) Given(m.Progress(view.View == Viewpoint.Commander ? Side.Zombie : Side.Hero).given);
@@ -255,13 +255,14 @@ namespace TD.Presentation
 
         void Banner(string text, string sub)
         {
-            banner.text = text;
-            bannerSub.text = sub;
+            banner.Set(text);
+            bannerSub.Set(sub);
             bannerUntil = Time.unscaledTime + BannerSeconds;
         }
 
         void Toast(string text, string classes)
         {
+            text = text.T();
             if (feed.Count > 0 && feed[feed.Count - 1].label.text == text) return;
             while (feed.Count > 4)
             {
@@ -288,7 +289,7 @@ namespace TD.Presentation
 
             VisualElement numbers = Ui.Box(box, "row middle");
             Stat(numbers, $"{r.wave} / {m.waves.WaveCount}", "волна");
-            Stat(numbers, Ui.Clock(r.seconds), "время");
+            Stat(numbers, Ui.Clock(r.seconds), "время матча");
             Stat(numbers, r.kills.ToString(), "убито зомби");
             Stat(numbers, r.partsSpent.ToString("0"), "запчастей в деле");
 
@@ -297,7 +298,7 @@ namespace TD.Presentation
                 Ui.Text(box, "НАГРАДА", "f dim");
                 VisualElement loot = Ui.Box(box, "row wrap middle start");
                 if (reward.currency > 0) Loot(loot, reward.side == Side.Hero ? "ui/scrap" : "ui/brains", $"+{reward.currency}", Texts.Currency(reward.side));
-                if (reward.accountXp > 0) Loot(loot, "ui/level", $"+{reward.accountXp}", reward.won ? "опыт" : $"опыт, пройдено волн: {r.wavesPassed}");
+                if (reward.accountXp > 0) Loot(loot, "ui/level", $"+{reward.accountXp}", reward.won ? "опыт" : Lang.F($"опыт, пройдено волн: {r.wavesPassed}"));
                 for (int i = 0; i < reward.items.Count; i++)
                 {
                     string id = reward.items[i];
@@ -306,7 +307,7 @@ namespace TD.Presentation
                 }
                 bool empty = reward.currency == 0 && reward.accountXp == 0 && reward.items.Count == 0;
                 Ui.Text(box, empty ? "Пока пусто. Опыт дают за каждую пройденную волну." : "Всё уже на складе", "small center " + (empty ? "dim" : "good"));
-                if (reward.levelAfter > reward.levelBefore) Ui.Text(box, $"НОВЫЙ УРОВЕНЬ АККАУНТА: {reward.levelAfter}", "big gold center");
+                if (reward.levelAfter > reward.levelBefore) Ui.Text(box, Lang.F($"НОВЫЙ УРОВЕНЬ АККАУНТА: {reward.levelAfter}"), "big gold center");
             }
             VisualElement line = Ui.Box(box, "row middle");
             line.style.marginTop = 18;

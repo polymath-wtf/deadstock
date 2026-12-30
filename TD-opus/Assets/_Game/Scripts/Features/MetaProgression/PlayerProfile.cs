@@ -17,7 +17,7 @@ namespace TD.Features
     [Serializable]
     public sealed class PlayerProfile
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int version = CurrentVersion;
         public int scrap;
@@ -31,8 +31,8 @@ namespace TD.Features
         public List<ItemStack> stars = new List<ItemStack>();
         public HeroLoadout hero = new HeroLoadout();
         public HordeLoadout horde = new HordeLoadout();
-        /// <summary>Favourite store style. Empty means a random one.</summary>
-        public string theme = "";
+        /// <summary>Favourite store style. Empty means that the player wants a random one.</summary>
+        public string theme = "retro";
 
         public int Count(string itemId) => items.Find(i => i.id == itemId)?.count ?? 0;
 
@@ -105,6 +105,8 @@ namespace TD.Features
                 int[] caps = p.hero.skillCaps;
                 if (caps.Length == 3) (caps[1], caps[2]) = (caps[2], caps[1]);
             }
+            // Before version 4 nobody chose the random style on purpose: it was the default. The default is Retro now.
+            if (p.version < 4 && string.IsNullOrEmpty(p.theme)) p.theme = "retro";
             p.version = PlayerProfile.CurrentVersion;
             return p;
         }

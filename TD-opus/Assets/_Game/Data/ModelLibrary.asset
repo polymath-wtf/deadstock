@@ -357,6 +357,14 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: f899be5d729eb2849b34afa13c9510a6, type: 3}
   - id: ui/theme_random
     texture: {fileID: 2800000, guid: a64584680fb54e9489c9e4d9036f9d17, type: 3}
+  - id: ui/gear
+    texture: {fileID: 2800000, guid: 025fce2cce0d6064b8f845999fff50c1, type: 3}
+  - id: ui/bots
+    texture: {fileID: 2800000, guid: 97c80ad62072da749aeee1ceb24f0c5a, type: 3}
+  - id: ui/flag_ru
+    texture: {fileID: 2800000, guid: c75b8af339a3fdd4aba8ee4ee801caae, type: 3}
+  - id: ui/flag_en
+    texture: {fileID: 2800000, guid: 16d776024e70b054589f674f04031062, type: 3}
   - id: order/Hunt
     texture: {fileID: 2800000, guid: 36257f1e2cadecb45b6206bcc262d629, type: 3}
   - id: order/Siege

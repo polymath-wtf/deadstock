@@ -41,6 +41,7 @@ namespace TD.App
         void Init()
         {
             Application.targetFrameRate = 120;
+            Lang.Load();
             DisplaySettings.Apply();
             Ui.Library = Library;
             GameSound.Init(Library);
@@ -58,6 +59,15 @@ namespace TD.App
             store.Reset();
             Profile = store.Load();
             OpenMenu();
+        }
+
+        public void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         public void OpenMenu() => SceneManager.LoadScene(MenuScene);

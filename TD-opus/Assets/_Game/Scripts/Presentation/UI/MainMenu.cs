@@ -26,6 +26,8 @@ namespace TD.Presentation
 
         public Action<ControllerKind, ControllerKind, int> onPlay;
         public Action onChanged, onReset;
+        /// <summary>Leaves the game. Empty where there is nothing to close, like a browser page.</summary>
+        public Action onQuit;
 
         readonly GameDatabase db;
         readonly PlayerProfile p;
@@ -33,6 +35,7 @@ namespace TD.Presentation
         readonly MenuStage stage;
         readonly VisualElement root, bar, page, curtain, note;
         readonly Label noteText;
+        VisualElement options;
 
         Tab tab = Tab.Play;
         Side side = Side.Hero;
@@ -130,6 +133,7 @@ namespace TD.Presentation
             Ui.Area(bar, "grow");
             Account(Side.Hero);
             Account(Side.Zombie);
+            Ui.Icon(Ui.Box(bar, "gear").Click(ToggleOptions).Tip(() => ("Настройки", "Язык, экран, звук и выход из игры. Клавиша Esc.")), "ui/gear", "i44");
         }
 
         /// <summary>How many things the player can take on a page right now.</summary>
@@ -155,7 +159,7 @@ namespace TD.Presentation
             bool hero = s == Side.Hero;
             int full = db.balance.accountXpPerLevel, xp = hero ? p.heroXp : p.hordeXp;
             VisualElement box = Ui.Plate(bar, "account" + (hero ? " hero" : " horde")).Tip(() =>
-                (hero ? "Герой" : "Орда", $"Уровень аккаунта {MetaRules.Level(db, p, s)}. Новый уровень открывает звёзды и рецепты.\nОпыт {xp % full} / {full}\n{(hero ? "Лом" : "Мозги")} и опыт дают матчи за эту сторону."));
+                (hero ? "Герой" : "Орда", Lang.F($"Уровень аккаунта {MetaRules.Level(db, p, s)}. Новый уровень открывает звёзды и рецепты.\nОпыт {xp % full} / {full}\n{Texts.Money(s)} и опыт дают матчи за эту сторону.")));
             Ui.Text(box, MetaRules.Level(db, p, s).ToString(), "level-num account-num");
             VisualElement body = Ui.Area(box, "account-body");
             VisualElement money = Ui.Area(body, "row");
@@ -170,7 +174,7 @@ namespace TD.Presentation
 
         void Say(string text, bool good = false)
         {
-            noteText.text = text;
+            noteText.Set(text);
             note.EnableInClassList("good-note", good);
             note.Play("in", 10);
             int id = ++noteId;
@@ -210,7 +214,7 @@ namespace TD.Presentation
             VisualElement meter = page.Q(className: "power");
             meter?.AddToClassList("over");
             meter?.schedule.Execute(() => meter.RemoveFromClassList("over")).StartingIn(700);
-            No($"Набор стоит {needed} силы из {db.balance.powerBudget}. Сними что-нибудь другое.");
+            No(Lang.F($"Набор стоит {needed} силы из {db.balance.powerBudget}. Сними что-нибудь другое."));
             return false;
         }
 
@@ -220,7 +224,7 @@ namespace TD.Presentation
         void PowerMeter(VisualElement parent, int power)
         {
             int budget = db.balance.powerBudget;
-            VisualElement box = Ui.Plate(parent, "power").Tip(() => ("Очки силы", $"Оружие, одежда, карты, мутации и звёзды стоят силу. У обеих сторон не больше {budget}.\nПротивник собирает набор на столько же очков, сколько у тебя."));
+            VisualElement box = Ui.Plate(parent, "power").Tip(() => ("Очки силы", Lang.F($"Оружие, одежда, карты, мутации и звёзды стоят силу. У обеих сторон не больше {budget}.\nПротивник собирает набор на столько же очков, сколько у тебя.")));
             VisualElement line = Ui.Area(box, "row between");
             Ui.Text(line, "Сила набора", "small dim");
             Ui.Text(line, $"{power} / {budget}", "power-num");
@@ -270,11 +274,11 @@ namespace TD.Presentation
                 VisualElement foot = Ui.Area(node, "node-foot");
                 int power = track.PowerFor(star) - track.PowerFor(equipped);
                 if (star == equipped) Ui.Text(foot, "в наборе", "node-state");
-                else if (owned) Ui.Text(foot, (power > 0 ? "+" : "−") + Mathf.Abs(power) + " силы", "node-state");
+                else if (owned) Ui.Text(foot, Lang.F($"{(power > 0 ? "+" : "−")}{Mathf.Abs(power)} силы"), "node-state");
                 else if (MetaRules.Level(db, p, s) < track.unlockLevel[star - 1])
                 {
                     Ui.Icon(foot, "ui/lock", "i16");
-                    Ui.Text(foot, "ур. " + track.unlockLevel[star - 1], "node-state");
+                    Ui.Text(foot, Lang.F($"ур. {track.unlockLevel[star - 1]}"), "node-state");
                 }
                 else
                 {
@@ -292,11 +296,11 @@ namespace TD.Presentation
                 equip(star);
                 return;
             }
-            if (star > cap + 1) { No($"Сначала открой {cap + 1}-ю звезду."); return; }
+            if (star > cap + 1) { No(Lang.F($"Сначала открой {cap + 1}-ю звезду.")); return; }
             switch (MetaRules.UnlockStar(db, p, s, id, track))
             {
-                case CommandResult.NotAllowed: No($"Нужен {track.unlockLevel[cap]}-й уровень. Опыт дают матчи за эту сторону."); return;
-                case CommandResult.NotEnough: No($"Нужно {track.unlockCost[cap]} ({Texts.Currency(s)}), есть {p.Currency(s)}."); return;
+                case CommandResult.NotAllowed: No(Lang.F($"Нужен {track.unlockLevel[cap]}-й уровень. Опыт дают матчи за эту сторону.")); return;
+                case CommandResult.NotEnough: No(Lang.F($"Нужно {track.unlockCost[cap]} ({Texts.Currency(s)}), есть {p.Currency(s)}.")); return;
             }
             Ui.Sound?.Invoke("ui/good");
             // A new star goes to work at once when the power allows it.

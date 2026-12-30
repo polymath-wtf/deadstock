@@ -25,18 +25,17 @@ namespace TD.Presentation
 
             Ui.Text(box, "Стиль магазина", "small dim home-label");
             line = Ui.Area(box, "row");
-            StyleTile(line, null);
             foreach (LevelThemeDef t in themes) StyleTile(line, t);
+            StyleTile(line, null);
 
             bool hero = side == Side.Hero;
-            VisualElement start = Ui.Box(box, "go").Click(() => onPlay(hero ? ControllerKind.Human : ControllerKind.Bot, hero ? ControllerKind.Bot : ControllerKind.Human, 0));
+            line = Ui.Area(box, "row start-line");
+            Ui.Icon(Ui.Box(line, "bots").Click(() => onPlay(ControllerKind.Bot, ControllerKind.Bot, 0))
+                .Tip(() => ("Баланс: бот против бота", Lang.F($"Обе стороны ведут боты с наборами на {db.balance.powerBudget} очков силы, а ты смотришь, кто сильнее. Наград нет.\nF1 показывает цифры боя и меняет скорость."))), "ui/bots", "bots-pic");
+            VisualElement start = Ui.Box(line, "go").Click(() => onPlay(hero ? ControllerKind.Human : ControllerKind.Bot, hero ? ControllerKind.Bot : ControllerKind.Human, 0));
             Ui.Area(start, "go-shine");
             Ui.Text(start, hero ? "Начать смену" : "Начать штурм", "go-text");
             Ui.Text(start, "5 волн против бота с набором на столько же очков силы", "go-sub");
-
-            line = Ui.Area(box, "row home-more");
-            Ui.Button(line, "Смотреть бой ботов", () => onPlay(ControllerKind.Bot, ControllerKind.Bot, 0), "small");
-            Ui.Button(line, "Настройки", Options, "small");
         }
 
         void SideTile(VisualElement parent, Side s, string icon, string name, string text)
@@ -79,11 +78,25 @@ namespace TD.Presentation
             }).StartingIn(200);
         }
 
+        void ToggleOptions()
+        {
+            if (options == null) Options();
+            else CloseOptions();
+        }
+
+        void CloseOptions()
+        {
+            options?.RemoveFromHierarchy();
+            options = null;
+        }
+
         void Options()
         {
-            VisualElement shade = Ui.Box(root, "fill overlay");
-            VisualElement box = Ui.Plate(shade, "menu-box lit");
+            CloseOptions();
+            options = Ui.Box(root, "fill overlay");
+            VisualElement box = Ui.Plate(options, "menu-box lit");
             Ui.Text(box, "Настройки", "big center");
+            LanguageRow(box);
             MatchHud.Settings(box);
             VisualElement line = Ui.Box(box, "row seed");
             Ui.Text(line, "Номер магазина", "grow");
@@ -102,10 +115,28 @@ namespace TD.Presentation
             {
                 if (sure) { onReset(); return; }
                 sure = true;
-                reset.text = "Точно стереть всё? Нажми ещё раз";
+                reset.Set("Точно стереть всё? Нажми ещё раз");
                 reset.AddToClassList("danger");
             });
-            Ui.Button(box, "Готово", () => shade.RemoveFromHierarchy(), "main");
+            line = Ui.Box(box, "row leave");
+            if (onQuit != null) Ui.Button(line, "Выйти из игры", onQuit, "grow");
+            Ui.Button(line, "Готово", CloseOptions, "main grow");
+        }
+
+        /// <summary>The flag of the current language. A click changes it at once.</summary>
+        void LanguageRow(VisualElement parent)
+        {
+            VisualElement line = Ui.Box(parent, "row language");
+            Ui.Text(line, "Язык", "grow");
+            VisualElement flag = Ui.Box(line, "flag").Click(() =>
+            {
+                Lang.Set(!Lang.English);
+                Rebuild();
+                Options();
+            });
+            // The name of the language is translated too, so it always names the current one.
+            Ui.Text(flag, "Русский", "f");
+            Ui.Icon(flag, Lang.English ? "ui/flag_en" : "ui/flag_ru", "flag-pic");
         }
     }
 }

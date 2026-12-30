@@ -84,7 +84,7 @@ namespace TD.Presentation
         }
 
         void UpgradeStep(RunProgress run) =>
-            Add("1-3", "Выбери улучшения", $"В перерыве у каждой стороны {m.balance.cardsPerLevel} выбора. Каждый раз бери одну карту из трёх.",
+            Add("1-3", "Выбери улучшения", Lang.F($"В перерыве у каждой стороны {m.balance.cardsPerLevel} выбора. Каждый раз бери одну карту из трёх."),
                 () => run.Level > 1 && run.Pending == 0);
 
         int Filled()
@@ -103,10 +103,10 @@ namespace TD.Presentation
             root.RemoveFromClassList("done");
             if (index >= steps.Count) { Finish(); return; }
             Step s = steps[index];
-            key.text = s.key;
-            title.text = s.title;
-            text.text = s.text;
-            count.text = $"Обучение {index + 1} / {steps.Count}";
+            key.Set(s.key);
+            title.Set(s.title);
+            text.Set(s.text);
+            count.Set(Lang.F($"Обучение {index + 1} / {steps.Count}"));
             root.Play("in");
         }
 

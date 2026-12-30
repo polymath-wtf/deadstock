@@ -1,15 +1,19 @@
 """Собирает трейлер: кадры S01–S10 + титры + звук -> trailer/3d-footage/deadstock-trailer.mp4.
 Запуск из любой папки: python trailer/edit/make_trailer.py. Нужен ffmpeg.
+С аргументом sound меняет только звук: картинка из deadstock-trailer-v1-final.mp4 -> deadstock-trailer-v1-scream4.mp4.
+Звуки прежние, из TD-opus/old_sound, кроме замен в SWAP.
 Звуки кадров пишет сам рендер Unity (S0X.sounds.txt), здесь только громкость, музыка и S10."""
 import os
 import random
 import shutil
 import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOOT = os.path.abspath(os.path.join(HERE, '..', '3d-footage'))
 GAME = os.path.abspath(os.path.join(HERE, '..', '..', 'TD-opus', 'Assets', '_Game'))
-AUDIO = os.path.join(GAME, 'Audio')
+AUDIO = os.path.abspath(os.path.join(GAME, '..', '..', 'old_sound', 'Audio'))
+NEW = os.path.join(GAME, 'Audio')
 FFMPEG = 'C:/ffmpeg/ffmpeg.exe' if os.path.exists('C:/ffmpeg/ffmpeg.exe') else 'ffmpeg'
 TMP = os.path.join(HERE, 'tmp')
 FPS = 24
@@ -84,6 +88,18 @@ MUSIC = [(0.5, 'fight', 0, 10, 0.5, 0.01, 0.12),
 # Шаги до нападения.
 EXTRA = [(0.04, 'hero/step', 1), (0.34, 'hero/step', 1)]
 
+# Правки отдельных звуков: примерное время и имя -> новый файл из игры или None, если только громкость; громкость.
+SWAP = [(0.5, 'zombie/screech', 'zombie/screech', 0.27),     # S01, бегун сбивает прохожего.
+        (0.72, 'zombie/growl', None, 0.35),                  # S01, ходок: тише.
+        (19.15, 'zombie/screech', 'zombie/groan_3', 0.85)]   # S06, прыжок бегуна, дальше глохнет в замедлении.
+# S07, выход орды: рёв и сирена вместе скрипели. Вместо них толпа из новых голосов: время, файл, громкость, высота.
+DROP = [(24.0, 'zombie/roar'), (24.0, 'boss_wave')]
+CROWD = [(23.97, 'zombie/growl_3', 0.42, 1), (24.12, 'zombie/groan_3', 0.6, 1),
+         (24.6, 'zombie/growl_3', 0.2, 0.88), (24.85, 'zombie/groan_3', 0.32, 1.1),
+         # Тележка сбивает зомби, голоса между ударами. Последний стон глохнет в замедлении.
+         (27.12, 'zombie/attack_3', 0.85, 1), (27.5, 'zombie/growl_2', 0.5, 1), (27.88, 'zombie/attack_2', 0.85, 1),
+         (28.1, 'zombie/groan', 0.65, 1), (28.55, 'zombie/attack_3', 0.7, 0.92)]
+
 
 def run(args):
     subprocess.run([FFMPEG, '-y', '-loglevel', 'error'] + args, check=True, cwd=TMP)
@@ -122,7 +138,16 @@ def sounds():
             continue
         last[name] = time
         name = ALIAS.get(name, name)
-        out.append((time, rng.choice(variants(name)), volume * GAIN.get(name, 0.8), pitch * rng.uniform(0.96, 1.04)))
+        file, volume, pitch = rng.choice(variants(name)), volume * GAIN.get(name, 0.8), pitch * rng.uniform(0.96, 1.04)
+        for at, old, new, loud in SWAP:
+            if name == old and abs(time - at) < 0.03:
+                volume = loud
+                if new:
+                    file, pitch = os.path.join(NEW, new), 1
+                    time -= 0.1  # Голос в новых записях вступает не сразу.
+        if not any(name == gone and abs(time - at) < 0.03 for at, gone in DROP):
+            out.append((time, file, volume, pitch))
+    out += [(time, os.path.join(NEW, name), volume, pitch) for time, name, volume, pitch in CROWD]
     return out
 
 
@@ -169,6 +194,12 @@ ENCODE = ['-r', str(FPS), '-c:v', 'libx264', '-preset', 'slow', '-pix_fmt', 'yuv
           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 
 
+def resound():
+    run(['-i', os.path.join(FOOT, 'deadstock-trailer-v1-final.mp4'), '-i', 'sound.wav', '-map', '0:v', '-map', '1:a',
+         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart',
+         os.path.join(FOOT, 'deadstock-trailer-v1-scream4.mp4')])
+
+
 def video():
     # S10 отдельным файлом, как остальные кадры: герой, вставка, орда.
     inputs, graph = [], []
@@ -193,6 +224,9 @@ if __name__ == '__main__':
     os.makedirs(TMP, exist_ok=True)
     shutil.copy(os.path.join(GAME, 'Art', 'UI', 'Shift.ttf'), os.path.join(TMP, 'font.ttf'))
     audio()
-    video()
+    if sys.argv[1:] == ['sound']:
+        resound()
+    else:
+        video()
     shutil.rmtree(TMP)
     print('готово')

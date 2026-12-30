@@ -83,7 +83,7 @@ namespace TD.Presentation
             }
         }
 
-        static string Locked(bool owned) => owned ? "" : "\nНажми, чтобы открыть чертёж.";
+        static string Locked(bool owned) => owned ? "" : "\n" + "Нажми, чтобы открыть чертёж.".T();
 
         /// <summary>A thing that can be put on. A locked one leads to its recipe.</summary>
         VisualElement Tile(VisualElement parent, string icon, bool on, bool owned, int power, Action click)

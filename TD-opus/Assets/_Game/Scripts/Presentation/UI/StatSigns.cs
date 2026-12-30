@@ -26,10 +26,12 @@ namespace TD.Presentation
 
         public StatNumber With(float next) => new StatNumber(icon.Substring(5), next, unit, word, lessIsGood);
         public bool Good => value > 0 != lessIsGood;
-        public string Amount => Round(value) + unit;
-        public string Signed => (value > 0 ? "+" : "−") + Round(Mathf.Abs(value)) + unit;
+        public string Amount => Round(value) + unit.T();
+        public string Signed => (value > 0 ? "+" : "−") + Round(Mathf.Abs(value)) + unit.T();
 
-        static string Round(float v) => v.ToString(Mathf.Abs(v) >= 1 ? "0.#" : "0.##");
+        public string Text => Amount + " " + word.T();
+
+        static string Round(float v) => v.ToString(Mathf.Abs(v) >= 1 ? "0.#" : "0.##", Lang.Numbers);
     }
 
     /// <summary>The meaning of the numbers. Menu pages and run cards show upgrades with the same signs.</summary>
@@ -105,16 +107,16 @@ namespace TD.Presentation
             }
         }
 
-        public static string Words(IEnumerable<StatNumber> numbers) => string.Join("\n", numbers.Select(n => n.Amount + " " + n.word));
+        public static string Words(IEnumerable<StatNumber> numbers) => string.Join("\n", numbers.Select(n => n.Text));
 
         // ---- Rows
 
         /// <summary>A sign with a plain number.</summary>
-        public static void Row(VisualElement parent, StatNumber n, bool words) => Row(parent, n.icon, words ? n.Amount + " " + n.word : n.Amount, "");
+        public static void Row(VisualElement parent, StatNumber n, bool words) => Row(parent, n.icon, words ? n.Text : n.Amount, "");
 
         /// <summary>A sign with a green or red difference.</summary>
         public static VisualElement Gain(VisualElement parent, StatNumber delta, bool words) =>
-            Row(parent, delta.icon, words ? delta.Signed + " " + delta.word : delta.Signed, delta.Good ? "good" : "bad");
+            Row(parent, delta.icon, words ? delta.Signed + " " + delta.word.T() : delta.Signed, delta.Good ? "good" : "bad");
 
         static VisualElement Row(VisualElement parent, string icon, string text, string color)
         {
